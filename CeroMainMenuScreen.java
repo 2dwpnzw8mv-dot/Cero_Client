@@ -107,6 +107,10 @@ public final class CeroMainMenuScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
+            if (hover) {
+                rounded(c, x - 3, yy - 3, w + 6, bh + 6, 0x35FF394F, 11);
+                rounded(c, x - 1, yy - 1, w + 2, bh + 2, 0x45FF394F, 10);
+            }
             rounded(c, x + (hover ? 4 : 0), yy, w - (hover ? 4 : 0), bh,
                     hover ? 0xF0A51D2A : 0xD9161015, 8);
             c.fill(x + 11, yy + 7, x + 13, yy + bh - 7, hover ? 0xFFFF6572 : 0xFF6D2530);
