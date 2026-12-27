@@ -28,6 +28,8 @@ public final class CeroConfig {
     public static boolean menuDecorations = true;
     public static boolean reduceParticles = false;
     public static boolean lowEndMode = false;
+    public static boolean disableClouds = false;
+    public static boolean disableEntityShadows = false;
     public static int hudStatsX = -1, hudStatsY = -1;
     public static int hudCoordsX = -1, hudCoordsY = -1;
     public static int hudKeysX = -1, hudKeysY = -1;
@@ -59,6 +61,8 @@ public final class CeroConfig {
             menuDecorations = bool(p, "menuDecorations", menuDecorations);
             reduceParticles = bool(p, "reduceParticles", reduceParticles);
             lowEndMode = bool(p, "lowEndMode", lowEndMode);
+            disableClouds = bool(p, "disableClouds", disableClouds);
+            disableEntityShadows = bool(p, "disableEntityShadows", disableEntityShadows);
             hudStatsX = integer(p, "hudStatsX", hudStatsX, -1, 10000);
             hudStatsY = integer(p, "hudStatsY", hudStatsY, -1, 10000);
             hudCoordsX = integer(p, "hudCoordsX", hudCoordsX, -1, 10000);
@@ -110,6 +114,8 @@ public final class CeroConfig {
         p.setProperty("menuDecorations", Boolean.toString(menuDecorations));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("lowEndMode", Boolean.toString(lowEndMode));
+        p.setProperty("disableClouds", Boolean.toString(disableClouds));
+        p.setProperty("disableEntityShadows", Boolean.toString(disableEntityShadows));
         p.setProperty("hudStatsX", Integer.toString(hudStatsX)); p.setProperty("hudStatsY", Integer.toString(hudStatsY));
         p.setProperty("hudCoordsX", Integer.toString(hudCoordsX)); p.setProperty("hudCoordsY", Integer.toString(hudCoordsY));
         p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
