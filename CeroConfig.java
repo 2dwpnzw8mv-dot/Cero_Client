@@ -128,7 +128,7 @@ public final class CeroConfig {
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
-                p.store(out, "CERO Client settings");
+                p.store(out, "RUBY Client settings");
             }
         } catch (IOException ignored) {
             // The client remains usable even if saving fails.
