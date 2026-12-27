@@ -20,5 +20,5 @@ public final class CeroUiFeedback {
     public static void playBack() { play(SoundEvents.UI_TOAST_OUT, 1.0F, false); }
     public static void playToggle() { play(SoundEvents.BLOCK_LEVER_CLICK, 1.0F, false); }
     public static void playTest() { play(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.0F, false); }
-    public static void playLoadingBreak() { play(SoundEvents.BLOCK_STONE_BREAK.value(), 0.62F, false); }
+    public static void playLoadingBreak() { play(SoundEvents.BLOCK_STONE_BREAK, 0.62F, false); }
 }
