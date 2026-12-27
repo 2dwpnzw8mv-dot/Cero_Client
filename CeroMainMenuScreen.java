@@ -23,9 +23,10 @@ public final class CeroMainMenuScreen extends Screen {
 
     @Override protected void init() { }
 
-    private int buttonTop() { return height / 2 - 15; }
-    private int buttonLeft() { return Math.max(24, width / 2 - 300); }
-    private int buttonWidth() { return Math.min(286, width / 2 - 45); }
+    private boolean compactLayout() { return width < 650; }
+    private int buttonTop() { return compactLayout() ? height / 2 - 8 : height / 2 - 15; }
+    private int buttonLeft() { return compactLayout() ? Math.max(12, width / 2 - Math.min(286, width - 24) / 2) : Math.max(24, width / 2 - 300); }
+    private int buttonWidth() { return compactLayout() ? Math.max(120, width - 24) : Math.min(286, width / 2 - 45); }
 
     private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
         int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
@@ -74,7 +75,7 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("1.21.11"), width - 75, 36, 0xFFB9C0CF);
 
         int left = buttonLeft(), bw = buttonWidth(), by = buttonTop();
-        int panelX = left + bw + 30;
+        int panelX = compactLayout() ? width + 10 : left + bw + 30;
         int panelW = Math.max(170, Math.min(340, width - panelX - 25));
 
         c.drawTextWithShadow(textRenderer, Text.literal("YOUR GAME."), left + 2, height / 2 - 151, 0xFFB6BAC7);
@@ -97,7 +98,7 @@ public final class CeroMainMenuScreen extends Screen {
         feature(c, panelX + 16, height / 2 + 110, panelW - 32, "03", "LIGHTWEIGHT", "Simple client-side options.", a);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI"), panelX + 18, height / 2 + 133, 0xFF858D9D);
 
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.4"), 25, height - 24, 0xFF70798A);
+        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.6"), 25, height - 24, 0xFF70798A);
         c.drawTextWithShadow(textRenderer, Text.literal("MADE FOR YOUR MINECRAFT"), width - 205, height - 24, 0xFF70798A);
         super.render(c, mouseX, mouseY, delta);
     }
