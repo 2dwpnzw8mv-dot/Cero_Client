@@ -24,7 +24,7 @@ public final class CeroMainMenuScreen extends Screen {
     private boolean compact() { return width < 700 || height < 520; }
     private int accent() { return 0xFFFF394F; }
     private int menuX() { return compact() ? 18 : 42; }
-    private int menuY() { return compact() ? Math.max(76, height / 2 - 145) : Math.max(170, height / 2 - 170); }
+    private int menuY() { return compact() ? Math.max(76, height / 2 - 165) : Math.max(170, height / 2 - 170); }
     private int menuW() { return compact() ? Math.min(286, width - 36) : 292; }
     private int buttonH() { return compact() ? 34 : 42; }
     private int buttonGap() { return compact() ? 5 : 8; }
@@ -100,7 +100,7 @@ public final class CeroMainMenuScreen extends Screen {
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         int a = accent();
         int hoveredIndex = -1;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
             int yy = y + i * (bh + gap);
             if (mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh) { hoveredIndex = i; break; }
         }
@@ -123,8 +123,8 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 38, y - 25, 0xFFB9A3A8);
         c.fill(x + 37, y - 14 + pulse, x + 110, y - 12 + pulse, 0xAAFF394F);
 
-        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "QUIT GAME"};
-        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "Exit Minecraft"};
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "UPDATE LOG", "QUIT GAME"};
+        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "What changed in RUBY", "Exit Minecraft"};
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
@@ -168,7 +168,7 @@ public final class CeroMainMenuScreen extends Screen {
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         if (mx >= x && mx <= x + w) {
             int index = (int)((my - y) / (bh + gap));
-            if (index >= 0 && index < 6) {
+            if (index >= 0 && index < 7) {
                 int rowY = y + index * (bh + gap);
                 if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
                 MinecraftClient mc = MinecraftClient.getInstance();
@@ -178,7 +178,8 @@ public final class CeroMainMenuScreen extends Screen {
                     case 2 -> mc.setScreen(new CeroScreen());
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
                     case 4 -> mc.setScreen(new CeroOptionsScreen(this, mc.options));
-                    case 5 -> mc.scheduleStop();
+                    case 5 -> mc.setScreen(new CeroUpdateLogScreen(this));
+                    case 6 -> mc.scheduleStop();
                 }
                 return true;
             }
@@ -186,6 +187,7 @@ public final class CeroMainMenuScreen extends Screen {
         return super.mouseClicked(click, doubleClick);
     }
 
-    @Override public void close() { if (parent != null) MinecraftClient.getInstance().setScreen(parent); }
+    @Override public void close() { if (parent != null) MinecraftClient.getInstance().setScreen(parent);
+        CeroUiFeedback.playBack(); }
     @Override public boolean shouldPause() { return true; }
 }
