@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroScreen extends Screen {
@@ -16,7 +17,8 @@ public final class CeroScreen extends Screen {
     private int selectedTab;
     private float lastRenderScale = 1f;
 
-    public CeroScreen() { super(Text.literal("CERO Client")); }
+    public CeroScreen() { super(uiText("CERO Client")); }
+    private static Text uiText(String value) { return Text.literal(value).styled(style -> style.withFont(Identifier.of("cero", "display"))); }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
@@ -142,10 +144,10 @@ public final class CeroScreen extends Screen {
             c.drawTextWithShadow(textRenderer, Text.literal("Original distance is restored when disabled."), cx + 14, y + 369 + lift, 0xFF7F8899);
         } else {
             module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
-            setting(c, cx, y + 139 + lift, cw, "HORIZONTAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelX), "CLICK TO ADJUST", a);
-            setting(c, cx, y + 200 + lift, cw, "VERTICAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelY), "CLICK TO ADJUST", a);
-            setting(c, cx, y + 261 + lift, cw, "DEPTH", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelZ), "CLICK TO ADJUST", a);
-            setting(c, cx, y + 322 + lift, cw, "SCALE", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelScale), "CLICK TO ADJUST", a);
+            valueControl(c, cx, y + 139 + lift, cw, "HORIZONTAL", CeroConfig.viewModelX, a);
+            valueControl(c, cx, y + 200 + lift, cw, "VERTICAL", CeroConfig.viewModelY, a);
+            valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
+            valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT  •  v1.2.7"), cx, y + h - 24 + lift, 0xFF646D7E);
@@ -178,6 +180,17 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal(title), x + 13, y + 8, 0xFF9AA3B3);
         c.drawTextWithShadow(textRenderer, Text.literal(value), x + 13, y + 27, a);
         c.drawTextWithShadow(textRenderer, Text.literal(hint), x + w - 150, y + 29, 0xFF697384);
+    }
+
+    private void valueControl(DrawContext c, int x, int y, int w, String title, float value, int a) {
+        rounded(c, x, y, w, 52, 0xFF151A25, 12);
+        c.drawTextWithShadow(textRenderer, uiText(title), x + 13, y + 8, 0xFF9AA3B3);
+        c.drawTextWithShadow(textRenderer, uiText(String.format(java.util.Locale.ROOT, "%.2f", value)), x + 13, y + 27, a);
+        int bx = x + w - 82;
+        rounded(c, bx, y + 10, 30, 30, 0xFF252B38, 9);
+        rounded(c, bx + 38, y + 10, 30, 30, 0xFF343B49, 9);
+        c.drawCenteredTextWithShadow(textRenderer, uiText("-"), bx + 15, y + 19, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, uiText("+"), bx + 53, y + 19, 0xFFFFFFFF);
     }
 
     private String themeName(int id) {
@@ -236,19 +249,19 @@ public final class CeroScreen extends Screen {
             CeroConfig.save(); return true;
         } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
             if (my >= y + 82 && my < y + 131) CeroConfig.viewModelEnabled = !CeroConfig.viewModelEnabled;
-            else if (my >= y + 139 && my < y + 191) CeroConfig.viewModelX = cycle(CeroConfig.viewModelX, -0.05f, -1.5f, 1.5f);
-            else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = cycle(CeroConfig.viewModelY, 0.05f, -1.5f, 1.5f);
-            else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = cycle(CeroConfig.viewModelZ, -0.05f, -1.5f, 1.5f);
-            else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = cycle(CeroConfig.viewModelScale, 0.05f, 0.5f, 1.5f);
+            else if (my >= y + 139 && my < y + 191) CeroConfig.viewModelX = adjustValue(CeroConfig.viewModelX, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+            else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = adjustValue(CeroConfig.viewModelY, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+            else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = adjustValue(CeroConfig.viewModelZ, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+            else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = adjustValue(CeroConfig.viewModelScale, mx, cx + cw - 82, 0.5f, 1.5f, 0.05f);
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         }
         return super.mouseClicked(click, doubleClick);
     }
 
-    private float cycle(float value, float step, float min, float max) {
-        float next = value + step;
-        return next > max ? min : next < min ? max : Math.round(next * 100f) / 100f;
+    private float adjustValue(float value, double mouseX, int buttonX, float min, float max, float step) {
+        float next = mouseX < buttonX + 34 ? value - step : value + step;
+        return Math.max(min, Math.min(max, Math.round(next * 100f) / 100f));
     }
 
     @Override public boolean keyPressed(KeyInput input) {
