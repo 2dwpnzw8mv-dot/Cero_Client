@@ -17,8 +17,8 @@ public final class CeroServerSelectScreen extends MultiplayerScreen {
     public CeroServerSelectScreen(Screen parent) { super(parent); }
 
     private boolean compact() { return width < 700 || height < 520; }
-    private int sideWidth() { return compact() ? 154 : 220; }
-    private int listX() { return sideWidth() + 24; }
+    private int sideWidth() { return compact() ? 142 : 206; }
+    private int listX() { return 16; }
 
     @Override
     protected void init() {
@@ -36,7 +36,7 @@ public final class CeroServerSelectScreen extends MultiplayerScreen {
         if (serverListWidget != null) {
             int left = listX();
             serverListWidget.setPosition(left, 70);
-            serverListWidget.setDimensions(Math.max(100, width - left - 18), Math.max(100, height - 112));
+            serverListWidget.setDimensions(Math.max(100, width - sideWidth() - 32), Math.max(100, height - 112));
         }
 
         int buttonWidth = Math.max(112, sideWidth() - 30);
@@ -54,21 +54,28 @@ public final class CeroServerSelectScreen extends MultiplayerScreen {
             else if (label.contains("cancel") || label.contains("back")) order = 6;
             else order = fallback++;
             button.setWidth(buttonWidth);
-            button.setPosition(16, 88 + order * (compact() ? 34 : 39));
+            button.setPosition(width - sideWidth() + 12, 88 + order * (compact() ? 34 : 39));
         }
     }
 
     @Override
+    public void renderBackground(DrawContext c, int mouseX, int mouseY, float delta) {
+        // Deliberately suppress Minecraft's panorama/dirt background.
+    }
+
+    @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+        c.fill(0, 0, width, height, 0xFF08070B);
+        c.fill(width - sideWidth(), 57, width, height - 34, 0xFF100B11);
+        c.fill(width - sideWidth(), 57, width - sideWidth() + 1, height - 34, 0x66FF394F);
         super.render(c, mouseX, mouseY, delta);
-        boolean hovering = mouseX > 12 && mouseX < sideWidth() - 8 && mouseY > 78 && mouseY < height - 24;
+        boolean hovering = mouseX > 12 && mouseX < width - sideWidth() - 8 && mouseY > 68 && mouseY < height - 36;
         if (hovering && !contentHover) { CeroUiFeedback.playHover(); rumbleStartedAt = System.currentTimeMillis(); }
         contentHover = hovering;
 
         c.fillGradient(0, 0, width, 56, 0xF00B080D, 0xB90B080D);
         c.fill(0, 54, width, 57, 0xFFFF394F);
-        c.fill(sideWidth() + 12, 62, sideWidth() + 14, height - 34, 0x884A1B25);
-        c.fill(sideWidth() + 14, 62, sideWidth() + 15, height - 34, 0x44FF394F);
+        c.fill(width - sideWidth(), 62, width - sideWidth() + 1, height - 34, 0x884A1B25);
         c.fill(0, height - 34, width, height, 0xB90B080D);
 
         c.fill(16, 9, 18, 45, 0xFFFF394F);
@@ -79,12 +86,12 @@ public final class CeroServerSelectScreen extends MultiplayerScreen {
         c.fill(30, 35, 36, 45, 0xFFFF394F);
         c.drawTextWithShadow(textRenderer, Text.literal("RUBY  /  MULTIPLAYER"), 47, 12, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal("NETWORK HUB"), 47, 28, 0xFFFF6575);
-        c.drawTextWithShadow(textRenderer, Text.literal("SERVER BROWSER  •  FIND YOUR NEXT SESSION"), sideWidth() + 28, 20, 0xFFC9B7BC);
+        c.drawTextWithShadow(textRenderer, Text.literal("SERVER BROWSER  •  FIND YOUR NEXT SESSION"), 18, 55, 0xFFC9B7BC);
 
         if (hovering && System.currentTimeMillis() - rumbleStartedAt < 220) {
             int age = (int)(System.currentTimeMillis() - rumbleStartedAt);
             int shake = (int)Math.round(Math.sin(age * 0.17) * 3.0 * (1.0 - age / 220.0));
-            c.fill(8 + shake, 58, 10 + shake, height - 38, 0xFFFF6575);
+            c.fill(8 + shake, 62, 10 + shake, height - 38, 0xFFFF6575);
         }
 
         long pulse = System.currentTimeMillis() / 500L;
