@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
 
 public final class CeroMainMenuScreen extends Screen {
-    private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro"))); }
+    private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro")))); }
 
     public CeroMainMenuScreen() { super(retro(Text.literal("CERO Client"))); }
 
