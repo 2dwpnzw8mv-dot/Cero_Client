@@ -1,5 +1,7 @@
 package gg.cero.client;
 
+
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -9,16 +11,18 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroHudEditorScreen extends Screen {
+    private Text retro(Text text) { return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro"))); }
+
     private int dragging = -1;
     private int offsetX, offsetY;
 
-    public CeroHudEditorScreen() { super(Text.literal("CERO HUD Editor")); }
+    public CeroHudEditorScreen() { super(retro(Text.literal("CERO HUD Editor"))); }
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         c.fill(0, 0, width, height, 0x55000000);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD STUDIO"), width / 2, 18, 0xFFFFFFFF);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT"), width / 2, 33, 0xFFB7A7FF);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("HUD STUDIO")), width / 2, 18, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT")), width / 2, 33, 0xFFB7A7FF);
         MinecraftClient mc = MinecraftClient.getInstance();
         boolean anyWidget = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
                 || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
@@ -29,9 +33,9 @@ public final class CeroHudEditorScreen extends Screen {
             int cardY = Math.max(58, height / 2 - 42);
             c.fill(cardX, cardY, cardX + cardW, cardY + 92, 0xE610131D);
             c.fill(cardX, cardY, cardX + cardW, cardY + 2, 0xFF9B7BFF);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("YOUR HUD IS EMPTY"), width / 2, cardY + 17, 0xFFFFFFFF);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("Enable widgets in CERO  >  HUD"), width / 2, cardY + 39, 0xFFB7A7FF);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("Then return here to drag and arrange them."), width / 2, cardY + 57, 0xFF9AA2B3);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("YOUR HUD IS EMPTY")), width / 2, cardY + 17, 0xFFFFFFFF);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Enable widgets in CERO  >  HUD")), width / 2, cardY + 39, 0xFFB7A7FF);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Then return here to drag and arrange them.")), width / 2, cardY + 57, 0xFF9AA2B3);
         }
         for (int i = 0; i < 4; i++) {
             int[] b = CeroHud.bounds(mc, i);
