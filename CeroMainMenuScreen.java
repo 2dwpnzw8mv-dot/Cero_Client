@@ -8,9 +8,11 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public final class CeroMainMenuScreen extends Screen {
-    public CeroMainMenuScreen() { super(Text.literal("CERO Client")); }
+    public CeroMainMenuScreen() { super(uiText("CERO Client")); }
+    private static Text uiText(String value) { return Text.literal(value).styled(style -> style.withFont(Identifier.of("cero", "display"))); }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
