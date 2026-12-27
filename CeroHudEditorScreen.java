@@ -1,0 +1,78 @@
+package gg.cero.client;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+public final class CeroHudEditorScreen extends Screen {
+    private int dragging = -1;
+    private int offsetX, offsetY;
+
+    public CeroHudEditorScreen() { super(Text.literal("CERO HUD Editor")); }
+
+    @Override
+    public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+        c.fill(0, 0, width, height, 0x55000000);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD STUDIO"), width / 2, 18, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT"), width / 2, 33, 0xFFB7A7FF);
+        MinecraftClient mc = MinecraftClient.getInstance();
+        for (int i = 0; i < 4; i++) {
+            int[] b = CeroHud.bounds(mc, i);
+            if ((i == 0 && !(CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps || CeroConfig.showCps || CeroConfig.showPing))
+                    || (i == 1 && !CeroConfig.showCoordinates) || (i == 2 && !CeroConfig.showKeystrokes)
+                    || (i == 3 && !CeroConfig.showArmor)) continue;
+            int color = dragging == i ? 0xAA9B7BFF : 0x669B7BFF;
+            c.fill(b[0] - 2, b[1] - 2, b[0] + b[2] + 2, b[1], color);
+            c.fill(b[0] - 2, b[1] + b[3], b[0] + b[2] + 2, b[1] + b[3] + 2, color);
+            c.fill(b[0] - 2, b[1], b[0], b[1] + b[3], color);
+            c.fill(b[0] + b[2], b[1], b[0] + b[2] + 2, b[1] + b[3], color);
+        }
+        super.render(c, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubleClick) {
+        int mx = (int)click.x(), my = (int)click.y();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        for (int i = 0; i < 4; i++) {
+            int[] b = CeroHud.bounds(mc, i);
+            if (mx >= b[0] - 4 && mx <= b[0] + b[2] + 4 && my >= b[1] - 4 && my <= b[1] + b[3] + 4) {
+                dragging = i; offsetX = mx - b[0]; offsetY = my - b[1]; return true;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (dragging >= 0) {
+            int x = Math.max(0, Math.min(width - 20, (int)click.x() - offsetX));
+            int y = Math.max(0, Math.min(height - 15, (int)click.y() - offsetY));
+            CeroHud.moveWidget(dragging, x, y);
+            return true;
+        }
+        return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (dragging >= 0) { dragging = -1; CeroConfig.save(); return true; }
+        return super.mouseReleased(click);
+    }
+
+    @Override public boolean keyPressed(KeyInput input) {
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
+        return super.keyPressed(input);
+    }
+
+    @Override public void close() {
+        CeroConfig.save();
+        MinecraftClient.getInstance().setScreen(new CeroScreen());
+    }
+
+    @Override public boolean shouldPause() { return false; }
+}
