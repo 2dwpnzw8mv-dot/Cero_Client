@@ -1,12 +1,13 @@
-# CERO Client — Minecraft Java 1.21.11
+# CERO Client 1.2.0 — Minecraft Java 1.21.11
 
-A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickGUI.
+A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickGUI and custom CERO title screen.
 
-## Included in this first build
+## Included
 - Right Shift opens the CERO menu.
 - Black / charcoal interface with animated entrance.
 - Overview, HUD, and Interface tabs.
 - FPS, CPS, ping, coordinates, keystrokes, and armor HUD toggles.
+- Custom CERO main menu with Singleplayer, Multiplayer, Options, and Quit.
 - Compact HUD and animation settings.
 - Settings saved to `config/cero-client.properties`.
 - No automated gameplay inputs, combat automation, or anti-cheat evasion.
@@ -17,28 +18,12 @@ A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickG
 - Internet access for Gradle to download Minecraft, Fabric Loom, Loader, and Fabric API
 
 ## Build
-From this folder, run:
+From this folder, run `gradle build`.
 
-### Windows
-```bat
-gradle build
-```
-
-### macOS / Linux
-```sh
-gradle build
-```
-
-The remapped mod JAR should be generated in:
-`build/libs/cero-client-1.0.0.jar`
-
-If the build produces both a normal and `-sources` JAR, install only the normal remapped JAR.
+The remapped mod JAR is generated in `build/libs/cero-client-1.2.0.jar`.
 
 ## Install
-Put the generated JAR in the `mods` folder of a Minecraft 1.21.11 Fabric instance.
-Fabric Loader and Fabric API are required.
+Put the generated JAR in the `mods` folder of a Minecraft 1.21.11 Fabric instance. Fabric Loader and Fabric API are required.
 
 ## Platform notes
-This is a standard Fabric Java mod, not a native launcher. Windows is the primary target.
-Android launchers that support Fabric 1.21.11 may be able to load the same JAR, subject to their Java/runtime and rendering compatibility.
-iOS Amethyst compatibility is not guaranteed: it depends on the exact Amethyst fork, its Fabric implementation, Java runtime, and available APIs. Test on a separate instance and keep a backup.
+This is a standard Fabric Java mod, not a native launcher. Android launchers that support Fabric 1.21.11 may be able to load the same JAR, subject to their Java/runtime and rendering compatibility. iOS Amethyst compatibility is not guaranteed and depends on the exact fork and runtime.
