@@ -38,6 +38,8 @@ public abstract class CeroLoadingScreenMixin {
             try { CeroUiFeedback.playLoadingBreak(); } catch (RuntimeException ignored) { }
         }
 
+        // Replace the vanilla Mojang splash composition with a RUBY crimson-sky scene.
+        drawRubySky(context, width, height, now, shakeX, shakeY);
         int edge = Math.max(22, Math.min(74, width / 9));
         drawRockWall(context, true, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
         drawRockWall(context, false, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
@@ -64,6 +66,40 @@ public abstract class CeroLoadingScreenMixin {
         int start = Math.max(trackLeft, trackLeft + moving);
         int end = Math.min(trackRight, start + 36);
         if (end > start) context.fill(start, trackY, end, trackY + 2, red);
+    }
+
+
+    private void drawRubySky(DrawContext c, int width, int height, long now, int sx, int sy) {
+        c.fillGradient(0, 0, width, height, 0xFF7E101D, 0xFF100910);
+        c.fillGradient(0, height / 8, width, height * 3 / 4, 0x99E52A3B, 0x0017070D);
+
+        // Layered storm clouds drift across the crimson sky.
+        for (int i = 0; i < 9; i++) {
+            int y = height / 7 + i * Math.max(9, height / 13) + sy / 2;
+            int drift = Math.floorMod((int)(now / (34 + i * 4) + i * 113L), Math.max(1, width + 260)) - 130;
+            int cloudW = Math.max(90, width / 2 + (i % 3) * 42);
+            c.fillGradient(drift, y, Math.min(width, drift + cloudW), y + 12 + i % 4 * 4,
+                    0x00520C18, 0x66700F20);
+            c.fill(drift + 18, y + 5, Math.min(width, drift + cloudW - 12), y + 8, 0x557A1726);
+        }
+
+        // A dim crimson sun behind a jagged black horizon.
+        int sunX = width / 2 + sx;
+        int sunY = height * 2 / 5 + sy;
+        int sunR = Math.max(14, Math.min(42, width / 12));
+        c.fill(sunX - sunR, sunY - sunR, sunX + sunR, sunY + sunR, 0x66FF4052);
+        c.fill(sunX - sunR + 4, sunY - sunR + 4, sunX + sunR - 4, sunY + sunR - 4, 0x88C51D32);
+
+        int horizon = height * 3 / 4;
+        c.fillGradient(0, horizon - 20, width, height, 0x0013080D, 0xFF08070B);
+        for (int i = 0; i < 13; i++) {
+            int x = i * width / 12 - 24;
+            int peak = horizon - 18 - (i % 4) * 13;
+            int w = 30 + (i % 3) * 14;
+            c.fill(x, peak, x + w, height, i % 2 == 0 ? 0xFF100B11 : 0xFF191016);
+            c.fill(x + w / 3, peak - 12, x + w * 2 / 3, peak, 0xFF100B11);
+        }
+        c.fillGradient(0, 0, width, height, 0x22080008, 0x66060008);
     }
 
     private static float clamp(float value) { return Math.max(0f, Math.min(1f, value)); }
