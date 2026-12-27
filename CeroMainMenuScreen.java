@@ -50,7 +50,7 @@ public final class CeroMainMenuScreen extends Screen {
         c.fillGradient(width / 2, height / 4, width, height, 0x00000000, 0x1A8B62C9);
         c.fill(0, 0, width, 2, a);
 
-        if (CeroConfig.menuDecorations) {
+        if (CeroConfig.menuDecorations && !CeroConfig.lowEndMode) {
             for (int i = 0; i < 95; i++) {
                 int sx = Math.floorMod(i * 131 + 47, Math.max(1, width));
                 int sy = Math.floorMod(i * 71 + 19, Math.max(1, height));
@@ -95,7 +95,7 @@ public final class CeroMainMenuScreen extends Screen {
         feature(c, panelX + 18, panelY + 208, panelW - 36, "03", "LIGHTWEIGHT", "Simple client-side options.", a);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI"), panelX + 18, panelY + 279, 0xFF858D9D);
 
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.2"), 25, height - 24, 0xFF70798A);
+        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.4"), 25, height - 24, 0xFF70798A);
         c.drawTextWithShadow(textRenderer, Text.literal("MADE FOR YOUR MINECRAFT"), width - 205, height - 24, 0xFF70798A);
         super.render(c, mouseX, mouseY, delta);
     }
