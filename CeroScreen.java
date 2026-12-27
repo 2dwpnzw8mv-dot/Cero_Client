@@ -26,12 +26,27 @@ public final class CeroScreen extends Screen {
         };
     }
 
-    private int panelX() { return Math.max(8, (width - Math.min(820, width - 16)) / 2); }
+    private boolean compactLayout() { return width < 620; }
+    private int railWidth() { return compactLayout() ? 104 : 158; }
+    private int contentOffset() { return compactLayout() ? 122 : 184; }
+    private int panelX() { return Math.max(6, (width - Math.min(820, width - 12)) / 2); }
     private int panelY() { return Math.max(8, (height - Math.min(500, height - 16)) / 2); }
-    private int panelW() { return Math.min(820, width - 16); }
-    private int panelH() { return Math.min(500, height - 16); }
+    private int panelW() { return Math.min(820, width - 12); }
+    private int panelH() { return Math.min(500, height - 12); }
 
     @Override protected void init() { openedAt = System.currentTimeMillis(); closing = false; closingAt = 0L; }
+
+    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
+        if (w <= 0 || h <= 0) return;
+        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
+        c.fill(x + radius, y, x + w - radius, y + h, color);
+        c.fill(x, y + radius, x + w, y + h - radius, color);
+        for (int row = 0; row < radius; row++) {
+            int inset = (int)Math.ceil(radius - Math.sqrt(radius * radius - (radius - row - 0.5) * (radius - row - 0.5)));
+            c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+            c.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
+        }
+    }
 
     private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
         int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
@@ -47,13 +62,26 @@ public final class CeroScreen extends Screen {
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         int x = panelX(), y = panelY(), w = panelW(), h = panelH(), a = accent();
-        float anim = (CeroConfig.animations && !CeroConfig.lowEndMode) ? Math.min(1f, (System.currentTimeMillis() - openedAt) / 240f) : 1f;
-        int lift = (int) ((1f - anim) * 14f);
+        long now = System.currentTimeMillis();
+        float open = CeroConfig.animations && !CeroConfig.lowEndMode ? Math.min(1f, (now - openedAt) / 210f) : 1f;
+        float close = closing ? Math.min(1f, (now - closingAt) / 150f) : 0f;
+        float progress = closing ? 1f - close : open;
+        float eased = 1f - (float)Math.pow(1f - progress, 3);
+        if (closing && close >= 1f) { MinecraftClient.getInstance().setScreen(null); return; }
         c.fill(0, 0, width, height, 0xB8000000);
-        c.fill(x, y + lift, x + w, y + h + lift, 0xFF0B0D13);
-        c.fill(x, y + lift, x + w, y + lift + 2, a);
-        c.fill(x + 1, y + lift + 1, x + 158, y + h + lift - 1, 0xFF10131B);
-        c.fill(x + 158, y + lift + 1, x + 159, y + h + lift - 1, 0xFF242936);
+        c.getMatrices().push();
+        float scale = 0.94f + 0.06f * eased;
+        c.getMatrices().translate(width / 2f, height / 2f, 0);
+        c.getMatrices().scale(scale, scale, 1f);
+        c.getMatrices().translate(-width / 2f, -height / 2f, 0);
+        int lift = (int)((1f - eased) * 8f);
+        // Soft accent halo and rounded outer shell.
+        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x28000000, 24);
+        rounded(c, x - 1, y + lift - 1, w + 2, h + 2, (a & 0x00FFFFFF) | 0xA0000000, 22);
+        rounded(c, x, y + lift, w, h, 0xFF0B0D13, 21);
+        rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF10131B, 20);
+        c.fill(x + railWidth(), y + lift + 8, x + railWidth() + 1, y + h + lift - 8, 0xFF242936);
+        rounded(c, x + 10, y + lift, w - 20, 2, a, 1);
 
         // Brand rail
         c.fill(x + 18, y + 19 + lift, x + 48, y + 49 + lift, a);
@@ -77,7 +105,7 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT"), x + 18, y + h - 39 + lift, 0xFFB5BAC7);
         c.drawTextWithShadow(textRenderer, Text.literal("TOGGLE MENU"), x + 18, y + h - 25 + lift, 0xFF707888);
 
-        int cx = x + 184, cw = w - 208;
+        int cx = x + contentOffset(), cw = w - contentOffset() - 22;
         c.drawTextWithShadow(textRenderer, Text.literal(TABS[selectedTab]), cx, y + 22 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal("MAKE YOUR GAME FEEL LIKE YOURS"), cx, y + 39 + lift, 0xFF858D9D);
         c.fill(cx, y + 61 + lift, x + w - 22, y + 62 + lift, 0xFF252B36);
@@ -114,6 +142,7 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 82 + lift, cw, "ATOM / LOW-END MODE", "Cuts CERO visual overhead", CeroConfig.lowEndMode, a);
             module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
             module(c, cx, y + 196 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
+            module(c, cx, y + 253 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
             c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
             c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
             c.drawTextWithShadow(textRenderer, Text.literal("Minimizes particles and caps view distance at 6 while enabled."), cx + 14, y + 242 + lift, 0xFFADB4C2);
@@ -127,12 +156,15 @@ public final class CeroScreen extends Screen {
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT"), cx, y + h - 24 + lift, 0xFF646D7E);
+        rounded(c, x + w - 30, y + 10 + lift, 20, 20, 0xFF252B38, 10);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("×"), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + w - 91, y + h - 24 + lift, 0xFF858D9D);
         super.render(c, mouseX, mouseY, delta);
+        c.getMatrices().pop();
     }
 
     private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
-        c.fill(x, y, x + w, y + h, 0xFF151A25);
+        rounded(c, x, y, w, h, 0xFF151A25, 14);
         c.drawTextWithShadow(textRenderer, Text.literal(number), x + w - 25, y + 12, a);
         c.drawTextWithShadow(textRenderer, Text.literal(title), x + 13, y + 20, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal(sub), x + 13, y + 43, 0xFF939BAB);
@@ -140,7 +172,7 @@ public final class CeroScreen extends Screen {
     }
 
     private void module(DrawContext c, int x, int y, int w, String title, String sub, boolean enabled, int a) {
-        c.fill(x, y, x + w, y + 49, 0xFF151A25);
+        rounded(c, x, y, w, 49, 0xFF151A25, 12);
         c.drawTextWithShadow(textRenderer, Text.literal(title), x + 12, y + 10, 0xFFF2F3F8);
         c.drawTextWithShadow(textRenderer, Text.literal(sub), x + 12, y + 27, 0xFF8992A3);
         int sx = x + w - 43;
@@ -149,7 +181,7 @@ public final class CeroScreen extends Screen {
     }
 
     private void setting(DrawContext c, int x, int y, int w, String title, String value, String hint, int a) {
-        c.fill(x, y, x + w, y + 52, 0xFF151A25);
+        rounded(c, x, y, w, 52, 0xFF151A25, 12);
         c.drawTextWithShadow(textRenderer, Text.literal(title), x + 13, y + 8, 0xFF9AA3B3);
         c.drawTextWithShadow(textRenderer, Text.literal(value), x + 13, y + 27, a);
         c.drawTextWithShadow(textRenderer, Text.literal(hint), x + w - 150, y + 29, 0xFF697384);
@@ -166,7 +198,8 @@ public final class CeroScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubleClick) {
         double mx = click.x(), my = click.y();
         int x = panelX(), y = panelY(), w = panelW();
-        if (mx >= x + 10 && mx <= x + 147 && my >= y + 96 && my <= y + 311) {
+        if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
+        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 96 && my <= y + 311) {
             selectedTab = Math.max(0, Math.min(4, (int) ((my - y - 96) / 43)));
             return true;
         }
@@ -204,6 +237,7 @@ public final class CeroScreen extends Screen {
             if (my >= y + 82 && my < y + 131) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
             else if (my >= y + 139 && my < y + 188) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
             else if (my >= y + 196 && my < y + 245) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
+            else if (my >= y + 253 && my < y + 302) CeroConfig.fullBright = !CeroConfig.fullBright;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
@@ -224,7 +258,7 @@ public final class CeroScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyInput input) {
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
         return super.keyPressed(input);
     }
     @Override public void close() {
