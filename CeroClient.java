@@ -18,6 +18,7 @@ public final class CeroClient implements ClientModInitializer {
     private static boolean previousAttackState;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
+    private static Integer viewDistanceBeforeBoost;
 
     @Override
     public void onInitializeClient() {
@@ -52,6 +53,13 @@ public final class CeroClient implements ClientModInitializer {
 
     private static void updatePerformanceOptions(MinecraftClient client) {
         if (client.options == null) return;
+        if (CeroConfig.lowEndMode && viewDistanceBeforeBoost == null) {
+            viewDistanceBeforeBoost = client.options.getViewDistance().getValue();
+            client.options.getViewDistance().setValue(Math.min(viewDistanceBeforeBoost, 6));
+        } else if (!CeroConfig.lowEndMode && viewDistanceBeforeBoost != null) {
+            client.options.getViewDistance().setValue(viewDistanceBeforeBoost);
+            viewDistanceBeforeBoost = null;
+        }
         if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode) && !particleBoostApplied) {
             particlesBeforeBoost = client.options.getParticles().getValue();
             client.options.getParticles().setValue(ParticlesMode.MINIMAL);
