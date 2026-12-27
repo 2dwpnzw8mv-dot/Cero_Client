@@ -1,5 +1,6 @@
-package gg.cero.client;
+package gg.cero.client.mixin;
 
+import gg.cero.client.CeroConfig;
 import net.minecraft.client.render.SkyRendering;
 import net.minecraft.client.render.state.SkyRenderState;
 import net.minecraft.client.render.Camera;
