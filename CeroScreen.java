@@ -14,6 +14,7 @@ public final class CeroScreen extends Screen {
     private long closingAt;
     private boolean closing;
     private int selectedTab;
+    private float lastRenderScale = 1f;
 
     public CeroScreen() { super(Text.literal("CERO Client")); }
 
@@ -26,7 +27,7 @@ public final class CeroScreen extends Screen {
         };
     }
 
-    private boolean compactLayout() { return width < 620; }
+    private boolean compactLayout() { return width < 620 || height < 500; }
     private int railWidth() { return compactLayout() ? 104 : 158; }
     private int contentOffset() { return compactLayout() ? 122 : 184; }
     private int panelX() { return Math.max(6, (width - Math.min(820, width - 12)) / 2); }
@@ -70,7 +71,9 @@ public final class CeroScreen extends Screen {
         if (closing && close >= 1f) { MinecraftClient.getInstance().setScreen(null); return; }
         c.fill(0, 0, width, height, 0xB8000000);
         c.getMatrices().push();
-        float scale = 0.94f + 0.06f * eased;
+        float deviceScale = Math.min(1f, Math.max(0.58f, (height - 18f) / 500f));
+        float scale = deviceScale * (0.94f + 0.06f * eased);
+        lastRenderScale = scale;
         c.getMatrices().translate(width / 2f, height / 2f, 0);
         c.getMatrices().scale(scale, scale, 1f);
         c.getMatrices().translate(-width / 2f, -height / 2f, 0);
@@ -99,7 +102,8 @@ public final class CeroScreen extends Screen {
             if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF242A38 : 0xFF191E29);
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, Text.literal(glyphs[i]), x + 23, ty + 4, active ? a : 0xFF858B9A);
-            c.drawTextWithShadow(textRenderer, Text.literal(TABS[i]), x + 48, ty + 5, active ? 0xFFFFFFFF : 0xFF9CA2B0);
+            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "ITEM"}[i] : TABS[i];
+            c.drawTextWithShadow(textRenderer, Text.literal(tabLabel), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFF9CA2B0);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF2A2F3B);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT"), x + 18, y + h - 39 + lift, 0xFFB5BAC7);
@@ -196,7 +200,8 @@ public final class CeroScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
-        double mx = click.x(), my = click.y();
+        double mx = width / 2.0 + (click.x() - width / 2.0) / Math.max(0.01f, lastRenderScale);
+        double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
         if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 96 && my <= y + 311) {
