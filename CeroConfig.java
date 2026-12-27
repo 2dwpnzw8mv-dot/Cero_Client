@@ -14,6 +14,8 @@ public final class CeroConfig {
             .getConfigDir().resolve("cero-client.properties");
 
     public static boolean showFps = false;
+    public static boolean showFrameTime = false;
+    public static boolean showAverageFps = false;
     public static boolean showCps = false;
     public static boolean showPing = false;
     public static boolean showKeystrokes = false;
@@ -30,6 +32,8 @@ public final class CeroConfig {
         try (InputStream in = Files.newInputStream(FILE)) {
             p.load(in);
             showFps = bool(p, "showFps", showFps);
+            showFrameTime = bool(p, "showFrameTime", showFrameTime);
+            showAverageFps = bool(p, "showAverageFps", showAverageFps);
             showCps = bool(p, "showCps", showCps);
             showPing = bool(p, "showPing", showPing);
             showKeystrokes = bool(p, "showKeystrokes", showKeystrokes);
@@ -49,6 +53,8 @@ public final class CeroConfig {
     public static void save() {
         Properties p = new Properties();
         p.setProperty("showFps", Boolean.toString(showFps));
+        p.setProperty("showFrameTime", Boolean.toString(showFrameTime));
+        p.setProperty("showAverageFps", Boolean.toString(showAverageFps));
         p.setProperty("showCps", Boolean.toString(showCps));
         p.setProperty("showPing", Boolean.toString(showPing));
         p.setProperty("showKeystrokes", Boolean.toString(showKeystrokes));
