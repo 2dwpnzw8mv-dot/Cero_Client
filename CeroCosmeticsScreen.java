@@ -93,6 +93,7 @@ public final class CeroCosmeticsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
+        CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int w = Math.min(760, width - 24), h = Math.min(450, height - 24);
         int x = (width - w) / 2, y = (height - h) / 2;
