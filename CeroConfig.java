@@ -19,6 +19,8 @@ public final class CeroConfig {
     public static boolean showCps = false;
     public static boolean showPing = false;
     public static boolean showKeystrokes = false;
+    public static boolean showKeySpace = true;
+    public static boolean showKeyMouseButtons = true;
     public static boolean showCoordinates = false;
     public static boolean showArmor = false;
     public static boolean animations = true;
@@ -52,6 +54,8 @@ public final class CeroConfig {
             showCps = bool(p, "showCps", showCps);
             showPing = bool(p, "showPing", showPing);
             showKeystrokes = bool(p, "showKeystrokes", showKeystrokes);
+            showKeySpace = bool(p, "showKeySpace", showKeySpace);
+            showKeyMouseButtons = bool(p, "showKeyMouseButtons", showKeyMouseButtons);
             showCoordinates = bool(p, "showCoordinates", showCoordinates);
             showArmor = bool(p, "showArmor", showArmor);
             animations = bool(p, "animations", animations);
@@ -105,6 +109,8 @@ public final class CeroConfig {
         p.setProperty("showCps", Boolean.toString(showCps));
         p.setProperty("showPing", Boolean.toString(showPing));
         p.setProperty("showKeystrokes", Boolean.toString(showKeystrokes));
+        p.setProperty("showKeySpace", Boolean.toString(showKeySpace));
+        p.setProperty("showKeyMouseButtons", Boolean.toString(showKeyMouseButtons));
         p.setProperty("showCoordinates", Boolean.toString(showCoordinates));
         p.setProperty("showArmor", Boolean.toString(showArmor));
         p.setProperty("animations", Boolean.toString(animations));
