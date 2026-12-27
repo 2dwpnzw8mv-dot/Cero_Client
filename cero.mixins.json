@@ -3,7 +3,8 @@
   "package": "gg.cero.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "CeroSkyMixin"
+    "CeroSkyMixin",
+    "CeroViewModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
