@@ -11,7 +11,7 @@ public final class CeroUiFeedback {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) return;
         client.getSoundManager().play(
-                PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK.value(), 1.18F, 0.82F)
+                PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.18F)
         );
     }
 }
