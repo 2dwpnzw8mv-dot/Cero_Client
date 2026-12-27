@@ -6,7 +6,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroScreen extends Screen {
@@ -17,8 +16,7 @@ public final class CeroScreen extends Screen {
     private int selectedTab;
     private float lastRenderScale = 1f;
 
-    public CeroScreen() { super(uiText("CERO Client")); }
-    private static Text uiText(String value) { return Text.literal(value).styled(style -> style.withFont(Identifier.of("cero", "display"))); }
+    public CeroScreen() { super(Text.literal("CERO Client")); }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
