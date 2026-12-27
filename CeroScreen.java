@@ -139,7 +139,7 @@ public final class CeroScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubleClick) {
         double mx = click.x(), my = click.y();
         int x = left(), y = top(), w = panelW(), a = accent();
-        if (mx >= x + 7 && mx <= x + 108 && my >= y + 65 && my <= y + 177) {
+        if (mx >= x + 7 && mx <= x + 108 && my >= y + 65 && my <= y + 200) {
             selectedTab = Math.max(0, Math.min(3, (int) ((my - y - 66) / 34)));
             return true;
         }
