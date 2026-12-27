@@ -44,6 +44,10 @@ public final class CeroCosmeticsScreen extends Screen {
     @Override protected void init() { openedAt = System.currentTimeMillis(); }
 
     private void card(DrawContext c, int x, int y, int w, String title, String value, String sub, int color, boolean selected) {
+        if (selected) {
+            rounded(c, x - 3, y - 3, w + 6, 68, (color & 0x00FFFFFF) | 0x30000000, 15);
+            rounded(c, x - 1, y - 1, w + 2, 64, (color & 0x00FFFFFF) | 0x50000000, 13);
+        }
         rounded(c, x, y, w, 62, selected ? 0xFF4A1721 : 0xFF1B1C28, 12);
         rounded(c, x + 12, y + 13, 35, 35, color, 9);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 58, y + 12, 0xFFF4F0FA);
