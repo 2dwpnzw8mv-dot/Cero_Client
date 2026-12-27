@@ -17,6 +17,22 @@ public final class CeroScreen extends Screen {
         super(Text.literal("CERO Client"));
     }
 
+    private int panelWidth() {
+        return Math.max(240, Math.min(430, width - 24));
+    }
+
+    private int panelHeight() {
+        return Math.max(220, Math.min(278, height - 24));
+    }
+
+    private int panelLeft() {
+        return (width - panelWidth()) / 2;
+    }
+
+    private int panelTop() {
+        return (height - panelHeight()) / 2;
+    }
+
     @Override
     protected void init() {
         openedAt = System.currentTimeMillis();
@@ -24,48 +40,55 @@ public final class CeroScreen extends Screen {
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
-        renderBackground(c, mouseX, mouseY, delta);
+        int panelW = panelWidth();
+        int panelH = panelHeight();
+        int left = panelLeft();
+        int baseTop = panelTop();
+
         float progress = CeroConfig.animations
-                ? Math.min(1.0f, (System.currentTimeMillis() - openedAt) / 220.0f)
+                ? Math.min(1.0f, (System.currentTimeMillis() - openedAt) / 240.0f)
                 : 1.0f;
         float eased = 1.0f - (1.0f - progress) * (1.0f - progress);
-        int panelW = Math.min(430, width - 24);
-        int panelH = Math.min(278, height - 24);
-        int left = (width - panelW) / 2;
-        int top = (height - panelH) / 2 + (int)((1.0f - eased) * 12);
+        int top = baseTop + (int) ((1.0f - eased) * 10);
 
-        c.fill(0, 0, width, height, 0x99000000);
-        c.fill(left, top, left + panelW, top + panelH, 0xFF090909);
-        c.fill(left, top, left + panelW, top + 1, 0xFF444444);
-        c.fill(left, top + panelH - 1, left + panelW, top + panelH, 0xFF333333);
-        c.fill(left, top, left + 1, top + panelH, 0xFF333333);
-        c.fill(left + panelW - 1, top, left + panelW, top + panelH, 0xFF333333);
+        c.fill(0, 0, width, height, 0xB8000000);
+        drawCornerGlow(c, left, top, panelW, panelH);
 
-        c.fill(left, top, left + 112, top + panelH, 0xFF101010);
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO"), left + 16, top + 17, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("CLIENT  /  1.21.11"), left + 16, top + 31, 0xFF888888);
-        c.fill(left + 12, top + 49, left + 100, top + 50, 0xFF333333);
+        c.fill(left, top, left + panelW, top + panelH, 0xFF080808);
+        c.fill(left + 1, top + 1, left + panelW - 1, top + 2, 0x66FFFFFF);
+        c.fill(left, top, left + panelW, top + 1, 0xFFE8E8E8);
+        c.fill(left, top + panelH - 1, left + panelW, top + panelH, 0xFF777777);
+        c.fill(left, top, left + 1, top + panelH, 0xFF777777);
+        c.fill(left + panelW - 1, top, left + panelW, top + panelH, 0xFF777777);
+
+        c.fill(left + 1, top + 1, left + 116, top + panelH - 1, 0xFF101010);
+        c.drawTextWithShadow(textRenderer, Text.literal("C E R O"), left + 15, top + 16, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, Text.literal("CLIENT  /  1.21.11"), left + 15, top + 31, 0xFF999999);
+        c.fill(left + 12, top + 49, left + 104, top + 50, 0xFF3A3A3A);
 
         for (int i = 0; i < TABS.length; i++) {
-            int tabY = top + 62 + i * 27;
+            int tabY = top + 63 + i * 29;
             boolean active = selectedTab == i;
             if (active) {
-                c.fill(left + 9, tabY - 5, left + 103, tabY + 16, 0xFF292929);
-                c.fill(left + 9, tabY - 5, left + 11, tabY + 16, 0xFFFFFFFF);
+                c.fill(left + 9, tabY - 5, left + 106, tabY + 17, 0xFF252525);
+                c.fill(left + 9, tabY - 5, left + 11, tabY + 17, 0xFFFFFFFF);
             }
-            c.drawTextWithShadow(textRenderer, Text.literal(TABS[i]), left + 19, tabY, active ? 0xFFFFFFFF : 0xFF999999);
+            c.drawTextWithShadow(textRenderer, Text.literal(TABS[i]), left + 19, tabY,
+                    active ? 0xFFFFFFFF : 0xFF999999);
         }
 
         int contentX = left + 132;
-        int contentW = panelW - 150;
-        c.drawTextWithShadow(textRenderer, Text.literal(TABS[selectedTab]), contentX, top + 18, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("Clean visuals. Your way."), contentX, top + 32, 0xFF888888);
-        c.fill(contentX, top + 49, left + panelW - 16, top + 50, 0xFF333333);
+        int contentW = Math.max(80, panelW - 150);
+        c.drawTextWithShadow(textRenderer, Text.literal(TABS[selectedTab].toUpperCase()),
+                contentX, top + 17, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, Text.literal("YOUR CLIENT. YOUR RULES."),
+                contentX, top + 32, 0xFF999999);
+        c.fill(contentX, top + 49, left + panelW - 16, top + 50, 0xFF393939);
 
         if (selectedTab == 0) {
-            card(c, contentX, top + 62, contentW, 48, "CERO CLIENT", "Monochrome HUD and quality-of-life tools");
-            card(c, contentX, top + 120, contentW, 48, "MENU KEY", "Right Shift");
-            card(c, contentX, top + 178, contentW, 48, "CONFIG", "Settings save automatically");
+            card(c, contentX, top + 62, contentW, 48, "WELCOME TO CERO", "Minimal. Smooth. Yours.");
+            card(c, contentX, top + 120, contentW, 48, "OPEN MENU", "Right Shift  /  Change in Controls");
+            card(c, contentX, top + 178, contentW, 48, "HUD MODULES", "Everything starts disabled");
         } else if (selectedTab == 1) {
             int y = top + 61;
             y = toggle(c, contentX, y, contentW, "FPS counter", CeroConfig.showFps);
@@ -80,15 +103,33 @@ public final class CeroScreen extends Screen {
             toggle(c, contentX, y, contentW, "Compact HUD", CeroConfig.compactHud);
         }
 
-        c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), left + panelW - 83, top + panelH - 17, 0xFF777777);
+        c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"),
+                left + panelW - 83, top + panelH - 17, 0xFF888888);
         super.render(c, mouseX, mouseY, delta);
     }
 
+    private void drawCornerGlow(DrawContext c, int x, int y, int w, int h) {
+        int[] glow = {0x10FFFFFF, 0x18FFFFFF, 0x22FFFFFF, 0x30FFFFFF};
+        for (int i = 0; i < glow.length; i++) {
+            int inset = i * 2;
+            int len = 22 - i * 3;
+            int color = glow[i];
+            c.fill(x + inset, y + inset, x + inset + len, y + inset + 1, color);
+            c.fill(x + inset, y + inset, x + inset + 1, y + inset + len, color);
+            c.fill(x + w - inset - len, y + inset, x + w - inset, y + inset + 1, color);
+            c.fill(x + w - inset - 1, y + inset, x + w - inset, y + inset + len, color);
+            c.fill(x + inset, y + h - inset - 1, x + inset + len, y + h - inset, color);
+            c.fill(x + inset, y + h - inset - len, x + inset + 1, y + h - inset, color);
+            c.fill(x + w - inset - len, y + h - inset - 1, x + w - inset, y + h - inset, color);
+            c.fill(x + w - inset - 1, y + h - inset - len, x + w - inset, y + h - inset, color);
+        }
+    }
+
     private void card(DrawContext c, int x, int y, int w, int h, String title, String subtitle) {
-        c.fill(x, y, x + w, y + h, 0xFF151515);
-        c.fill(x, y, x + w, y + 1, 0xFF303030);
+        c.fill(x, y, x + w, y + h, 0xFF141414);
+        c.fill(x, y, x + w, y + 1, 0xFF444444);
         c.drawTextWithShadow(textRenderer, Text.literal(title), x + 10, y + 10, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal(subtitle), x + 10, y + 25, 0xFF999999);
+        c.drawTextWithShadow(textRenderer, Text.literal(subtitle), x + 10, y + 25, 0xFFAAAAAA);
     }
 
     private int toggle(DrawContext c, int x, int y, int w, String label, boolean enabled) {
@@ -105,21 +146,24 @@ public final class CeroScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubleClick) {
         double mouseX = click.x();
         double mouseY = click.y();
-        int panelW = Math.min(430, width - 24);
-        int panelH = Math.min(278, height - 24);
-        int left = (width - panelW) / 2;
-        int top = (height - panelH) / 2;
-        if (mouseX >= left + 8 && mouseX <= left + 108 && mouseY >= top + 55 && mouseY <= top + 145) {
-            selectedTab = Math.max(0, Math.min(2, (int)((mouseY - top - 57) / 27)));
+        int left = panelLeft();
+        int top = panelTop();
+        int panelW = panelWidth();
+
+        if (mouseX >= left + 8 && mouseX <= left + 110
+                && mouseY >= top + 55 && mouseY <= top + 145) {
+            selectedTab = Math.max(0, Math.min(2, (int) ((mouseY - top - 57) / 29)));
             return true;
         }
+
         if (selectedTab == 1 || selectedTab == 2) {
             int contentX = left + 132;
-            int contentW = panelW - 150;
+            int contentW = Math.max(80, panelW - 150);
             int y = top + 61;
             int count = selectedTab == 1 ? 6 : 2;
             for (int i = 0; i < count; i++, y += 28) {
-                if (mouseX >= contentX && mouseX <= contentX + contentW && mouseY >= y && mouseY <= y + 24) {
+                if (mouseX >= contentX && mouseX <= contentX + contentW
+                        && mouseY >= y && mouseY <= y + 24) {
                     if (selectedTab == 1) {
                         switch (i) {
                             case 0 -> CeroConfig.showFps = !CeroConfig.showFps;
