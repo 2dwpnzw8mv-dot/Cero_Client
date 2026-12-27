@@ -19,7 +19,6 @@ public final class CeroClient implements ClientModInitializer {
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
-    private static Double gammaBeforeFullBright;
 
     @Override
     public void onInitializeClient() {
@@ -47,7 +46,6 @@ public final class CeroClient implements ClientModInitializer {
             }
             updateClickCounter(client);
             updatePerformanceOptions(client);
-            updateFullBright(client);
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> CeroHud.render(drawContext));
