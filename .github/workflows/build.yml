@@ -30,6 +30,7 @@ jobs:
           mkdir -p src/main/resources
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
+          mv cero.mixins.json src/main/resources/
 
       - name: Build CERO
         run: gradle build
