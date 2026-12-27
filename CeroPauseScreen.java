@@ -12,16 +12,18 @@ import org.lwjgl.glfw.GLFW;
 
 public final class CeroPauseScreen extends Screen {
     private final long openedAt = System.currentTimeMillis();
+    private int lastHovered = -1;
+    private long rumbleStartedAt = 0L;
 
     public CeroPauseScreen() {
         super(Text.literal("RUBY MENU"));
     }
 
     private int panelWidth() { return Math.min(390, width - 28); }
-    private int panelHeight() { return 300; }
+    private int panelHeight() { return Math.min(350, height - 24); }
     private int panelX() { return (width - panelWidth()) / 2; }
     private int panelY() { return (height - panelHeight()) / 2; }
-    private int buttonY(int index) { return panelY() + 112 + index * 43; }
+    private int buttonY(int index) { return panelY() + 104 + index * 56; }
 
     private void rounded(DrawContext c, int x, int y, int w, int h, int color, int radius) {
         if (w <= 0 || h <= 0) return;
@@ -55,14 +57,19 @@ public final class CeroPauseScreen extends Screen {
                 x + 18, y + 94, 0xFF9F8990);
 
         String[] labels = {"RESUME GAME", "RUBY CLIENT MENU", "OPTIONS", MinecraftClient.getInstance().isInSingleplayer() ? "SAVE & QUIT" : "DISCONNECT"};
+        int hovered = -1;
         for (int i = 0; i < labels.length; i++) {
             int by = buttonY(i);
-            boolean hover = mouseX >= x + 18 && mouseX <= x + w - 18 && mouseY >= by && mouseY <= by + 34;
-            rounded(c, x + 18, by, w - 36, 34, hover ? 0xFF8F202F : 0xFF29151C, 8);
-            if (hover) c.fill(x + 18, by + 5, x + 21, by + 29, 0xFFFF7885);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal(labels[i]), x + w / 2, by + 12, hover ? 0xFFFFFFFF : 0xFFE2D4D8);
-            c.drawTextWithShadow(textRenderer, Text.literal("›"), x + w - 35, by + 11, accent);
+            boolean hover = mouseX >= x + 18 && mouseX <= x + w - 18 && mouseY >= by && mouseY <= by + 40;
+            if (hover) hovered = i;
+            long age = System.currentTimeMillis() - rumbleStartedAt;
+            int shake = hover && lastHovered == i && age < 230 ? (int)Math.round(Math.sin(age * 0.16) * 4.0 * (1.0 - age / 230.0)) : 0;
+            rounded(c, x + 18 + shake, by, w - 36, 40, hover ? 0xFF8F202F : 0xFF29151C, 8);
+            if (hover) c.fill(x + 18 + shake, by + 6, x + 21 + shake, by + 34, 0xFFFF7885);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal(labels[i]), x + w / 2 + shake, by + 15, hover ? 0xFFFFFFFF : 0xFFE2D4D8);
+            c.drawTextWithShadow(textRenderer, Text.literal("›"), x + w - 35 + shake, by + 14, accent);
         }
+        if (hovered != lastHovered) { if (hovered >= 0) { CeroUiFeedback.playHover(); rumbleStartedAt = System.currentTimeMillis(); } lastHovered = hovered; }
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("ESC  •  BACK TO GAME"), width / 2, y + h - 19, 0xFF9D8990);
     }
 
@@ -73,7 +80,7 @@ public final class CeroPauseScreen extends Screen {
         if (click.x() < x + 18 || click.x() > x + w - 18) return super.mouseClicked(click, doubleClick);
         for (int i = 0; i < 4; i++) {
             int by = buttonY(i);
-            if (click.y() < by || click.y() > by + 34) continue;
+            if (click.y() < by || click.y() > by + 40) continue;
             MinecraftClient client = MinecraftClient.getInstance();
             switch (i) {
                 case 0 -> client.setScreen(null);
