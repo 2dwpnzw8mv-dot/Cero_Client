@@ -33,6 +33,7 @@ public final class CeroConfig {
     public static int hudKeysX = -1, hudKeysY = -1;
     public static int hudArmorX = -1, hudArmorY = -1;
     public static boolean showVoiceIndicator = true;
+    public static boolean fullBright = false;
     public static boolean viewModelEnabled = false;
     public static float viewModelX = 0.0f, viewModelY = 0.0f, viewModelZ = 0.0f, viewModelScale = 1.0f;
 
@@ -67,6 +68,7 @@ public final class CeroConfig {
             hudArmorX = integer(p, "hudArmorX", hudArmorX, -1, 10000);
             hudArmorY = integer(p, "hudArmorY", hudArmorY, -1, 10000);
             showVoiceIndicator = bool(p, "showVoiceIndicator", showVoiceIndicator);
+            fullBright = bool(p, "fullBright", fullBright);
             viewModelEnabled = bool(p, "viewModelEnabled", viewModelEnabled);
             viewModelX = decimal(p, "viewModelX", viewModelX, -1.5f, 1.5f);
             viewModelY = decimal(p, "viewModelY", viewModelY, -1.5f, 1.5f);
@@ -113,6 +115,7 @@ public final class CeroConfig {
         p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
         p.setProperty("hudArmorX", Integer.toString(hudArmorX)); p.setProperty("hudArmorY", Integer.toString(hudArmorY));
         p.setProperty("showVoiceIndicator", Boolean.toString(showVoiceIndicator));
+        p.setProperty("fullBright", Boolean.toString(fullBright));
         p.setProperty("viewModelEnabled", Boolean.toString(viewModelEnabled));
         p.setProperty("viewModelX", Float.toString(viewModelX)); p.setProperty("viewModelY", Float.toString(viewModelY));
         p.setProperty("viewModelZ", Float.toString(viewModelZ)); p.setProperty("viewModelScale", Float.toString(viewModelScale));
