@@ -28,6 +28,10 @@ public final class CeroConfig {
     public static boolean menuDecorations = true;
     public static boolean reduceParticles = false;
     public static boolean lowEndMode = false;
+    public static int hudStatsX = -1, hudStatsY = -1;
+    public static int hudCoordsX = -1, hudCoordsY = -1;
+    public static int hudKeysX = -1, hudKeysY = -1;
+    public static int hudArmorX = -1, hudArmorY = -1;
 
     private CeroConfig() {}
 
@@ -51,6 +55,14 @@ public final class CeroConfig {
             menuDecorations = bool(p, "menuDecorations", menuDecorations);
             reduceParticles = bool(p, "reduceParticles", reduceParticles);
             lowEndMode = bool(p, "lowEndMode", lowEndMode);
+            hudStatsX = integer(p, "hudStatsX", hudStatsX, -1, 10000);
+            hudStatsY = integer(p, "hudStatsY", hudStatsY, -1, 10000);
+            hudCoordsX = integer(p, "hudCoordsX", hudCoordsX, -1, 10000);
+            hudCoordsY = integer(p, "hudCoordsY", hudCoordsY, -1, 10000);
+            hudKeysX = integer(p, "hudKeysX", hudKeysX, -1, 10000);
+            hudKeysY = integer(p, "hudKeysY", hudKeysY, -1, 10000);
+            hudArmorX = integer(p, "hudArmorX", hudArmorX, -1, 10000);
+            hudArmorY = integer(p, "hudArmorY", hudArmorY, -1, 10000);
         } catch (IOException ignored) {
             // Defaults remain active if the config cannot be read.
         }
@@ -82,6 +94,10 @@ public final class CeroConfig {
         p.setProperty("menuDecorations", Boolean.toString(menuDecorations));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("lowEndMode", Boolean.toString(lowEndMode));
+        p.setProperty("hudStatsX", Integer.toString(hudStatsX)); p.setProperty("hudStatsY", Integer.toString(hudStatsY));
+        p.setProperty("hudCoordsX", Integer.toString(hudCoordsX)); p.setProperty("hudCoordsY", Integer.toString(hudCoordsY));
+        p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
+        p.setProperty("hudArmorX", Integer.toString(hudArmorX)); p.setProperty("hudArmorY", Integer.toString(hudArmorY));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
