@@ -227,6 +227,7 @@ public final class CeroScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
+        CeroUiFeedback.playClick();
         double mx = width / 2.0 + (click.x() - width / 2.0) / Math.max(0.01f, lastRenderScale);
         double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
         int x = panelX(), y = panelY(), w = panelW();
