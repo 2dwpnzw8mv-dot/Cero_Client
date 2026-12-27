@@ -1,0 +1,130 @@
+package gg.cero.client;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.text.Text;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public final class CeroHud {
+    private static final Deque<Long> CLICKS = new ArrayDeque<>();
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int MUTED = 0xFFAAAAAA;
+    private static final int PANEL = 0xB8101010;
+    private static final int EDGE = 0xFF333333;
+
+    private CeroHud() {}
+
+    public static void registerClick() {
+        long now = System.currentTimeMillis();
+        CLICKS.addLast(now);
+        trim(now);
+    }
+
+    private static void trim(long now) {
+        while (!CLICKS.isEmpty() && now - CLICKS.peekFirst() > 1000L) {
+            CLICKS.removeFirst();
+        }
+    }
+
+    private static int cps() {
+        long now = System.currentTimeMillis();
+        trim(now);
+        return CLICKS.size();
+    }
+
+    public static void render(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.options.hudHidden) return;
+
+        int x = 8;
+        int y = 8;
+        int width = CeroConfig.compactHud ? 104 : 132;
+        int line = 12;
+        int rows = (CeroConfig.showFps ? 1 : 0)
+                + (CeroConfig.showCps ? 1 : 0)
+                + (CeroConfig.showPing ? 1 : 0);
+        if (rows > 0) {
+            panel(context, x, y, width, 19 + rows * line);
+            context.drawTextWithShadow(client.textRenderer, Text.literal("CERO"), x + 8, y + 6, WHITE);
+            context.fill(x + 8, y + 17, x + width - 8, y + 18, EDGE);
+            int rowY = y + 23;
+            if (CeroConfig.showFps) {
+                line(context, "FPS", Integer.toString(MinecraftClient.getCurrentFps()), x, rowY);
+                rowY += line;
+            }
+            if (CeroConfig.showCps) {
+                line(context, "CPS", Integer.toString(cps()), x, rowY);
+                rowY += line;
+            }
+            if (CeroConfig.showPing) {
+                int ping = getPing(client);
+                line(context, "PING", ping < 0 ? "--" : ping + " ms", x, rowY);
+            }
+        }
+
+        if (CeroConfig.showCoordinates) {
+            String coords = String.format("XYZ  %d  %d  %d",
+                    client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
+            int w = client.textRenderer.getWidth(coords) + 14;
+            panel(context, 8, client.getWindow().getScaledHeight() - 25, w, 17);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(coords), 15,
+                    client.getWindow().getScaledHeight() - 20, WHITE);
+        }
+
+        if (CeroConfig.showKeystrokes) renderKeys(context, client);
+        if (CeroConfig.showArmor) renderArmor(context, client);
+    }
+
+    private static void panel(DrawContext c, int x, int y, int w, int h) {
+        c.fill(x, y, x + w, y + h, PANEL);
+        c.fill(x, y, x + w, y + 1, EDGE);
+        c.fill(x, y + h - 1, x + w, y + h, EDGE);
+        c.fill(x, y, x + 1, y + h, EDGE);
+        c.fill(x + w - 1, y, x + w, y + h, EDGE);
+    }
+
+    private static void line(DrawContext c, String label, String value, int x, int y) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(label), x + 8, y, MUTED);
+        int valueWidth = mc.textRenderer.getWidth(value);
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 124 - valueWidth, y, WHITE);
+    }
+
+    private static int getPing(MinecraftClient client) {
+        if (client.player == null || client.getNetworkHandler() == null) return -1;
+        PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        return entry == null ? -1 : entry.getLatency();
+    }
+
+    private static void renderKeys(DrawContext c, MinecraftClient mc) {
+        int x = mc.getWindow().getScaledWidth() - 80;
+        int y = mc.getWindow().getScaledHeight() - 67;
+        key(c, mc, "W", mc.options.forwardKey.isPressed(), x + 22, y);
+        key(c, mc, "A", mc.options.leftKey.isPressed(), x, y + 22);
+        key(c, mc, "S", mc.options.backKey.isPressed(), x + 22, y + 22);
+        key(c, mc, "D", mc.options.rightKey.isPressed(), x + 44, y + 22);
+    }
+
+    private static void key(DrawContext c, MinecraftClient mc, String name, boolean down, int x, int y) {
+        int color = down ? 0xFFEEEEEE : 0xCC151515;
+        int text = down ? 0xFF080808 : WHITE;
+        c.fill(x, y, x + 20, y + 19, color);
+        c.fill(x, y, x + 20, y + 1, EDGE);
+        c.drawCenteredTextWithShadow(mc.textRenderer, Text.literal(name), x + 10, y + 6, text);
+    }
+
+    private static void renderArmor(DrawContext c, MinecraftClient mc) {
+        int count = 0;
+        for (var stack : mc.player.getArmorItems()) {
+            if (!stack.isEmpty()) count++;
+        }
+        String value = "ARMOR  " + count + "/4";
+        int w = mc.textRenderer.getWidth(value) + 14;
+        int x = mc.getWindow().getScaledWidth() - w - 8;
+        panel(c, x, 8, w, 19);
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 7, 14, WHITE);
+    }
+}
