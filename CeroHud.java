@@ -68,7 +68,7 @@ public final class CeroHud {
 
         boolean hasWidgets = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
                 || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
-                || CeroConfig.showKeystrokes || CeroConfig.showArmor;
+                || CeroConfig.showKeystrokes || CeroConfig.showArmor || CeroConfig.showVoiceIndicator;
         if (!hasWidgets) return;
 
         if (CeroConfig.showFrameTime || CeroConfig.showAverageFps) sampleFrameTime();
