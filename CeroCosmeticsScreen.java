@@ -16,16 +16,16 @@ public final class CeroCosmeticsScreen extends Screen {
     private long openedAt;
 
     public CeroCosmeticsScreen(Screen parent) {
-        super(retro(Text.literal("CERO COSMETICS")));
+        super(retro(Text.literal("RUBY COSMETICS")));
         this.parent = parent;
     }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
-            case 1 -> 0xFF8CCBFF;
-            case 2 -> 0xFF83E0BD;
-            case 3 -> 0xFFFFC47D;
-            default -> 0xFFB59BFF;
+            case 1 -> 0xFFFF7777;
+            case 2 -> 0xFFFF5555;
+            case 3 -> 0xFFCC3333;
+            default -> 0xFFFF3B52;
         };
     }
 
@@ -44,7 +44,7 @@ public final class CeroCosmeticsScreen extends Screen {
     @Override protected void init() { openedAt = System.currentTimeMillis(); }
 
     private void card(DrawContext c, int x, int y, int w, String title, String value, String sub, int color, boolean selected) {
-        rounded(c, x, y, w, 62, selected ? 0xFF302B43 : 0xFF1B1C28, 12);
+        rounded(c, x, y, w, 62, selected ? 0xFF4A1721 : 0xFF1B1C28, 12);
         rounded(c, x + 12, y + 13, 35, 35, color, 9);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 58, y + 12, 0xFFF4F0FA);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(value)), x + 58, y + 29, selected ? color : 0xFFD2CDDE);
@@ -62,19 +62,19 @@ public final class CeroCosmeticsScreen extends Screen {
         int x = (width - w) / 2, y = (height - h) / 2;
         rounded(c, x, y, w, h, 0xF010111A, 20);
         rounded(c, x + 18, y + 18, 4, 44, a, 2);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO COSMETICS")), x + 34, y + 20, 0xFFF7F3FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY COSMETICS")), x + 34, y + 20, 0xFFF7F3FF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("MAKE YOUR CLIENT FEEL LIKE YOURS")), x + 34, y + 41, 0xFFAAA5BC);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  /  BACK")), x + w - 112, y + 27, 0xFFB9A7FF);
-        c.fill(x + 20, y + 73, x + w - 20, y + 74, 0xFF30313D);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  /  BACK")), x + w - 112, y + 27, 0xFFFF9AA8);
+        c.fill(x + 20, y + 73, x + w - 20, y + 74, 0xFF4A1B25);
 
         int left = x + 24, top = y + 92, gap = 12;
         int colW = (w - 60) / 2;
         c.drawTextWithShadow(textRenderer, retro(Text.literal("ACCENT COLLECTION")), left, top, 0xFFBDB8CD);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("SCENE THEMES")), left + colW + gap, top, 0xFFBDB8CD);
-        String[] accents = {"VIOLET", "ICE BLUE", "MINT", "AMBER"};
-        int[] colors = {0xFFB59BFF, 0xFF8CCBFF, 0xFF83E0BD, 0xFFFFC47D};
-        String[] skies = {"OBSIDIAN", "MIDNIGHT", "AURORA", "SUNSET"};
-        int[] skyColors = {0xFF6B5A92, 0xFF557EBB, 0xFF56BCA1, 0xFFCA865E};
+        String[] accents = {"RUBY RED", "CRIMSON", "ROSE", "CHERRY"};
+        int[] colors = {0xFFFF3B52, 0xFFFF7777, 0xFFFF5555, 0xFFCC3333};
+        String[] skies = {"RUBY NIGHT", "CRIMSON FOG", "RED AURORA", "CHERRY DUSK"};
+        int[] skyColors = {0xFFB72E45, 0xFFDF5265, 0xFFFF7788, 0xFF8F1D32};
         for (int i = 0; i < 4; i++) {
             int yy = top + 20 + i * 72;
             card(c, left, yy, colW, "PROFILE  0" + (i + 1), accents[i], "CLIENT ACCENT", colors[i], CeroConfig.accentTheme == i);
@@ -82,10 +82,10 @@ public final class CeroCosmeticsScreen extends Screen {
         }
 
         int bottomY = y + h - 58;
-        rounded(c, left, bottomY, colW, 38, CeroConfig.menuDecorations ? 0xFF302B43 : 0xFF1B1C28, 10);
+        rounded(c, left, bottomY, colW, 38, CeroConfig.menuDecorations ? 0xFF4A1721 : 0xFF1B1C28, 10);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("AMBIENT DECORATIONS")), left + 12, bottomY + 13, 0xFFF2EEF9);
         rounded(c, left + colW - 42, bottomY + 10, 30, 16, CeroConfig.menuDecorations ? a : 0xFF444451, 8);
-        rounded(c, left + colW + gap, bottomY, colW, 38, CeroConfig.animations ? 0xFF302B43 : 0xFF1B1C28, 10);
+        rounded(c, left + colW + gap, bottomY, colW, 38, CeroConfig.animations ? 0xFF4A1721 : 0xFF1B1C28, 10);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("UI ANIMATIONS")), left + colW + gap + 12, bottomY + 13, 0xFFF2EEF9);
         rounded(c, left + 2, bottomY + 34, 22, 2, a, 1);
         super.render(c, mouseX, mouseY, delta);
