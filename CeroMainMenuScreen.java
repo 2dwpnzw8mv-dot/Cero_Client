@@ -12,8 +12,7 @@ import net.minecraft.text.Text;
 
 public final class CeroMainMenuScreen extends Screen {
     private static Text retro(Text text) {
-        return text.copy().styled(style -> style.withFont(
-            new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro"))));
+        return text.copy();
     }
 
     private final long openedAt = System.currentTimeMillis();
