@@ -12,12 +12,15 @@ import net.minecraft.text.Text;
 public final class CeroMainMenuScreen extends Screen {
     private final Screen parent;
     private final long openedAt = System.currentTimeMillis();
+    private int lastHovered = -1;
 
     public CeroMainMenuScreen() { this(null); }
     public CeroMainMenuScreen(Screen parent) {
         super(Text.literal("RUBY CLIENT"));
         this.parent = parent;
     }
+
+    @Override protected void init() { lastHovered = -1; CeroUiFeedback.playOpen(); }
 
     private boolean compact() { return width < 700 || height < 520; }
     private int accent() { return 0xFFFF394F; }
@@ -93,14 +96,33 @@ public final class CeroMainMenuScreen extends Screen {
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         long elapsed = System.currentTimeMillis() - openedAt;
         background(c, elapsed);
+        float intro = Math.min(1.0f, elapsed / 260.0f);
+        c.fill(0, 0, width, height, (int)(0x66000000 * (1.0f - intro)));
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         int a = accent();
+        int hoveredIndex = -1;
+        for (int i = 0; i < 6; i++) {
+            int yy = y + i * (bh + gap);
+            if (mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh) { hoveredIndex = i; break; }
+        }
+        if (hoveredIndex != lastHovered) {
+            if (hoveredIndex >= 0) CeroUiFeedback.playHover();
+            lastHovered = hoveredIndex;
+        }
 
-        // Brand and status in a fixed left-side column.
-        c.fill(x, y - 66, x + 4, y - 13, a);
-        c.drawTextWithShadow(textRenderer, Text.literal("RUBY"), x + 15, y - 67, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), x + 15, y - 48, a);
-        c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 15, y - 25, 0xFFB9A3A8);
+        // Pixel-cut RUBY R insignia — no legacy C mark.
+        int pulse = (int)(Math.sin(elapsed / 260.0) * 2.0);
+        c.fill(x, y - 66, x + 5, y - 11, a);
+        c.fill(x + 5, y - 66, x + 27, y - 61, a);
+        c.fill(x + 22, y - 61, x + 27, y - 43, a);
+        c.fill(x + 5, y - 45, x + 25, y - 40, a);
+        c.fill(x + 14, y - 40, x + 20, y - 29, a);
+        c.fill(x + 20, y - 29, x + 27, y - 11, a);
+        c.fill(x - 3, y - 69, x + 31, y - 67, 0x44FF394F);
+        c.drawTextWithShadow(textRenderer, Text.literal("RUBY"), x + 38, y - 67, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), x + 38, y - 48, a);
+        c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 38, y - 25, 0xFFB9A3A8);
+        c.fill(x + 37, y - 14 + pulse, x + 110, y - 12 + pulse, 0xAAFF394F);
 
         String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "QUIT GAME"};
         String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "Exit Minecraft"};
@@ -141,6 +163,7 @@ public final class CeroMainMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
+        if (click.button() != 0) return super.mouseClicked(click, doubleClick);
         CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
