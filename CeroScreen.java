@@ -22,7 +22,7 @@ public final class CeroScreen extends Screen {
     }
 
     private int panelHeight() {
-        return Math.max(220, Math.min(278, height - 24));
+        return Math.min(340, Math.max(220, height - 24));
     }
 
     private int panelLeft() {
@@ -92,6 +92,8 @@ public final class CeroScreen extends Screen {
         } else if (selectedTab == 1) {
             int y = top + 61;
             y = toggle(c, contentX, y, contentW, "FPS counter", CeroConfig.showFps);
+            y = toggle(c, contentX, y, contentW, "Frame time (ms)", CeroConfig.showFrameTime);
+            y = toggle(c, contentX, y, contentW, "Average FPS (rolling)", CeroConfig.showAverageFps);
             y = toggle(c, contentX, y, contentW, "CPS counter", CeroConfig.showCps);
             y = toggle(c, contentX, y, contentW, "Ping display", CeroConfig.showPing);
             y = toggle(c, contentX, y, contentW, "Keystrokes", CeroConfig.showKeystrokes);
@@ -160,18 +162,20 @@ public final class CeroScreen extends Screen {
             int contentX = left + 132;
             int contentW = Math.max(80, panelW - 150);
             int y = top + 61;
-            int count = selectedTab == 1 ? 6 : 2;
+            int count = selectedTab == 1 ? 8 : 2;
             for (int i = 0; i < count; i++, y += 28) {
                 if (mouseX >= contentX && mouseX <= contentX + contentW
                         && mouseY >= y && mouseY <= y + 24) {
                     if (selectedTab == 1) {
                         switch (i) {
                             case 0 -> CeroConfig.showFps = !CeroConfig.showFps;
-                            case 1 -> CeroConfig.showCps = !CeroConfig.showCps;
-                            case 2 -> CeroConfig.showPing = !CeroConfig.showPing;
-                            case 3 -> CeroConfig.showKeystrokes = !CeroConfig.showKeystrokes;
-                            case 4 -> CeroConfig.showCoordinates = !CeroConfig.showCoordinates;
-                            case 5 -> CeroConfig.showArmor = !CeroConfig.showArmor;
+                            case 1 -> CeroConfig.showFrameTime = !CeroConfig.showFrameTime;
+                            case 2 -> CeroConfig.showAverageFps = !CeroConfig.showAverageFps;
+                            case 3 -> CeroConfig.showCps = !CeroConfig.showCps;
+                            case 4 -> CeroConfig.showPing = !CeroConfig.showPing;
+                            case 5 -> CeroConfig.showKeystrokes = !CeroConfig.showKeystrokes;
+                            case 6 -> CeroConfig.showCoordinates = !CeroConfig.showCoordinates;
+                            case 7 -> CeroConfig.showArmor = !CeroConfig.showArmor;
                         }
                     } else {
                         if (i == 0) CeroConfig.animations = !CeroConfig.animations;
