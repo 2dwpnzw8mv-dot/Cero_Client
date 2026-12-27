@@ -137,6 +137,7 @@ public final class CeroMainMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
+        CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         if (mx >= x && mx <= x + w) {
