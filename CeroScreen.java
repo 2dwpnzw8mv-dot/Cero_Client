@@ -145,8 +145,6 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
-            rounded(c, cx, y + 376 + lift, Math.min(230, cw), 30, 0xFF4B1721, 12);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("DISPLAY / ASPECT RATIO  ›")), cx + 10, y + 386 + lift, a);
         } else if (selectedTab == 3) {
             module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6 and minimizes particles", CeroConfig.lowEndMode, a);
             module(c, cx, y + 132 + lift, cw, "MINIMAL PARTICLES", "Reduce particle rendering", CeroConfig.reduceParticles, a);
