@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroHudEditorScreen extends Screen {
-    private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro")))); }
+    private static Text retro(Text text) { return text; }
 
     private int dragging = -1;
     private int offsetX, offsetY;
