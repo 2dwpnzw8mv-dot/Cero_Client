@@ -5,7 +5,6 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
 
@@ -178,7 +177,7 @@ public final class CeroMainMenuScreen extends Screen {
                     case 1 -> mc.setScreen(new CeroServerSelectScreen(this));
                     case 2 -> mc.setScreen(new CeroScreen());
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
-                    case 4 -> mc.setScreen(new OptionsScreen(this, mc.options));
+                    case 4 -> mc.setScreen(new CeroOptionsScreen(this, mc.options));
                     case 5 -> mc.scheduleStop();
                 }
                 return true;
