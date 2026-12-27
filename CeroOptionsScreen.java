@@ -3,6 +3,7 @@ package gg.cero.client;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.text.Text;
 
@@ -11,6 +12,9 @@ public final class CeroOptionsScreen extends OptionsScreen {
 
     @Override protected void init() {
         super.init();
+        addDrawableChild(ButtonWidget.builder(Text.literal("RUBY UI SOUNDS"), button ->
+                net.minecraft.client.MinecraftClient.getInstance().setScreen(new CeroSoundSettingsScreen(this)))
+                .dimensions(Math.max(8, width - 154), height - 30, 146, 20).build());
         CeroUiFeedback.playOpen();
     }
 
