@@ -1,6 +1,5 @@
 package gg.cero.client;
 
-import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -9,196 +8,176 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public final class CeroMainMenuScreen extends Screen {
     private static Text retro(Text text) {
-        return text.copy();
+        return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro")));
     }
 
+    private final Screen parent;
     private final long openedAt = System.currentTimeMillis();
 
-    public CeroMainMenuScreen() {
+    public CeroMainMenuScreen() { this(null); }
+    public CeroMainMenuScreen(Screen parent) {
         super(retro(Text.literal("CERO CLIENT")));
+        this.parent = parent;
     }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
-            case 1 -> 0xFF79B8FF;
-            case 2 -> 0xFF79D6B2;
-            case 3 -> 0xFFF0B66F;
-            default -> 0xFFA78BFA;
+            case 1 -> 0xFF8CCBFF;
+            case 2 -> 0xFF83E0BD;
+            case 3 -> 0xFFFFC47D;
+            default -> 0xFFB59BFF;
         };
     }
 
-    @Override protected void init() { }
+    private boolean compact() { return width < 760 || height < 520; }
 
-    private boolean compactLayout() { return width < 700 || height < 520; }
-    private int buttonLeft() { return compactLayout() ? 18 : Math.max(28, width / 2 - 420); }
-    private int buttonTop() { return compactLayout() ? Math.max(112, height / 2 - 92) : height / 2 - 34; }
-    private int buttonWidth() { return compactLayout() ? Math.max(170, Math.min(300, width - 36)) : 292; }
-
-    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
+    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int radius) {
         if (w <= 0 || h <= 0) return;
-        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
-        c.fill(x + radius, y, x + w - radius, y + h, color);
-        c.fill(x, y + radius, x + w, y + h - radius, color);
-        for (int row = 0; row < radius; row++) {
-            int inset = (int)Math.ceil(radius - Math.sqrt(radius * radius -
-                (radius - row - 0.5) * (radius - row - 0.5)));
+        int r = Math.max(1, Math.min(radius, Math.min(w, h) / 2));
+        c.fill(x + r, y, x + w - r, y + h, color);
+        c.fill(x, y + r, x + w, y + h - r, color);
+        for (int row = 0; row < r; row++) {
+            int inset = (int)Math.ceil(r - Math.sqrt(r * r - (r - row - .5) * (r - row - .5)));
             c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
             c.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
         }
     }
 
-    private void tree(DrawContext c, int x, int base, int scale, int shade) {
-        c.fill(x + 7 * scale, base - 44 * scale, x + 12 * scale, base, shade);
-        c.fill(x - 5 * scale, base - 48 * scale, x + 24 * scale, base - 29 * scale, shade);
-        c.fill(x - 12 * scale, base - 37 * scale, x + 31 * scale, base - 20 * scale, shade);
-        c.fill(x - 2 * scale, base - 58 * scale, x + 20 * scale, base - 42 * scale, shade);
+    private void tree(DrawContext c, int x, int base, int scale, int color) {
+        c.fill(x + 7 * scale, base - 44 * scale, x + 12 * scale, base, color);
+        c.fill(x - 7 * scale, base - 47 * scale, x + 26 * scale, base - 28 * scale, color);
+        c.fill(x - 13 * scale, base - 35 * scale, x + 32 * scale, base - 18 * scale, color);
+        c.fill(x - 2 * scale, base - 58 * scale, x + 21 * scale, base - 42 * scale, color);
     }
 
-    private void drawRainyWorld(DrawContext c, long elapsed) {
-        c.fillGradient(0, 0, width, height, 0xFF171821, 0xFF0D0E14);
-        c.fillGradient(0, height / 5, width, height * 3 / 4, 0x30443A63, 0x00101420);
-
-        // Distant blocky forest silhouettes.
+    private void background(DrawContext c, long elapsed) {
+        int top = switch (CeroConfig.menuSkyTheme) {
+            case 1 -> 0xFF111B30;
+            case 2 -> 0xFF102A2A;
+            case 3 -> 0xFF38251F;
+            default -> 0xFF191724;
+        };
+        int bottom = switch (CeroConfig.menuSkyTheme) {
+            case 1 -> 0xFF090D18;
+            case 2 -> 0xFF071614;
+            case 3 -> 0xFF170F18;
+            default -> 0xFF0A0B12;
+        };
+        c.fillGradient(0, 0, width, height, top, bottom);
+        c.fillGradient(0, height / 4, width, height * 3 / 4, 0x344C4568, 0x00101420);
         int horizon = height * 3 / 4;
-        for (int i = 0; i < 17; i++) {
-            int x = i * Math.max(1, width) / 16 - 20;
-            int scale = 1 + (i % 3);
-            tree(c, x, horizon + (i % 4) * 5, scale, i % 2 == 0 ? 0xFF151620 : 0xFF1B1C27);
+        for (int i = 0; i < 18; i++) {
+            int x = i * Math.max(1, width) / 17 - 22;
+            tree(c, x, horizon + (i % 4) * 5, 1 + i % 3, i % 2 == 0 ? 0xFF14151E : 0xFF1B1C28);
         }
-        // Dark foreground trees frame the scene.
-        tree(c, 28, height + 18, 4, 0xFF0D0E14);
-        tree(c, width - 82, height + 20, 5, 0xFF101119);
-        tree(c, width - 210, height + 12, 3, 0xFF13141D);
-
-        // Fog layers drifting gently across the forest.
-        int drift = (int)((elapsed / 95L) % Math.max(1, width + 260)) - 260;
-        for (int i = 0; i < 4; i++) {
-            int y = height / 2 + i * Math.max(18, height / 12);
-            int x = Math.floorMod(drift + i * 173, Math.max(1, width + 180)) - 90;
-            c.fillGradient(x, y, Math.min(width, x + width / 2 + 180), y + 24,
-                0x002D3150, 0x284E456A);
+        tree(c, 20, height + 18, 4, 0xFF0A0B11);
+        tree(c, width - 68, height + 18, 5, 0xFF0A0B11);
+        int drift = (int)((elapsed / 100L) % Math.max(1, width + 260)) - 260;
+        for (int i = 0; i < 5; i++) {
+            int y = height / 2 + i * Math.max(15, height / 13);
+            int x = Math.floorMod(drift + i * 191, Math.max(1, width + 200)) - 100;
+            c.fillGradient(x, y, Math.min(width, x + width / 2 + 190), y + 28, 0x003A3B55, 0x284B4664);
         }
-        c.fillGradient(0, height / 2, width, height, 0x00101420, 0xB00D0E15);
-
-        // Rain streaks, kept lightweight for weaker machines.
-        if (!CeroConfig.lowEndMode && CeroConfig.menuDecorations) {
-            for (int i = 0; i < 115; i++) {
+        c.fillGradient(0, horizon - 12, width, height, 0x00101018, 0xC0090A10);
+        if (CeroConfig.menuDecorations && !CeroConfig.lowEndMode) {
+            for (int i = 0; i < 100; i++) {
                 int x = Math.floorMod(i * 97 + (int)(elapsed / (i % 4 + 3)), Math.max(1, width));
                 int y = Math.floorMod(i * 53 + (int)(elapsed / (i % 5 + 4)), Math.max(1, height));
-                c.fill(x, y, x + 1, y + 7 + i % 5, i % 5 == 0 ? 0x667F8DB5 : 0x3C9B8AB8);
+                c.fill(x, y, x + 1, y + 7 + i % 4, i % 5 == 0 ? 0x667E91B8 : 0x3C9A8AB4);
             }
         }
-        // Low horizon glow and wet-ground reflections.
-        c.fillGradient(0, horizon - 8, width, horizon + 38, 0x003E3158, 0x38251D38);
-        for (int i = 0; i < 9; i++) {
-            int x = width * (3 + i % 4) / 7;
-            int y = horizon + 18 + i * 7;
-            c.fill(x, y, x + 1 + i % 3, y + 1, 0x444C4162);
-        }
+        c.fillGradient(0, 0, width, height, 0x18100F1C, 0x50100F1A);
     }
+
+    private int panelX() { return compact() ? 16 : Math.max(34, width / 2 - 440); }
+    private int panelY() { return compact() ? Math.max(86, height / 2 - 190) : Math.max(100, height / 2 - 205); }
+    private int panelW() { return compact() ? width - 32 : Math.min(900, width - 68); }
+    private int panelH() { return compact() ? Math.min(420, height - panelY() - 22) : Math.min(420, height - 140); }
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         long elapsed = System.currentTimeMillis() - openedAt;
         int a = accent();
-        drawRainyWorld(c, elapsed);
+        background(c, elapsed);
+        int x = panelX(), y = panelY(), w = panelW(), h = panelH();
+        rounded(c, x, y, w, h, 0xD90E1019, 22);
+        rounded(c, x + 1, y + 1, w - 2, h - 2, 0x351F2030, 21);
+        c.fill(x + 22, y + 20, x + 26, y + 54, a);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT")), x + 40, y + 22, 0xFFF7F3FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("DAWN-INSPIRED CLIENT EXPERIENCE")), x + 40, y + 42, 0xFFB8B1C9);
+        rounded(c, x + w - 145, y + 22, 112, 25, 0xFF242333, 10);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("FABRIC 1.21.11")), x + w - 89, y + 31, a);
 
-        // Dark overlay keeps every control readable over the moving scene.
-        c.fillGradient(0, 0, width, height, 0x30151220, 0x6812111C);
-
-        // Brand and small top-right utility controls.
-        rounded(c, 22, 20, 42, 42, 0xD50D0E15, 12);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("C")), 43, 32, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT")), 78, 24, 0xFFF5F3FA);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("MINECRAFT 1.21.11")), 79, 42, 0xFFBDB8D0);
-
-        if (!compactLayout()) {
-            utility(c, width - 158, 24, "SETTINGS", mouseX, mouseY, a);
-            utility(c, width - 76, 24, "EXIT", mouseX, mouseY, a);
+        int bx = x + 28;
+        int by = y + 91;
+        int bw = compact() ? Math.min(300, w - 56) : 330;
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME BACK")), bx + 2, by - 29, 0xFFB8B3C9);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("MAKE THE GAME YOURS.")), bx + 2, by - 10, 0xFFFFFFFF);
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CERO CLIENT", "COSMETICS", "OPTIONS", "QUIT GAME"};
+        String[] hints = {"Play a saved world", "Join your favourite server", "Modules and settings", "Style your CERO client", "Minecraft settings", "Close the game"};
+        int gap = 7, bh = compact() ? 39 : 43;
+        for (int i = 0; i < labels.length; i++) {
+            int yy = by + i * (bh + gap);
+            boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= yy && mouseY <= yy + bh;
+            rounded(c, bx + (hover ? 4 : 0), yy, bw - (hover ? 4 : 0), bh,
+                    hover ? 0xEF302D42 : 0xD91A1B27, 11);
+            rounded(c, bx + 11, yy + 8, 3, bh - 16, hover ? a : 0xFF65558F, 2);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal(labels[i])), bx + 25 + (hover ? 4 : 0), yy + 8, 0xFFF5F1FC);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal(hints[i])), bx + 25 + (hover ? 4 : 0), yy + 24, 0xFFAAA6BA);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("›")), bx + bw - 20, yy + 13, hover ? a : 0xFFB5A0FF);
         }
 
-        int x = buttonLeft(), y = buttonTop(), w = buttonWidth();
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME TO")), x + 2, y - 78, 0xFFB7C8D8);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT")), x, y - 55, 0xFFFFFFFF);
-        rounded(c, x + 2, y - 30, 86, 3, a, 2);
+        if (!compact()) {
+            int rx = x + 400, rw = w - 428;
+            rounded(c, rx, by - 2, rw, 166, 0xB91B1C29, 17);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("THE CERO EXPERIENCE")), rx + 20, by + 17, a);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("BUILT AROUND YOUR PLAYSTYLE")), rx + 20, by + 43, 0xFFF4F0FA);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("Performance controls")), rx + 20, by + 78, 0xFFBDB8CC);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("Custom HUD and keybinds")), rx + 20, by + 98, 0xFFBDB8CC);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("Visual themes and cosmetics")), rx + 20, by + 118, 0xFFBDB8CC);
+            rounded(c, rx + 20, by + 145, Math.min(132, rw - 40), 3, a, 2);
 
-        drawButton(c, x, y, w, 43, "SINGLEPLAYER", "Enter your world", mouseX, mouseY, a, 0);
-        drawButton(c, x, y + 52, w, 43, "MULTIPLAYER", "Connect to a server", mouseX, mouseY, a, 1);
-        drawButton(c, x, y + 104, w, 43, "SETTINGS", "Customize your game", mouseX, mouseY, a, 2);
-        drawButton(c, x, y + 156, w, 43, "COSMETICS", "Your CERO appearance", mouseX, mouseY, a, 3);
-        drawButton(c, x, y + 208, w, 43, "QUIT GAME", "Close Minecraft", mouseX, mouseY, a, 4);
-
-        if (!compactLayout()) {
-            int panelW = Math.min(350, Math.max(280, width / 3));
-            int panelX = width - panelW - 28;
-            int panelY = height - 178;
-            rounded(c, panelX, panelY, panelW, 146, 0xD5101119, 18);
-            rounded(c, panelX + 14, panelY + 14, 4, 18, a, 2);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO NEWS")), panelX + 28, panelY + 17, 0xFFF5F3FA);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("YOUR MINECRAFT, YOUR WAY")), panelX + 18, panelY + 49, a);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("Modules, visuals and performance.")), panelX + 18, panelY + 73, 0xFFE2DEEC);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("Every setting stays in your control.")), panelX + 18, panelY + 91, 0xFFB5B0C2);
-            rounded(c, panelX + 18, panelY + 117, 112, 3, a, 2);
+            int infoY = by + 184;
+            rounded(c, rx, infoY, rw, 94, 0xA914151F, 15);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("QUICK CONTROLS")), rx + 18, infoY + 16, 0xFFF2EFF8);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  /  CLIENT MENU")), rx + 18, infoY + 40, 0xFFB7A7E9);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("V  /  FREELOOK      Z  /  ZOOM")), rx + 18, infoY + 61, 0xFFBDB8CC);
         }
-
-        rounded(c, 22, height - 37, 164, 22, 0x99101119, 8);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  /  v1.2.7")), 31, height - 30, 0xFFD9D5E5);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY. CUSTOMIZE. REPEAT.")), Math.max(22, width - 224), height - 29, 0xFFB9A7FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  •  v1.2.8")), 25, height - 24, 0xFFD0CADD);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY  /  CUSTOMIZE  /  REPEAT")), Math.max(25, width - 240), height - 24, 0xFFB9A7FF);
         super.render(c, mouseX, mouseY, delta);
-    }
-
-    private void utility(DrawContext c, int x, int y, String label, int mx, int my, int a) {
-        boolean hover = mx >= x && mx <= x + 72 && my >= y && my <= y + 34;
-        rounded(c, x, y, 72, 34, hover ? 0xE02C2B3B : 0xC910111A, 10);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal(label)), x + 36, y + 12, hover ? a : 0xFFE0DCEB);
-    }
-
-    private void drawButton(DrawContext c, int x, int y, int w, int h, String title, String sub,
-                            int mx, int my, int a, int index) {
-        boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
-        int slide = hover ? 4 : 0;
-        rounded(c, x + slide, y, w - slide, h, hover ? 0xE0343046 : 0xD9161721, 12);
-        rounded(c, x + slide, y + 7, 3, h - 14, hover ? a : 0xFF6751A1, 2);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 18 + slide, y + 7, 0xFFF8F5FC);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 18 + slide, y + 23, 0xFFC3BED1);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("›")), x + w - 20, y + 12, hover ? a : 0xFFB9A7FF);
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
         double mx = click.x(), my = click.y();
-        int x = buttonLeft(), y = buttonTop(), w = buttonWidth();
-        MinecraftClient mc = MinecraftClient.getInstance();
-
-        if (!compactLayout() && my >= 24 && my <= 58) {
-            if (mx >= width - 158 && mx <= width - 86) {
-                mc.setScreen(new OptionsScreen(this, mc.options));
+        int x = panelX(), y = panelY(), bx = x + 28;
+        int bw = compact() ? Math.min(300, panelW() - 56) : 330;
+        int by = y + 91, bh = compact() ? 39 : 43, gap = 7;
+        if (mx >= bx && mx <= bx + bw) {
+            int index = (int)((my - by) / (bh + gap));
+            if (index >= 0 && index < 6) {
+                int rowY = by + index * (bh + gap);
+                if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
+                MinecraftClient mc = MinecraftClient.getInstance();
+                switch (index) {
+                    case 0 -> mc.setScreen(new SelectWorldScreen(this));
+                    case 1 -> mc.setScreen(new MultiplayerScreen(this));
+                    case 2 -> mc.setScreen(new CeroScreen());
+                    case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
+                    case 4 -> mc.setScreen(new OptionsScreen(this, mc.options));
+                    case 5 -> mc.scheduleStop();
+                }
                 return true;
             }
-            if (mx >= width - 76 && mx <= width - 4) {
-                mc.scheduleStop();
-                return true;
-            }
-        }
-
-        if (mx >= x - 2 && mx <= x + w + 8 && my >= y && my <= y + 251) {
-            int index = (int)((my - y) / 52);
-            switch (index) {
-                case 0 -> mc.setScreen(new SelectWorldScreen(this));
-                case 1 -> mc.setScreen(new MultiplayerScreen(this));
-                case 2 -> mc.setScreen(new OptionsScreen(this, mc.options));
-                case 3 -> mc.setScreen(new CeroScreen());
-                case 4 -> mc.scheduleStop();
-                default -> { return super.mouseClicked(click, doubleClick); }
-            }
-            return true;
         }
         return super.mouseClicked(click, doubleClick);
     }
 
-    @Override public void close() { }
+    @Override public void close() { if (parent != null) MinecraftClient.getInstance().setScreen(parent); }
     @Override public boolean shouldPause() { return true; }
 }
