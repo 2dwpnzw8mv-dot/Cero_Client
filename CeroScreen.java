@@ -11,6 +11,8 @@ import org.lwjgl.glfw.GLFW;
 public final class CeroScreen extends Screen {
     private static final String[] TABS = {"HOME", "HUD", "VISUALS", "PERFORMANCE"};
     private long openedAt;
+    private long closingAt;
+    private boolean closing;
     private int selectedTab;
 
     public CeroScreen() { super(Text.literal("CERO Client")); }
@@ -29,7 +31,18 @@ public final class CeroScreen extends Screen {
     private int panelW() { return Math.min(820, width - 16); }
     private int panelH() { return Math.min(500, height - 16); }
 
-    @Override protected void init() { openedAt = System.currentTimeMillis(); }
+    @Override protected void init() { openedAt = System.currentTimeMillis(); closing = false; closingAt = 0L; }
+
+    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
+        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
+        c.fill(x + radius, y, x + w - radius, y + h, color);
+        c.fill(x, y + radius, x + w, y + h - radius, color);
+        for (int row = 0; row < radius; row++) {
+            int inset = (int)Math.ceil(radius - Math.sqrt(radius * radius - (radius - row - 0.5) * (radius - row - 0.5)));
+            c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+            c.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
+        }
+    }
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
@@ -70,8 +83,8 @@ public final class CeroScreen extends Screen {
         c.fill(cx, y + 61 + lift, x + w - 22, y + 62 + lift, 0xFF252B36);
 
         if (selectedTab == 0) {
-            c.fill(cx, y + 79 + lift, cx + cw, y + 177 + lift, 0xFF151A25);
-            c.fill(cx, y + 79 + lift, cx + 3, y + 177 + lift, a);
+            rounded(c, cx, y + 79 + lift, cw, 98, 0xFF151A25, 16);
+            rounded(c, cx, y + 79 + lift, 3, 98, a, 2);
             c.drawTextWithShadow(textRenderer, Text.literal("WELCOME TO CERO"), cx + 18, y + 98 + lift, a);
             c.drawTextWithShadow(textRenderer, Text.literal("A cleaner, smoother Minecraft setup."), cx + 18, y + 121 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, Text.literal("Your interface. Your HUD. Your atmosphere."), cx + 18, y + 141 + lift, 0xFF9AA2B2);
@@ -89,7 +102,8 @@ public final class CeroScreen extends Screen {
             module(c, cx + (cw - 12) / 2 + 12, y + 194 + lift, (cw - 12) / 2, "KEYSTROKES", "Show movement keys", CeroConfig.showKeystrokes, a);
             module(c, cx, y + 251 + lift, (cw - 12) / 2, "COORDINATES", "Player position", CeroConfig.showCoordinates, a);
             module(c, cx + (cw - 12) / 2 + 12, y + 251 + lift, (cw - 12) / 2, "ARMOR STATUS", "Equipment durability", CeroConfig.showArmor, a);
-            c.drawTextWithShadow(textRenderer, Text.literal("CLICK ANY MODULE TO ENABLE OR DISABLE IT"), cx, y + 329 + lift, 0xFF858D9D);
+            rounded(c, cx, y + 321 + lift, Math.min(220, cw), 28, 0xFF242A38, 13);
+            c.drawTextWithShadow(textRenderer, Text.literal("✥  EDIT HUD LAYOUT"), cx + 12, y + 331 + lift, a);
         } else if (selectedTab == 2) {
             setting(c, cx, y + 82 + lift, cw, "ACCENT PROFILE", themeName(CeroConfig.accentTheme), "CLICK TO CYCLE COLOR", a);
             setting(c, cx, y + 143 + lift, cw, "WORLD / MENU SKY", skyName(CeroConfig.menuSkyTheme), "CLICK TO CYCLE PALETTE", a);
@@ -150,6 +164,10 @@ public final class CeroScreen extends Screen {
             return true;
         }
         int cx = x + 184, cw = w - 208;
+        if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 321 && my <= y + 353) {
+            MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen());
+            return true;
+        }
         if (selectedTab == 1 && mx >= cx && mx <= cx + cw) {
             int row = (int) ((my - (y + 80)) / 57);
             if (row >= 0 && row < 4) {
@@ -188,6 +206,9 @@ public final class CeroScreen extends Screen {
         if (input.key() == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
         return super.keyPressed(input);
     }
-    @Override public void close() { CeroConfig.save(); MinecraftClient.getInstance().setScreen(null); }
+    @Override public void close() {
+        if (!closing) { closing = true; closingAt = System.currentTimeMillis(); }
+        CeroConfig.save();
+    }
     @Override public boolean shouldPause() { return false; }
 }
