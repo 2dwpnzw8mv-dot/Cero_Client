@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -13,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 public final class CeroScreen extends Screen {
     private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro")))); }
 
-    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "ITEM"};
+    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "ITEM", "KEYBINDS"};
     private long openedAt;
     private long closingAt;
     private boolean closing;
@@ -89,7 +90,7 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF8795A8);
         c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF2A2F3B);
 
-        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇"};
+        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 103 + i * 43 + lift;
             boolean active = selectedTab == i;
@@ -97,7 +98,7 @@ public final class CeroScreen extends Screen {
             if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF273548 : 0xFF202A37);
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858B9A);
-            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "ITEM"}[i] : TABS[i];
+            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "ITEM", "KEYS"}[i] : TABS[i];
             c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFADB8C8);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF2A2F3B);
