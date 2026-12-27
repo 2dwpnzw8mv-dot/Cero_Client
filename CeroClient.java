@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
@@ -54,6 +55,13 @@ public final class CeroClient implements ClientModInitializer {
         ));
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof GameMenuScreen) {
+                client.execute(() -> {
+                    if (client.currentScreen == screen) {
+                        client.setScreen(new CeroPauseScreen());
+                    }
+                });
+            }
             if (screen instanceof TitleScreen) {
                 client.execute(() -> {
                     if (client.currentScreen instanceof TitleScreen) {
