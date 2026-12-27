@@ -8,7 +8,8 @@ A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickG
 - Overview, HUD, and Interface tabs.
 - FPS, CPS, ping, coordinates, keystrokes, and armor HUD toggles.
 - Custom CERO main menu with Singleplayer, Multiplayer, Options, and Quit.
-- Compact HUD and animation settings.
+- Compact HUD, accent themes, and decorated title-screen sky palettes.
+- Optional minimal-particle performance mode that can restore the previous particle setting when disabled.
 - Settings saved to `config/cero-client.properties`.
 - No automated gameplay inputs, combat automation, or anti-cheat evasion.
 
