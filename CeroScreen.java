@@ -35,8 +35,8 @@ public final class CeroScreen extends Screen {
     }
 
     private boolean compactLayout() { return width < 620 || height < 500; }
-    private int railWidth() { return compactLayout() ? 104 : 158; }
-    private int contentOffset() { return compactLayout() ? 122 : 184; }
+    private int railWidth() { return compactLayout() ? 110 : 158; }
+    private int contentOffset() { return compactLayout() ? 124 : 184; }
     private int panelX() { return Math.max(6, (width - Math.min(820, width - 12)) / 2); }
     private int panelY() { return Math.max(8, (height - Math.min(500, height - 16)) / 2); }
     private int panelW() { return Math.min(820, width - 12); }
@@ -68,6 +68,8 @@ public final class CeroScreen extends Screen {
         c.fill(0, 0, width, height, 0xC9000000);
         c.getMatrices().pushMatrix();
         float deviceScale = Math.min(1f, Math.max(0.58f, (height - 18f) / 500f));
+        float ratioScale = switch (CeroConfig.uiAspectRatioMode) { case 1 -> 0.98f; case 2 -> 0.96f; case 3 -> 0.92f; case 4 -> 0.95f; default -> 1.0f; };
+        deviceScale *= ratioScale;
         float scale = deviceScale * (0.94f + 0.06f * eased);
         lastRenderScale = scale;
         c.getMatrices().translate(width / 2f, height / 2f);
@@ -92,28 +94,28 @@ public final class CeroScreen extends Screen {
         c.fill(x + 28, y + 34 + lift, x + 41, y + 38 + lift, 0xFFFFFFFF);
         c.fill(x + 34, y + 38 + lift, x + 39, y + 42 + lift, 0xFFFFFFFF);
         c.fill(x + 39, y + 42 + lift, x + 44, y + 45 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY")), x + 58, y + 22 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), x + 58, y + 36 + lift, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY")), x + (compactLayout() ? 43 : 58), y + 22 + lift, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), x + (compactLayout() ? 43 : 58), y + 36 + lift, a);
+        if (!compactLayout()) c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
         c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF4A1B25);
 
         String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
-            boolean hover = mouseX >= x + 10 && mouseX <= x + 147 && mouseY >= ty - 7 && mouseY <= ty + 29;
+            boolean hover = mouseX >= x + 10 && mouseX <= x + railWidth() - 8 && mouseY >= ty - 7 && mouseY <= ty + 29;
             if (active || hover) {
-                c.fill(x + 8, ty - 9, x + 149, ty + 31, active ? 0x35FF394F : 0x18FF394F);
-                c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF3A121B : 0xFF351018);
+                c.fill(x + 8, ty - 9, x + railWidth() - 8, ty + 31, active ? 0x35FF394F : 0x18FF394F);
+                c.fill(x + 10, ty - 7, x + railWidth() - 10, ty + 29, active ? 0xFF3A121B : 0xFF351018);
             }
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + (compactLayout() ? 14 : 23), ty + 4, active ? a : 0xFF858697);
             String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
-            c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 36 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF4A1B25);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT")), x + 18, y + h - 39 + lift, 0xFFB8B7C4);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("TOGGLE MENU")), x + 18, y + h - 25 + lift, 0xFF777887);
+        if (!compactLayout()) c.drawTextWithShadow(textRenderer, retro(Text.literal("TOGGLE MENU")), x + 18, y + h - 25 + lift, 0xFF777887);
 
         int cx = x + contentOffset(), cw = w - contentOffset() - 22;
         c.drawTextWithShadow(textRenderer, retro(Text.literal(TABS[selectedTab])), cx, y + 22 + lift, 0xFFFFFFFF);
@@ -150,6 +152,8 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
+            rounded(c, cx, y + 376 + lift, Math.min(230, cw), 30, 0xFF4B1721, 12);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("DISPLAY / ASPECT RATIO  ›")), cx + 10, y + 386 + lift, a);
         } else if (selectedTab == 3) {
             module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6 and minimizes particles", CeroConfig.lowEndMode, a);
             module(c, cx, y + 132 + lift, cw, "MINIMAL PARTICLES", "Reduce particle rendering", CeroConfig.reduceParticles, a);
@@ -279,6 +283,7 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 204 && my < y + 253) CeroConfig.menuDecorations = !CeroConfig.menuDecorations;
             else if (my >= y + 261 && my < y + 310) CeroConfig.animations = !CeroConfig.animations;
             else if (my >= y + 318 && my < y + 367) CeroConfig.compactHud = !CeroConfig.compactHud;
+            else if (my >= y + 376 && my < y + 408) { MinecraftClient.getInstance().setScreen(new CeroDisplaySettingsScreen(this)); return true; }
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {

@@ -67,6 +67,7 @@ public final class CeroSoundSettingsScreen extends Screen {
 
     @Override
     public void close() {
+        CeroUiFeedback.playBack();
         MinecraftClient.getInstance().setScreen(parent);
     }
 }

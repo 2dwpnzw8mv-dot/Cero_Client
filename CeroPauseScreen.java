@@ -95,6 +95,6 @@ public final class CeroPauseScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    @Override public void close() { MinecraftClient.getInstance().setScreen(null); }
+    @Override public void close() { CeroUiFeedback.playBack(); MinecraftClient.getInstance().setScreen(null); }
     @Override public boolean shouldPause() { return true; }
 }

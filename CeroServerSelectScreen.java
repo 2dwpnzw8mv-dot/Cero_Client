@@ -44,6 +44,8 @@ public final class CeroServerSelectScreen extends MultiplayerScreen {
         c.fill(width / 2 - 170, height - 36, width / 2 + 170, height - 35, 0x55FF394F);
     }
 
+    @Override public void close() { CeroUiFeedback.playBack(); super.close(); }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
         if (click.button() == 0) CeroUiFeedback.playClick();
