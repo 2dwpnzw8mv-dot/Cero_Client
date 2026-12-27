@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "gg.cero.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CeroSkyMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
