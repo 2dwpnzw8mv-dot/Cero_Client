@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
@@ -13,7 +12,6 @@ import org.lwjgl.glfw.GLFW;
 public final class CeroPauseScreen extends Screen {
     private int lastHovered = -1;
     private long rumbleStartedAt = 0L;
-    private int lastTopHover = 0;
 
     public CeroPauseScreen() { super(Text.literal("RUBY MENU")); }
 
@@ -77,16 +75,6 @@ public final class CeroPauseScreen extends Screen {
             lastHovered = hovered;
         }
 
-        int quitX = width - 166;
-        boolean topHover = mouseX >= quitX && mouseX <= width - 18 && mouseY >= 16 && mouseY <= 54;
-        rounded(c, quitX, 16, 148, 36, topHover ? 0xFFFF394F : 0xDD321018, 9);
-        c.fill(quitX + 9, 23, quitX + 12, 45, topHover ? 0xFFFFFFFF : 0xFFFF6575);
-        String quitLabel = MinecraftClient.getInstance().isInSingleplayer() ? "SAVE & QUIT" : "DISCONNECT";
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal(quitLabel), quitX + 82, 29,
-                topHover ? 0xFFFFFFFF : 0xFFE8DDE0);
-        if (topHover && lastTopHover == 0) CeroUiFeedback.playHover();
-        lastTopHover = topHover ? 1 : 0;
-
         if (!compact()) {
             int rx = Math.max(x + w + 70, width / 2 - 15);
             int ry = Math.max(100, height / 2 - 80);
@@ -105,11 +93,6 @@ public final class CeroPauseScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubleClick) {
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
         CeroUiFeedback.playClick();
-        int quitX = width - 166;
-        if (click.x() >= quitX && click.x() <= width - 18 && click.y() >= 16 && click.y() <= 54) {
-            MinecraftClient.getInstance().disconnect(new TitleScreen(), false);
-            return true;
-        }
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         if (click.x() < x || click.x() > x + w) return super.mouseClicked(click, doubleClick);
         int index = (int)((click.y() - y) / (bh + gap));
