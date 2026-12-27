@@ -32,6 +32,9 @@ public final class CeroConfig {
     public static int hudCoordsX = -1, hudCoordsY = -1;
     public static int hudKeysX = -1, hudKeysY = -1;
     public static int hudArmorX = -1, hudArmorY = -1;
+    public static boolean showVoiceIndicator = true;
+    public static boolean viewModelEnabled = false;
+    public static float viewModelX = 0.0f, viewModelY = 0.0f, viewModelZ = 0.0f, viewModelScale = 1.0f;
 
     private CeroConfig() {}
 
@@ -63,6 +66,12 @@ public final class CeroConfig {
             hudKeysY = integer(p, "hudKeysY", hudKeysY, -1, 10000);
             hudArmorX = integer(p, "hudArmorX", hudArmorX, -1, 10000);
             hudArmorY = integer(p, "hudArmorY", hudArmorY, -1, 10000);
+            showVoiceIndicator = bool(p, "showVoiceIndicator", showVoiceIndicator);
+            viewModelEnabled = bool(p, "viewModelEnabled", viewModelEnabled);
+            viewModelX = decimal(p, "viewModelX", viewModelX, -1.5f, 1.5f);
+            viewModelY = decimal(p, "viewModelY", viewModelY, -1.5f, 1.5f);
+            viewModelZ = decimal(p, "viewModelZ", viewModelZ, -1.5f, 1.5f);
+            viewModelScale = decimal(p, "viewModelScale", viewModelScale, 0.5f, 1.5f);
         } catch (IOException ignored) {
             // Defaults remain active if the config cannot be read.
         }
@@ -70,6 +79,11 @@ public final class CeroConfig {
 
     private static int integer(Properties p, String key, int fallback, int min, int max) {
         try { return Math.max(min, Math.min(max, Integer.parseInt(p.getProperty(key, Integer.toString(fallback))))); }
+        catch (NumberFormatException ignored) { return fallback; }
+    }
+
+    private static float decimal(Properties p, String key, float fallback, float min, float max) {
+        try { return Math.max(min, Math.min(max, Float.parseFloat(p.getProperty(key, Float.toString(fallback))))); }
         catch (NumberFormatException ignored) { return fallback; }
     }
 
@@ -98,6 +112,10 @@ public final class CeroConfig {
         p.setProperty("hudCoordsX", Integer.toString(hudCoordsX)); p.setProperty("hudCoordsY", Integer.toString(hudCoordsY));
         p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
         p.setProperty("hudArmorX", Integer.toString(hudArmorX)); p.setProperty("hudArmorY", Integer.toString(hudArmorY));
+        p.setProperty("showVoiceIndicator", Boolean.toString(showVoiceIndicator));
+        p.setProperty("viewModelEnabled", Boolean.toString(viewModelEnabled));
+        p.setProperty("viewModelX", Float.toString(viewModelX)); p.setProperty("viewModelY", Float.toString(viewModelY));
+        p.setProperty("viewModelZ", Float.toString(viewModelZ)); p.setProperty("viewModelScale", Float.toString(viewModelScale));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
