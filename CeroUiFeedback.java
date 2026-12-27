@@ -7,18 +7,17 @@ import net.minecraft.sound.SoundEvents;
 public final class CeroUiFeedback {
     private CeroUiFeedback() {}
 
-    private static void play(float pitch) {
-        if (!CeroConfig.uiSoundsEnabled) return;
+    private static void play(net.minecraft.sound.SoundEvent sound, float pitch, boolean hover) {
+        if (!CeroConfig.uiSoundsEnabled || (hover && !CeroConfig.uiHoverSoundsEnabled)) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) return;
-        client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, pitch));
+        client.getSoundManager().play(PositionedSoundInstance.ui(sound, pitch));
     }
 
-    public static void playClick() { play(1.08F); }
-    public static void playHover() {
-        if (CeroConfig.uiHoverSoundsEnabled) play(1.55F);
-    }
-    public static void playOpen() { play(0.82F); }
-    public static void playToggle() { play(1.28F); }
-    public static void playTest() { play(1.72F); }
+    public static void playClick() { play(SoundEvents.UI_BUTTON_CLICK, 1.0F, false); }
+    public static void playHover() { play(SoundEvents.BLOCK_NOTE_BLOCK_HAT, 1.35F, true); }
+    public static void playOpen() { play(SoundEvents.UI_TOAST_IN, 1.0F, false); }
+    public static void playBack() { play(SoundEvents.UI_TOAST_OUT, 1.0F, false); }
+    public static void playToggle() { play(SoundEvents.BLOCK_LEVER_CLICK, 1.0F, false); }
+    public static void playTest() { play(SoundEvents.BLOCK_NOTE_BLOCK_CHIME, 1.0F, false); }
 }
