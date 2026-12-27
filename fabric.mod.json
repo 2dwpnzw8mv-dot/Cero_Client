@@ -4,15 +4,22 @@
   "version": "${version}",
   "name": "CERO Client",
   "description": "A monochrome client-side HUD and quality-of-life interface.",
-  "authors": ["CERO"],
+  "authors": [
+    "CERO"
+  ],
   "environment": "client",
   "entrypoints": {
-    "client": ["gg.cero.client.CeroClient"]
+    "client": [
+      "gg.cero.client.CeroClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "cero.mixins.json"
+  ]
 }
