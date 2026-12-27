@@ -16,6 +16,8 @@ import org.lwjgl.glfw.GLFW;
 
 public final class CeroClient implements ClientModInitializer {
     public static KeyBinding openMenuKey;
+    public static KeyBinding freelookKey;
+    public static KeyBinding zoomKey;
     private static boolean previousAttackState;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
@@ -30,6 +32,19 @@ public final class CeroClient implements ClientModInitializer {
                 "key.cero.open_menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
+                new KeyBinding.Category(Identifier.of("cero", "general"))
+        ));
+
+        freelookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cero.freelook",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_V,
+                new KeyBinding.Category(Identifier.of("cero", "general"))
+        ));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cero.zoom",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_Z,
                 new KeyBinding.Category(Identifier.of("cero", "general"))
         ));
 
