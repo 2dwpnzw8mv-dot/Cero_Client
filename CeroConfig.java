@@ -27,6 +27,7 @@ public final class CeroConfig {
     public static int menuSkyTheme = 0;
     public static boolean menuDecorations = true;
     public static boolean reduceParticles = false;
+    public static boolean lowEndMode = false;
 
     private CeroConfig() {}
 
@@ -49,6 +50,7 @@ public final class CeroConfig {
             menuSkyTheme = integer(p, "menuSkyTheme", menuSkyTheme, 0, 3);
             menuDecorations = bool(p, "menuDecorations", menuDecorations);
             reduceParticles = bool(p, "reduceParticles", reduceParticles);
+            lowEndMode = bool(p, "lowEndMode", lowEndMode);
         } catch (IOException ignored) {
             // Defaults remain active if the config cannot be read.
         }
@@ -79,6 +81,7 @@ public final class CeroConfig {
         p.setProperty("menuSkyTheme", Integer.toString(menuSkyTheme));
         p.setProperty("menuDecorations", Boolean.toString(menuDecorations));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
+        p.setProperty("lowEndMode", Boolean.toString(lowEndMode));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
