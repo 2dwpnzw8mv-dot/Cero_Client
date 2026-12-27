@@ -90,7 +90,7 @@ public final class CeroHud {
                 + (CeroConfig.showPing ? 1 : 0);
         if (rows > 0) {
             panel(context, x, y, width, 19 + rows * line);
-            context.drawTextWithShadow(client.textRenderer, retro(Text.literal("CERO")), x + 8, y + 6, WHITE);
+            context.drawTextWithShadow(client.textRenderer, retro(Text.literal("RUBY")), x + 8, y + 6, WHITE);
             context.fill(x + 8, y + 17, x + width - 8, y + 18, EDGE);
             int rowY = y + 23;
             if (CeroConfig.showFps) {
