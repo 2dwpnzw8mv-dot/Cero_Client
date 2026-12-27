@@ -10,6 +10,7 @@ import net.minecraft.text.Text;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import org.lwjgl.glfw.GLFW;
 
 public final class CeroHud {
     private static Text retro(Text text) {
@@ -134,7 +135,7 @@ public final class CeroHud {
         return switch (widget) {
             case 0 -> new int[]{CeroConfig.hudStatsX < 0 ? 8 : CeroConfig.hudStatsX, CeroConfig.hudStatsY < 0 ? 8 : CeroConfig.hudStatsY, CeroConfig.compactHud ? 104 : 132, 85};
             case 1 -> new int[]{CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX, CeroConfig.hudCoordsY < 0 ? sh - 25 : CeroConfig.hudCoordsY, 150, 17};
-            case 2 -> new int[]{CeroConfig.hudKeysX < 0 ? sw - 80 : CeroConfig.hudKeysX, CeroConfig.hudKeysY < 0 ? sh - 67 : CeroConfig.hudKeysY, 64, 41};
+            case 2 -> new int[]{CeroConfig.hudKeysX < 0 ? sw - 86 : CeroConfig.hudKeysX, CeroConfig.hudKeysY < 0 ? sh - 88 : CeroConfig.hudKeysY, 78, 82};
             default -> new int[]{CeroConfig.hudArmorX < 0 ? sw - 80 : CeroConfig.hudArmorX, CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY, 80, 19};
         };
     }
@@ -191,20 +192,30 @@ public final class CeroHud {
     }
 
     private static void renderKeys(DrawContext c, MinecraftClient mc) {
-        int x = CeroConfig.hudKeysX < 0 ? mc.getWindow().getScaledWidth() - 80 : CeroConfig.hudKeysX;
-        int y = CeroConfig.hudKeysY < 0 ? mc.getWindow().getScaledHeight() - 67 : CeroConfig.hudKeysY;
-        key(c, mc, "W", mc.options.forwardKey.isPressed(), x + 22, y);
-        key(c, mc, "A", mc.options.leftKey.isPressed(), x, y + 22);
-        key(c, mc, "S", mc.options.backKey.isPressed(), x + 22, y + 22);
-        key(c, mc, "D", mc.options.rightKey.isPressed(), x + 44, y + 22);
+        int x = CeroConfig.hudKeysX < 0 ? mc.getWindow().getScaledWidth() - 86 : CeroConfig.hudKeysX;
+        int y = CeroConfig.hudKeysY < 0 ? mc.getWindow().getScaledHeight() - 88 : CeroConfig.hudKeysY;
+        key(c, mc, "W", mc.options.forwardKey.isPressed(), x + 28, y, 20, 19);
+        key(c, mc, "A", mc.options.leftKey.isPressed(), x + 4, y + 21, 20, 19);
+        key(c, mc, "S", mc.options.backKey.isPressed(), x + 28, y + 21, 20, 19);
+        key(c, mc, "D", mc.options.rightKey.isPressed(), x + 52, y + 21, 20, 19);
+        if (CeroConfig.showKeySpace) {
+            key(c, mc, "SPACE", mc.options.jumpKey.isPressed(), x + 4, y + 42, 68, 16);
+        }
+        if (CeroConfig.showKeyMouseButtons) {
+            long window = mc.getWindow().getHandle();
+            boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
+            boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+            key(c, mc, "LMB", left, x + 4, y + 61, 32, 16);
+            key(c, mc, "RMB", right, x + 40, y + 61, 32, 16);
+        }
     }
 
-    private static void key(DrawContext c, MinecraftClient mc, String name, boolean down, int x, int y) {
-        int color = down ? 0xFFEEEEEE : 0xCC151515;
-        int text = down ? 0xFF080808 : WHITE;
-        c.fill(x, y, x + 20, y + 19, color);
-        c.fill(x, y, x + 20, y + 1, EDGE);
-        c.drawCenteredTextWithShadow(mc.textRenderer, retro(Text.literal(name)), x + 10, y + 6, text);
+    private static void key(DrawContext c, MinecraftClient mc, String name, boolean down, int x, int y, int w, int h) {
+        int color = down ? 0xFFFF5365 : 0xD9161116;
+        int text = down ? 0xFFFFFFFF : WHITE;
+        c.fill(x, y, x + w, y + h, color);
+        c.fill(x, y, x + w, y + 1, down ? 0xFFFF9AA4 : EDGE);
+        c.drawCenteredTextWithShadow(mc.textRenderer, retro(Text.literal(name)), x + w / 2, y + (h - 8) / 2, text);
     }
 
     private static void renderArmor(DrawContext c, MinecraftClient mc) {
