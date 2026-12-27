@@ -24,8 +24,7 @@ function listMods() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 620,
-    backgroundColor: "#09090d",
-    title: "RUBY Launcher",
+    backgroundColor: "#09090d", title: "RUBY Launcher",
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false }
   });
   win.loadFile("index.html");
@@ -42,10 +41,7 @@ ipcMain.handle("folder:choose", async () => {
   return writeSettings({ ...readSettings(), gameDir: result.filePaths[0] });
 });
 ipcMain.handle("mods:list", () => listMods());
-ipcMain.handle("mods:refresh", () => {
-  fs.mkdirSync(modsPath(), { recursive: true });
-  return listMods();
-});
+ipcMain.handle("mods:refresh", () => { fs.mkdirSync(modsPath(), { recursive: true }); return listMods(); });
 ipcMain.handle("mods:toggle", (_e, name) => {
   const safe = path.basename(name);
   const source = path.join(modsPath(), safe);
@@ -69,6 +65,10 @@ ipcMain.handle("folder:open", async () => {
   return shell.openPath(readSettings().gameDir);
 });
 ipcMain.handle("link:open", (_e, url) => {
-  const allowed = ["https://github.com/2dwpnzw8mv-dot/Cero_Client", "https://github.com/2dwpnzw8mv-dot/Cero_Client/releases"];
+  const allowed = [
+    "https://github.com/2dwpnzw8mv-dot/Cero_Client",
+    "https://github.com/2dwpnzw8mv-dot/Cero_Client/releases",
+    "https://www.minecraft.net/download"
+  ];
   if (allowed.includes(url)) return shell.openExternal(url);
 });
