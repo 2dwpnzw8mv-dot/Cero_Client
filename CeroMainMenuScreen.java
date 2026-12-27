@@ -1,5 +1,7 @@
 package gg.cero.client;
 
+
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -10,7 +12,9 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
 
 public final class CeroMainMenuScreen extends Screen {
-    public CeroMainMenuScreen() { super(Text.literal("CERO Client")); }
+    private Text retro(Text text) { return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro"))); }
+
+    public CeroMainMenuScreen() { super(retro(Text.literal("CERO Client"))); }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
@@ -62,18 +66,20 @@ public final class CeroMainMenuScreen extends Screen {
 
         // Floating top navigation and circular CERO mark.
         rounded(c, 18, 14, width - 36, 54, 0xD0141C27, 22);
-        rounded(c, 28, 21, 38, 38, a, 19);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("C"), 47, 34, 0xFF090A10);
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO"), 76, 25, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), 76, 40, a);
+        rounded(c, 28, 21, 38, 38, 0xFF080A10, 10);
+        c.fill(36, 27, 58, 33, 0xFFFFFFFF);
+        c.fill(32, 31, 39, 47, 0xFFFFFFFF);
+        c.fill(36, 45, 58, 51, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO")), 76, 25, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), 76, 40, a);
 
         int navY = 35;
         if (!compactLayout()) {
-            c.drawTextWithShadow(textRenderer, Text.literal("PLAY"), width / 2 - 100, navY, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, Text.literal("COMMUNITY"), width / 2 - 42, navY, 0xFF9AA2B3);
-            c.drawTextWithShadow(textRenderer, Text.literal("SETTINGS"), width / 2 + 65, navY, 0xFF9AA2B3);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY")), width / 2 - 100, navY, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("COMMUNITY")), width / 2 - 42, navY, 0xFF9AA2B3);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("SETTINGS")), width / 2 + 65, navY, 0xFF9AA2B3);
             rounded(c, width - 119, 25, 88, 32, 0xFF202B39, 16);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("1.21.11"), width - 75, 36, 0xFFB9C0CF);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("1.21.11")), width - 75, 36, 0xFFB9C0CF);
         }
 
         int left = buttonLeft(), bw = buttonWidth(), by = buttonTop();
@@ -81,10 +87,10 @@ public final class CeroMainMenuScreen extends Screen {
         int panelW = Math.max(170, Math.min(340, width - panelX - 25));
 
         if (!compactLayout()) {
-        c.drawTextWithShadow(textRenderer, Text.literal("YOUR GAME."), left + 2, height / 2 - 151, 0xFFB6BAC7);
-        c.drawTextWithShadow(textRenderer, Text.literal("YOUR STYLE."), left + 2, height / 2 - 128, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("YOUR GAME.")), left + 2, height / 2 - 151, 0xFFB6BAC7);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("YOUR STYLE.")), left + 2, height / 2 - 128, 0xFFFFFFFF);
         rounded(c, left + 2, height / 2 - 103, 62, 3, a, 2);
-        c.drawTextWithShadow(textRenderer, Text.literal("A client experience built around you."), left + 2, height / 2 - 88, 0xFFAAB6C7);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("A client experience built around you.")), left + 2, height / 2 - 88, 0xFFAAB6C7);
 
         drawButton(c, left, by, bw, 42, "SINGLEPLAYER", "Enter your world", mouseX, mouseY, a);
         drawButton(c, left, by + 52, bw, 42, "MULTIPLAYER", "Connect to a server", mouseX, mouseY, a);
@@ -93,26 +99,26 @@ public final class CeroMainMenuScreen extends Screen {
 
         rounded(c, panelX, height / 2 - 155, panelW, 306, 0xC90C1019, 22);
         rounded(c, panelX + 17, height / 2 - 136, 42, 42, 0x30222222 | (a & 0x00FFFFFF), 21);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("✦"), panelX + 38, height / 2 - 122, a);
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO EXPERIENCE"), panelX + 18, height / 2 - 78, a);
-        c.drawTextWithShadow(textRenderer, Text.literal("A cleaner way to play."), panelX + 18, height / 2 - 56, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("✦")), panelX + 38, height / 2 - 122, a);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO EXPERIENCE")), panelX + 18, height / 2 - 78, a);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("A cleaner way to play.")), panelX + 18, height / 2 - 56, 0xFFFFFFFF);
         feature(c, panelX + 16, height / 2 - 20, panelW - 32, "01", "PERSONAL HUD", "Your information, your layout.", a);
         feature(c, panelX + 16, height / 2 + 45, panelW - 32, "02", "VISUAL THEMES", "Color profiles and atmosphere.", a);
         feature(c, panelX + 16, height / 2 + 110, panelW - 32, "03", "LIGHTWEIGHT", "Simple client-side options.", a);
-        c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI"), panelX + 18, height / 2 + 133, 0xFF858D9D);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI")), panelX + 18, height / 2 + 133, 0xFF858D9D);
         } else {
-            c.drawTextWithShadow(textRenderer, Text.literal("YOUR GAME. YOUR STYLE."), left + 2, 73, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, Text.literal("Choose where to play"), left + 2, 92, 0xFFAAB6C7);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("YOUR GAME. YOUR STYLE.")), left + 2, 73, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("Choose where to play")), left + 2, 92, 0xFFAAB6C7);
             drawButton(c, left, by, bw, 42, "SINGLEPLAYER", "Enter your world", mouseX, mouseY, a);
             drawButton(c, left, by + 52, bw, 42, "MULTIPLAYER", "Connect to a server", mouseX, mouseY, a);
             drawButton(c, left, by + 104, bw, 42, "OPTIONS", "Customize Minecraft", mouseX, mouseY, a);
             drawButton(c, left, by + 156, bw, 42, "QUIT GAME", "Close Minecraft", mouseX, mouseY, a);
             rounded(c, left, by + 211, bw, 38, 0xD0141C27, 14);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CERO MENU"), left + bw / 2, by + 225, a);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  •  CERO MENU")), left + bw / 2, by + 225, a);
         }
 
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.7"), 25, height - 24, 0xFF70798A);
-        c.drawTextWithShadow(textRenderer, Text.literal("MADE FOR YOUR MINECRAFT"), width - 205, height - 24, 0xFF70798A);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  /  v1.2.7")), 25, height - 24, 0xFF70798A);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("MADE FOR YOUR MINECRAFT")), width - 205, height - 24, 0xFF70798A);
         super.render(c, mouseX, mouseY, delta);
     }
 
@@ -121,16 +127,16 @@ public final class CeroMainMenuScreen extends Screen {
         boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
         rounded(c, x, y, w, h, hover ? 0xFF2A3748 : 0xD9161B27, 19);
         rounded(c, x + 8, y + 8, 3, h - 16, hover ? a : 0xFF3A4859, 2);
-        c.drawTextWithShadow(textRenderer, Text.literal(title), x + 22, y + 8, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal(sub), x + 22, y + 23, 0xFF9EADBF);
-        c.drawTextWithShadow(textRenderer, Text.literal("›"), x + w - 22, y + 12, hover ? a : 0xFF7F8899);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 22, y + 8, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 22, y + 23, 0xFF9EADBF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("›")), x + w - 22, y + 12, hover ? a : 0xFF7F8899);
     }
 
     private void feature(DrawContext c, int x, int y, int w, String number, String title, String sub, int a) {
         rounded(c, x, y, w, 53, 0xFF151A25, 14);
-        c.drawTextWithShadow(textRenderer, Text.literal(number), x + 10, y + 9, a);
-        c.drawTextWithShadow(textRenderer, Text.literal(title), x + 42, y + 8, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal(sub), x + 42, y + 26, 0xFF9EADBF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(number)), x + 10, y + 9, a);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 42, y + 8, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 42, y + 26, 0xFF9EADBF);
     }
 
     @Override
