@@ -95,7 +95,7 @@ public final class CeroScreen extends Screen {
             setting(c, cx, y + 143 + lift, cw, "WORLD / MENU SKY", skyName(CeroConfig.menuSkyTheme), "CLICK TO CYCLE PALETTE", a);
             module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
-            module(c, y + 318 + lift, y + 318 + lift, 0, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
+            module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
         } else {
             module(c, cx, y + 82 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
             c.fill(cx, y + 146 + lift, cx + cw, y + 222 + lift, 0xFF151A25);
