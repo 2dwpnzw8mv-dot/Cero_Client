@@ -144,6 +144,19 @@ public final class CeroMainMenuScreen extends Screen {
         double mx = click.x(), my = click.y();
         int x = buttonLeft(), y = buttonTop(), w = buttonWidth();
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (compactLayout()) {
+            if (mx >= x && mx <= x + w && my >= y + 211 && my <= y + 249) {
+                mc.setScreen(new CeroScreen());
+                return true;
+            }
+        } else {
+            int panelX = x + w + 30;
+            int panelW = Math.max(170, Math.min(340, width - panelX - 25));
+            if (mx >= panelX + 12 && mx <= panelX + panelW - 12 && my >= height / 2 + 125 && my <= height / 2 + 151) {
+                mc.setScreen(new CeroScreen());
+                return true;
+            }
+        }
         if (mx >= x && mx <= x + w && my >= y && my <= y + 205) {
             int index = (int)((my - y) / 52);
             switch (index) {
