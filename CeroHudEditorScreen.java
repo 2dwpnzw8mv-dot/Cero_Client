@@ -22,7 +22,7 @@ public final class CeroHudEditorScreen extends Screen {
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         c.fill(0, 0, width, height, 0x55000000);
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("HUD STUDIO")), width / 2, 18, 0xFFFFFFFF);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT")), width / 2, 33, 0xFFB7A7FF);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT")), width / 2, 33, 0xFFFF8997);
         MinecraftClient mc = MinecraftClient.getInstance();
         boolean anyWidget = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
                 || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
@@ -32,7 +32,7 @@ public final class CeroHudEditorScreen extends Screen {
             int cardX = (width - cardW) / 2;
             int cardY = Math.max(58, height / 2 - 42);
             c.fill(cardX, cardY, cardX + cardW, cardY + 92, 0xE610131D);
-            c.fill(cardX, cardY, cardX + cardW, cardY + 2, 0xFF9B7BFF);
+            c.fill(cardX, cardY, cardX + cardW, cardY + 2, 0xFFFF394F);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("YOUR HUD IS EMPTY")), width / 2, cardY + 17, 0xFFFFFFFF);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Enable widgets in CERO  >  HUD")), width / 2, cardY + 39, 0xFFB7A7FF);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Then return here to drag and arrange them.")), width / 2, cardY + 57, 0xFF9AA2B3);
@@ -42,7 +42,9 @@ public final class CeroHudEditorScreen extends Screen {
             if ((i == 0 && !(CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps || CeroConfig.showCps || CeroConfig.showPing))
                     || (i == 1 && !CeroConfig.showCoordinates) || (i == 2 && !CeroConfig.showKeystrokes)
                     || (i == 3 && !CeroConfig.showArmor)) continue;
-            int color = dragging == i ? 0xAA9B7BFF : 0x669B7BFF;
+            int color = dragging == i ? 0xAAFF394F : 0x66FF394F;
+            c.fill(b[0] - 5, b[1] - 5, b[0] + b[2] + 5, b[1] + b[3] + 5, dragging == i ? 0x25FF394F : 0x12FF394F);
+            c.fill(b[0] - 3, b[1] - 3, b[0] + b[2] + 3, b[1] + b[3] + 3, color);
             c.fill(b[0] - 2, b[1] - 2, b[0] + b[2] + 2, b[1], color);
             c.fill(b[0] - 2, b[1] + b[3], b[0] + b[2] + 2, b[1] + b[3] + 2, color);
             c.fill(b[0] - 2, b[1], b[0], b[1] + b[3], color);
