@@ -1,5 +1,6 @@
 package gg.cero.client.mixin;
 
+import gg.cero.client.CeroUiFeedback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.SplashOverlay;
@@ -11,32 +12,142 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SplashOverlay.class)
 public abstract class CeroLoadingScreenMixin {
+    private static final long CYCLE_MS = 3200L;
+    private static long lastSoundCycle = -1L;
+
     @Inject(method = "render", at = @At("TAIL"), require = 0)
     private void ruby$renderBranding(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
-        long time = System.currentTimeMillis();
-        int red = 0xFFFF394F;
-        int panelWidth = Math.min(250, width - 24);
-        int left = (width - panelWidth) / 2;
-        int top = Math.max(12, height - 54);
+        if (width < 1 || height < 1) return;
 
-        context.fill(left - 1, top - 1, left + panelWidth + 1, top + 29, 0xAAFF394F);
-        context.fill(left, top, left + panelWidth, top + 28, 0xEE100B12);
-        context.fill(left + 9, top + 7, left + 12, top + 21, red);
+        long now = System.currentTimeMillis();
+        long cycle = now / CYCLE_MS;
+        int phase = (int)(now % CYCLE_MS);
+        float crack = clamp((phase - 250f) / 1150f);
+        float breakProgress = clamp((phase - 1550f) / 900f);
+        float rebuild = clamp((phase - 2650f) / 550f);
+        float shakeStrength = phase >= 850 && phase < 2450
+                ? (float)Math.sin((phase - 850) * 0.11) * (phase < 1600 ? 1.6f : 3.1f) : 0f;
+        int shakeX = Math.round((float)Math.sin(now * 0.071) * shakeStrength);
+        int shakeY = Math.round((float)Math.cos(now * 0.083) * shakeStrength * 0.65f);
+
+        // One stone impact per break cycle. It obeys the existing RUBY UI sound toggle.
+        if (phase >= 1660 && phase < 1740 && lastSoundCycle != cycle) {
+            lastSoundCycle = cycle;
+            try { CeroUiFeedback.playLoadingBreak(); } catch (RuntimeException ignored) { }
+        }
+
+        int edge = Math.max(22, Math.min(74, width / 9));
+        drawRockWall(context, true, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
+        drawRockWall(context, false, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
+
+        int panelWidth = Math.max(1, Math.min(250, width - 24));
+        int left = (width - panelWidth) / 2 + shakeX;
+        int top = Math.max(12, height - 58) + shakeY;
+        int red = 0xFFFF394F;
+
+        context.fill(left - 1, top - 1, left + panelWidth + 1, top + 32, 0xCCFF394F);
+        context.fill(left, top, left + panelWidth, top + 30, 0xF0100B12);
+        context.fill(left + 9, top + 7, left + 12, top + 22, red);
         context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
                 Text.literal("RUBY"), left + 19, top + 5, 0xFFFFFFFF);
         context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
-                Text.literal("CLIENT  •  LOADING"), left + 19, top + 16, 0xFFFF8994);
+                Text.literal("CLIENT  •  LOADING"), left + 19, top + 17, 0xFFFF8994);
 
         int trackLeft = left + 9;
         int trackRight = left + panelWidth - 9;
-        int trackY = top + 25;
+        int trackY = top + 26;
         context.fill(trackLeft, trackY, trackRight, trackY + 2, 0xFF35151F);
         int span = Math.max(1, trackRight - trackLeft);
-        int moving = (int)((time / 8L) % (span + 36)) - 36;
+        int moving = (int)((now / 8L) % (span + 36)) - 36;
         int start = Math.max(trackLeft, trackLeft + moving);
         int end = Math.min(trackRight, start + 36);
         if (end > start) context.fill(start, trackY, end, trackY + 2, red);
+    }
+
+    private static float clamp(float value) { return Math.max(0f, Math.min(1f, value)); }
+
+    private void drawRockWall(DrawContext c, boolean leftSide, int edge, int height,
+                              float crack, float broken, float rebuild, int sx, int sy, long now) {
+        int wallWidth = Math.max(12, edge - Math.round(broken * 15f));
+        int base = leftSide ? 0 : c.getScaledWindowWidth() - wallWidth;
+        int shift = leftSide ? -sx : sx;
+        int x = base + shift;
+        int dark = 0xFF17151A;
+        int mid = 0xFF29252B;
+        int light = 0xFF393139;
+        int inner = leftSide ? x + wallWidth : x;
+        int seam = leftSide ? inner - 2 : inner + 2;
+
+        // Layered, jagged basalt silhouette.
+        c.fill(x, 0, x + wallWidth, height, 0xE509080C);
+        for (int band = 0; band < 8; band++) {
+            int y = band * Math.max(1, height / 8);
+            int wobble = (int)(Math.sin(band * 2.1 + now / 430.0) * 3);
+            int block = Math.max(4, wallWidth / 4);
+            int bx = leftSide ? x + Math.max(0, wobble) : x + Math.max(0, wobble);
+            c.fill(bx, y, Math.min(x + wallWidth, bx + block * 3), Math.min(height, y + height / 9 + 2),
+                    band % 2 == 0 ? mid : dark);
+            c.fill(leftSide ? x + wallWidth - 5 : x, y + 2,
+                    leftSide ? x + wallWidth : x + 5, Math.min(height, y + height / 9),
+                    light);
+        }
+
+        // Red fissures creep toward the outer edge before the stone gives way.
+        int crackHeight = Math.round(height * crack);
+        if (crackHeight > 0 && broken < 0.92f) {
+            for (int i = 0; i < 5; i++) {
+                int cy = height / 2 + (i - 2) * Math.max(12, height / 12) + sy;
+                int reach = Math.round((wallWidth - 5) * crack);
+                int direction = leftSide ? -1 : 1;
+                int x1 = seam + (leftSide ? -reach : reach);
+                int x2 = seam + (leftSide ? -reach / 2 : reach / 2);
+                int y2 = cy + (i % 2 == 0 ? -1 : 1) * (10 + i * 3);
+                c.fill(Math.min(seam, x1), cy, Math.max(seam, x1) + 2, cy + 2, 0xFFFF354B);
+                c.fill(Math.min(x1, x2), Math.min(cy, y2), Math.max(x1, x2) + 2,
+                        Math.max(cy, y2) + 2, 0xFFFF5260);
+                c.fill(Math.min(seam, x1), cy - 2, Math.max(seam, x1) + 1, cy + 4, 0x99FF172B);
+            }
+            // Short glowing splinters make the fracture read clearly at phone scale.
+            for (int i = 0; i < 8; i++) {
+                int py = Math.floorMod(i * 71 + (int)(now / 19), Math.max(1, height));
+                int px = leftSide ? seam - 2 - i % 4 : seam - 1 + i % 4;
+                c.fill(px, py, px + 2, py + 5 + i % 4, 0xCCFF4556);
+            }
+        }
+
+        // Broken rock chunks fly outward and downward, leaving the red-lit fracture visible.
+        if (broken > 0f) {
+            for (int i = 0; i < 9; i++) {
+                float delay = i * 0.075f;
+                float p = clamp((broken - delay) / (1f - delay));
+                int startY = height / 2 + (i - 4) * Math.max(9, height / 15);
+                int outward = Math.round((18 + i % 4 * 12) * p);
+                int bx = leftSide ? seam - outward - 7 : seam + outward;
+                int by = startY + Math.round(p * (18 + i % 5 * 10)) + sy;
+                int size = 4 + i % 5;
+                if (p < 1f) {
+                    c.fill(bx, by, bx + size, by + size, i % 2 == 0 ? light : mid);
+                    c.fill(bx + 1, by + 1, bx + size - 1, by + 2, 0xFFFF4656);
+                }
+            }
+            // Dust motes around both fracture lines.
+            for (int i = 0; i < 16; i++) {
+                float p = clamp((broken - (i % 6) * 0.035f) / 0.8f);
+                int dy = Math.floorMod(i * 53 + (int)(now / 13), Math.max(1, height));
+                int travel = Math.round(p * (12 + i % 5 * 8));
+                int dx = leftSide ? seam - travel - i % 7 : seam + travel + i % 7;
+                int dust = 2 + i % 3;
+                c.fill(dx, dy, dx + dust, dy + dust, 0x997C7379);
+            }
+        }
+
+        // The edge reforms before the next loading-loop fracture.
+        if (rebuild > 0f) {
+            int restore = Math.round(rebuild * 0x44);
+            c.fill(leftSide ? 0 : c.getScaledWindowWidth() - restore, 0,
+                    leftSide ? restore : c.getScaledWindowWidth(), height, 0x442B2028);
+        }
     }
 }
