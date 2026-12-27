@@ -23,6 +23,10 @@ public final class CeroConfig {
     public static boolean showArmor = false;
     public static boolean animations = true;
     public static boolean compactHud = false;
+    public static int accentTheme = 0;
+    public static int menuSkyTheme = 0;
+    public static boolean menuDecorations = true;
+    public static boolean reduceParticles = false;
 
     private CeroConfig() {}
 
@@ -41,9 +45,18 @@ public final class CeroConfig {
             showArmor = bool(p, "showArmor", showArmor);
             animations = bool(p, "animations", animations);
             compactHud = bool(p, "compactHud", compactHud);
+            accentTheme = integer(p, "accentTheme", accentTheme, 0, 3);
+            menuSkyTheme = integer(p, "menuSkyTheme", menuSkyTheme, 0, 3);
+            menuDecorations = bool(p, "menuDecorations", menuDecorations);
+            reduceParticles = bool(p, "reduceParticles", reduceParticles);
         } catch (IOException ignored) {
             // Defaults remain active if the config cannot be read.
         }
+    }
+
+    private static int integer(Properties p, String key, int fallback, int min, int max) {
+        try { return Math.max(min, Math.min(max, Integer.parseInt(p.getProperty(key, Integer.toString(fallback))))); }
+        catch (NumberFormatException ignored) { return fallback; }
     }
 
     private static boolean bool(Properties p, String key, boolean fallback) {
@@ -62,6 +75,10 @@ public final class CeroConfig {
         p.setProperty("showArmor", Boolean.toString(showArmor));
         p.setProperty("animations", Boolean.toString(animations));
         p.setProperty("compactHud", Boolean.toString(compactHud));
+        p.setProperty("accentTheme", Integer.toString(accentTheme));
+        p.setProperty("menuSkyTheme", Integer.toString(menuSkyTheme));
+        p.setProperty("menuDecorations", Boolean.toString(menuDecorations));
+        p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
