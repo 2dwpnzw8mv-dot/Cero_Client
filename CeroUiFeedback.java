@@ -14,10 +14,10 @@ public final class CeroUiFeedback {
         client.getSoundManager().play(PositionedSoundInstance.ui(sound, pitch));
     }
 
-    public static void playClick() { play(SoundEvents.UI_BUTTON_CLICK, 1.0F, false); }
-    public static void playHover() { play(SoundEvents.BLOCK_NOTE_BLOCK_HAT, 1.35F, true); }
+    public static void playClick() { play(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, false); }
+    public static void playHover() { play(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.35F, true); }
     public static void playOpen() { play(SoundEvents.UI_TOAST_IN, 1.0F, false); }
     public static void playBack() { play(SoundEvents.UI_TOAST_OUT, 1.0F, false); }
     public static void playToggle() { play(SoundEvents.BLOCK_LEVER_CLICK, 1.0F, false); }
-    public static void playTest() { play(SoundEvents.BLOCK_NOTE_BLOCK_CHIME, 1.0F, false); }
+    public static void playTest() { play(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.0F, false); }
 }
