@@ -34,7 +34,7 @@ public final class CeroScreen extends Screen {
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         int x = panelX(), y = panelY(), w = panelW(), h = panelH(), a = accent();
-        float anim = CeroConfig.animations ? Math.min(1f, (System.currentTimeMillis() - openedAt) / 240f) : 1f;
+        float anim = (CeroConfig.animations && !CeroConfig.lowEndMode) ? Math.min(1f, (System.currentTimeMillis() - openedAt) / 240f) : 1f;
         int lift = (int) ((1f - anim) * 14f);
         c.fill(0, 0, width, height, 0xB8000000);
         c.fill(x, y + lift, x + w, y + h + lift, 0xFF0B0D13);
@@ -97,11 +97,12 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
         } else {
-            module(c, cx, y + 82 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
-            c.fill(cx, y + 146 + lift, cx + cw, y + 222 + lift, 0xFF151A25);
-            c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 164 + lift, a);
-            c.drawTextWithShadow(textRenderer, Text.literal("CERO only changes client-side visual settings."), cx + 14, y + 185 + lift, 0xFFADB4C2);
-            c.drawTextWithShadow(textRenderer, Text.literal("It does not alter server-side entity or chunk loads."), cx + 14, y + 202 + lift, 0xFF7F8899);
+            module(c, cx, y + 82 + lift, cw, "ATOM / LOW-END MODE", "Cuts CERO visual overhead", CeroConfig.lowEndMode, a);
+            module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
+            c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
+            c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
+            c.drawTextWithShadow(textRenderer, Text.literal("Disables menu stars and UI motion; minimizes particles."), cx + 14, y + 242 + lift, 0xFFADB4C2);
+            c.drawTextWithShadow(textRenderer, Text.literal("Does not change server or world simulation."), cx + 14, y + 259 + lift, 0xFF7F8899);
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT"), cx, y + h - 24 + lift, 0xFF646D7E);
@@ -174,8 +175,10 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 318 && my < y + 367) CeroConfig.compactHud = !CeroConfig.compactHud;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
-        } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw && my >= y + 82 && my < y + 131) {
-            CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+        } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {
+            if (my >= y + 82 && my < y + 131) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
+            else if (my >= y + 139 && my < y + 188) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+            else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         }
         return super.mouseClicked(click, doubleClick);
