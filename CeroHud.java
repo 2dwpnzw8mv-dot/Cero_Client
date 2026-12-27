@@ -11,6 +11,9 @@ import java.util.Deque;
 
 public final class CeroHud {
     private static final Deque<Long> CLICKS = new ArrayDeque<>();
+    private static final Deque<Long> FRAME_TIMES = new ArrayDeque<>();
+    private static long lastFrameNanos;
+    private static double lastFrameMillis;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int MUTED = 0xFFAAAAAA;
     private static final int PANEL = 0xB8101010;
@@ -36,15 +39,40 @@ public final class CeroHud {
         return CLICKS.size();
     }
 
+    private static void sampleFrameTime() {
+        long now = System.nanoTime();
+        if (lastFrameNanos != 0L) {
+            long elapsed = now - lastFrameNanos;
+            if (elapsed > 0L && elapsed < 1_000_000_000L) {
+                lastFrameMillis = elapsed / 1_000_000.0;
+                FRAME_TIMES.addLast(elapsed);
+                while (FRAME_TIMES.size() > 120) FRAME_TIMES.removeFirst();
+            }
+        }
+        lastFrameNanos = now;
+    }
+
+    private static int averageFps() {
+        if (FRAME_TIMES.isEmpty()) return 0;
+        long total = 0L;
+        for (long sample : FRAME_TIMES) total += sample;
+        long average = total / FRAME_TIMES.size();
+        return average <= 0L ? 0 : (int) Math.round(1_000_000_000.0 / average);
+    }
+
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
+
+        sampleFrameTime();
 
         int x = 8;
         int y = 8;
         int width = CeroConfig.compactHud ? 104 : 132;
         int line = 12;
         int rows = (CeroConfig.showFps ? 1 : 0)
+                + (CeroConfig.showFrameTime ? 1 : 0)
+                + (CeroConfig.showAverageFps ? 1 : 0)
                 + (CeroConfig.showCps ? 1 : 0)
                 + (CeroConfig.showPing ? 1 : 0);
         if (rows > 0) {
@@ -54,6 +82,14 @@ public final class CeroHud {
             int rowY = y + 23;
             if (CeroConfig.showFps) {
                 line(context, "FPS", Integer.toString(client.getCurrentFps()), x, rowY);
+                rowY += line;
+            }
+            if (CeroConfig.showFrameTime) {
+                line(context, "FRAME", String.format(java.util.Locale.ROOT, "%.1f ms", lastFrameMillis), x, rowY);
+                rowY += line;
+            }
+            if (CeroConfig.showAverageFps) {
+                line(context, "AVG FPS", Integer.toString(averageFps()), x, rowY);
                 rowY += line;
             }
             if (CeroConfig.showCps) {
@@ -91,7 +127,8 @@ public final class CeroHud {
         MinecraftClient mc = MinecraftClient.getInstance();
         c.drawTextWithShadow(mc.textRenderer, Text.literal(label), x + 8, y, MUTED);
         int valueWidth = mc.textRenderer.getWidth(value);
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 124 - valueWidth, y, WHITE);
+        int rightEdge = CeroConfig.compactHud ? 96 : 124;
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + rightEdge - valueWidth, y, WHITE);
     }
 
     private static int getPing(MinecraftClient client) {
