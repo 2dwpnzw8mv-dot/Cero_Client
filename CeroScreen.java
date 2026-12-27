@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroScreen extends Screen {
-    private static final String[] TABS = {"HOME", "HUD", "VISUALS", "PERFORMANCE"};
+    private static final String[] TABS = {"HOME", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL"};
     private long openedAt;
     private long closingAt;
     private boolean closing;
@@ -63,7 +63,7 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("1.21.11  •  FABRIC"), x + 18, y + 63 + lift, 0xFF777F91);
         c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF2A2F3B);
 
-        String[] glyphs = {"⌂", "▦", "◈", "⚙"};
+        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 103 + i * 43 + lift;
             boolean active = selectedTab == i;
@@ -110,13 +110,19 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
-        } else {
+        } else if (selectedTab == 3) {
             module(c, cx, y + 82 + lift, cw, "ATOM / LOW-END MODE", "Cuts CERO visual overhead", CeroConfig.lowEndMode, a);
             module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
             c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
             c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
             c.drawTextWithShadow(textRenderer, Text.literal("Disables menu stars and UI motion; minimizes particles."), cx + 14, y + 242 + lift, 0xFFADB4C2);
             c.drawTextWithShadow(textRenderer, Text.literal("Does not change server or world simulation."), cx + 14, y + 259 + lift, 0xFF7F8899);
+        } else {
+            module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
+            setting(c, cx, y + 139 + lift, cw, "HORIZONTAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelX), "CLICK TO ADJUST", a);
+            setting(c, cx, y + 200 + lift, cw, "VERTICAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelY), "CLICK TO ADJUST", a);
+            setting(c, cx, y + 261 + lift, cw, "DEPTH", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelZ), "CLICK TO ADJUST", a);
+            setting(c, cx, y + 322 + lift, cw, "SCALE", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelScale), "CLICK TO ADJUST", a);
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT"), cx, y + h - 24 + lift, 0xFF646D7E);
@@ -160,7 +166,7 @@ public final class CeroScreen extends Screen {
         double mx = click.x(), my = click.y();
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + 10 && mx <= x + 147 && my >= y + 96 && my <= y + 261) {
-            selectedTab = Math.max(0, Math.min(3, (int) ((my - y - 96) / 43)));
+            selectedTab = Math.max(0, Math.min(4, (int) ((my - y - 96) / 43)));
             return true;
         }
         int cx = x + 184, cw = w - 208;
@@ -198,8 +204,21 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 139 && my < y + 188) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
+        } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
+            if (my >= y + 82 && my < y + 131) CeroConfig.viewModelEnabled = !CeroConfig.viewModelEnabled;
+            else if (my >= y + 139 && my < y + 191) CeroConfig.viewModelX = cycle(CeroConfig.viewModelX, -0.05f, -1.5f, 1.5f);
+            else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = cycle(CeroConfig.viewModelY, 0.05f, -1.5f, 1.5f);
+            else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = cycle(CeroConfig.viewModelZ, -0.05f, -1.5f, 1.5f);
+            else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = cycle(CeroConfig.viewModelScale, 0.05f, 0.5f, 1.5f);
+            else return super.mouseClicked(click, doubleClick);
+            CeroConfig.save(); return true;
         }
         return super.mouseClicked(click, doubleClick);
+    }
+
+    private float cycle(float value, float step, float min, float max) {
+        float next = value + step;
+        return next > max ? min : next < min ? max : Math.round(next * 100f) / 100f;
     }
 
     @Override public boolean keyPressed(KeyInput input) {
