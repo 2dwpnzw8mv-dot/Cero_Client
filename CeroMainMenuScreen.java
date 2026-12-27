@@ -12,6 +12,8 @@ public final class CeroMainMenuScreen extends Screen {
     private final Screen parent;
     private final long openedAt = System.currentTimeMillis();
     private int lastHovered = -1;
+    private int rumbleIndex = -1;
+    private long rumbleStartedAt = 0L;
 
     public CeroMainMenuScreen() { this(null); }
     public CeroMainMenuScreen(Screen parent) {
@@ -27,7 +29,7 @@ public final class CeroMainMenuScreen extends Screen {
     private int menuY() { return compact() ? Math.max(76, height / 2 - 165) : Math.max(170, height / 2 - 170); }
     private int menuW() { return compact() ? Math.min(286, width - 36) : 292; }
     private int buttonH() { return compact() ? 34 : 42; }
-    private int buttonGap() { return compact() ? 5 : 8; }
+    private int buttonGap() { return compact() ? 11 : 17; }
 
     private void rounded(DrawContext c, int x, int y, int w, int h, int color, int radius) {
         if (w <= 0 || h <= 0) return;
@@ -105,7 +107,11 @@ public final class CeroMainMenuScreen extends Screen {
             if (mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh) { hoveredIndex = i; break; }
         }
         if (hoveredIndex != lastHovered) {
-            if (hoveredIndex >= 0) CeroUiFeedback.playHover();
+            if (hoveredIndex >= 0) {
+                CeroUiFeedback.playHover();
+                rumbleIndex = hoveredIndex;
+                rumbleStartedAt = System.currentTimeMillis();
+            }
             lastHovered = hoveredIndex;
         }
 
@@ -128,20 +134,24 @@ public final class CeroMainMenuScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
+            long rumbleAge = System.currentTimeMillis() - rumbleStartedAt;
+            int shake = hover && rumbleIndex == i && rumbleAge < 230
+                    ? (int)Math.round(Math.sin(rumbleAge * 0.16) * 4.0 * (1.0 - rumbleAge / 230.0)) : 0;
+            int bx = x + shake;
             if (hover) {
-                rounded(c, x - 3, yy - 3, w + 6, bh + 6, 0x35FF394F, 11);
-                rounded(c, x - 1, yy - 1, w + 2, bh + 2, 0x45FF394F, 10);
+                rounded(c, bx - 3, yy - 3, w + 6, bh + 6, 0x35FF394F, 11);
+                rounded(c, bx - 1, yy - 1, w + 2, bh + 2, 0x45FF394F, 10);
             }
-            rounded(c, x + (hover ? 4 : 0), yy, w - (hover ? 4 : 0), bh,
+            rounded(c, bx + (hover ? 4 : 0), yy, w - (hover ? 4 : 0), bh,
                     hover ? 0xF0A51D2A : 0xD9161015, 8);
-            c.fill(x + 11, yy + 7, x + 13, yy + bh - 7, hover ? 0xFFFF6572 : 0xFF6D2530);
-            c.drawTextWithShadow(textRenderer, Text.literal(labels[i]), x + 23 + (hover ? 3 : 0),
+            c.fill(bx + 11, yy + 7, bx + 13, yy + bh - 7, hover ? 0xFFFF6572 : 0xFF6D2530);
+            c.drawTextWithShadow(textRenderer, Text.literal(labels[i]), bx + 23 + (hover ? 3 : 0),
                     yy + (compact() ? 5 : 7), 0xFFF7F0F1);
             if (!compact()) {
-                c.drawTextWithShadow(textRenderer, Text.literal(hints[i]), x + 23 + (hover ? 3 : 0),
+                c.drawTextWithShadow(textRenderer, Text.literal(hints[i]), bx + 23 + (hover ? 3 : 0),
                         yy + 23, 0xFFB39DA2);
             }
-            c.drawTextWithShadow(textRenderer, Text.literal("›"), x + w - 18, yy + (bh / 2 - 4), hover ? a : 0xFF9B5962);
+            c.drawTextWithShadow(textRenderer, Text.literal("›"), bx + w - 18, yy + (bh / 2 - 4), hover ? a : 0xFF9B5962);
         }
 
         if (!compact()) {
