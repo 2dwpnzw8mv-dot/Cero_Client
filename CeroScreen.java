@@ -92,7 +92,7 @@ public final class CeroScreen extends Screen {
 
         String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 103 + i * 43 + lift;
+            int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
             boolean hover = mouseX >= x + 10 && mouseX <= x + 147 && mouseY >= ty - 7 && mouseY <= ty + 29;
             if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF273548 : 0xFF202A37);
@@ -145,12 +145,24 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 236 + lift, cw, "ENTITY SHADOWS OFF", "Disable entity shadow rendering", CeroConfig.disableEntityShadows, a);
             module(c, cx, y + 288 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
             module(c, cx, y + 340 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
-        } else {
+        } else if (selectedTab == 4) {
             module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
             valueControl(c, cx, y + 139 + lift, cw, "HORIZONTAL", CeroConfig.viewModelX, a);
             valueControl(c, cx, y + 200 + lift, cw, "VERTICAL", CeroConfig.viewModelY, a);
             valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
             valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
+        } else {
+            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1A222D, 14);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("SET YOUR OWN KEY IN OPTIONS / CONTROLS")), cx + 15, y + 119 + lift, 0xFF9BA8BA);
+            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF1A222D, 14);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("ZOOM")), cx + 15, y + 176 + lift, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("HOLD TO ZOOM; SCROLL TO ADJUST")), cx + 15, y + 199 + lift, 0xFF9BA8BA);
+            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF1A222D, 14);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("OPEN CERO MENU")), cx + 15, y + 256 + lift, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("THE MENU KEY IS CUSTOMIZABLE TOO")), cx + 15, y + 279 + lift, 0xFF9BA8BA);
+            rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("OPEN MINECRAFT OPTIONS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF10141B);
         }
 
         c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  •  MODULE CONTROL")), cx, y + h - 24 + lift, 0xFF8492A5);
@@ -209,11 +221,16 @@ public final class CeroScreen extends Screen {
         double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
-        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 96 && my <= y + 311) {
-            selectedTab = Math.max(0, Math.min(4, (int) ((my - y - 96) / 43)));
+        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 315) {
+            selectedTab = Math.max(0, Math.min(5, (int) ((my - y - 91) / 36)));
             return true;
         }
         int cx = x + contentOffset(), cw = w - contentOffset() - 22;
+        if (selectedTab == 5 && mx >= cx && mx <= cx + Math.min(270, cw) && my >= y + 328 && my <= y + 362) {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            mc.setScreen(new OptionsScreen(this, mc.options));
+            return true;
+        }
         if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 321 && my <= y + 353) {
             MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen());
             return true;
