@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 
 public final class CeroCosmeticsScreen extends Screen {
     private static Text retro(Text text) {
-        return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro"))));
+        return text;
     }
 
     private final Screen parent;
