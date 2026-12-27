@@ -136,10 +136,10 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
             module(c, cx, y + 196 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
             module(c, cx, y + 253 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
-            c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
-            c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
-            c.drawTextWithShadow(textRenderer, Text.literal("Minimizes particles and caps view distance at 6 while enabled."), cx + 14, y + 242 + lift, 0xFFADB4C2);
-            c.drawTextWithShadow(textRenderer, Text.literal("Your original view distance is restored when disabled."), cx + 14, y + 259 + lift, 0xFF7F8899);
+            rounded(c, cx, y + 318 + lift, cw, 65, 0xFF151A25, 12);
+            c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 333 + lift, a);
+            c.drawTextWithShadow(textRenderer, Text.literal("Reduces particles and caps view distance at 6."), cx + 14, y + 352 + lift, 0xFFADB4C2);
+            c.drawTextWithShadow(textRenderer, Text.literal("Original distance is restored when disabled."), cx + 14, y + 369 + lift, 0xFF7F8899);
         } else {
             module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
             setting(c, cx, y + 139 + lift, cw, "HORIZONTAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelX), "CLICK TO ADJUST", a);
@@ -148,7 +148,7 @@ public final class CeroScreen extends Screen {
             setting(c, cx, y + 322 + lift, cw, "SCALE", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelScale), "CLICK TO ADJUST", a);
         }
 
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT"), cx, y + h - 24 + lift, 0xFF646D7E);
+        c.drawTextWithShadow(textRenderer, Text.literal("CERO  •  PERSONAL CLIENT  •  v1.2.7"), cx, y + h - 24 + lift, 0xFF646D7E);
         rounded(c, x + w - 30, y + 10 + lift, 20, 20, 0xFF252B38, 10);
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("×"), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + w - 91, y + h - 24 + lift, 0xFF858D9D);
