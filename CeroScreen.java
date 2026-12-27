@@ -34,13 +34,13 @@ public final class CeroScreen extends Screen {
         };
     }
 
-    private boolean compactLayout() { return width < 620 || height < 500; }
-    private int railWidth() { return compactLayout() ? 110 : 158; }
-    private int contentOffset() { return compactLayout() ? 124 : 184; }
-    private int panelX() { return Math.max(6, (width - Math.min(820, width - 12)) / 2); }
-    private int panelY() { return Math.max(8, (height - Math.min(500, height - 16)) / 2); }
-    private int panelW() { return Math.min(820, width - 12); }
-    private int panelH() { return Math.min(500, height - 12); }
+    private boolean compactLayout() { return width < 760 || height < 560; }
+    private int railWidth() { return compactLayout() ? 96 : 158; }
+    private int contentOffset() { return compactLayout() ? 108 : 184; }
+    private int panelX() { return Math.max(12, (width - Math.min(820, width - 24)) / 2); }
+    private int panelY() { return Math.max(12, (height - Math.min(500, height - 24)) / 2); }
+    private int panelW() { return Math.min(820, width - 24); }
+    private int panelH() { return Math.min(500, height - 24); }
 
     @Override protected void init() { openedAt = System.currentTimeMillis(); closing = false; closingAt = 0L; }
 
@@ -66,15 +66,8 @@ public final class CeroScreen extends Screen {
         float eased = 1f - (float)Math.pow(1f - progress, 3);
         if (closing && close >= 1f) { MinecraftClient.getInstance().setScreen(null); return; }
         c.fill(0, 0, width, height, 0xC9000000);
-        c.getMatrices().pushMatrix();
-        float deviceScale = Math.min(1f, Math.max(0.58f, (height - 18f) / 500f));
-        float ratioScale = switch (CeroConfig.uiAspectRatioMode) { case 1 -> 0.98f; case 2 -> 0.96f; case 3 -> 0.92f; case 4 -> 0.95f; default -> 1.0f; };
-        deviceScale *= ratioScale;
-        float scale = deviceScale * (0.94f + 0.06f * eased);
-        lastRenderScale = scale;
-        c.getMatrices().translate(width / 2f, height / 2f);
-        c.getMatrices().scale(scale, scale);
-        c.getMatrices().translate(-width / 2f, -height / 2f);
+        // Keep rendering and mouse hitboxes in the same unscaled coordinates.
+        lastRenderScale = 1f;
         int lift = (int)((1f - eased) * 8f);
         // Layered crimson bloom, kept subtle so text and toggles stay crisp.
         rounded(c, x - 9, y + lift - 9, w + 18, h + 18, (a & 0x00FFFFFF) | 0x10000000, 29);
@@ -190,7 +183,6 @@ public final class CeroScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("×")), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  CLOSE")), x + w - 91, y + h - 24 + lift, 0xFFAAA9B8);
         super.render(c, mouseX, mouseY, delta);
-        c.getMatrices().popMatrix();
     }
 
     private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
