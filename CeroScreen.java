@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 public final class CeroScreen extends Screen {
     private static Text retro(Text text) { return text.copy(); }
 
-    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "ITEM", "KEYBINDS"};
+    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS"};
     private long openedAt;
     private long closingAt;
     private boolean closing;
@@ -98,7 +98,7 @@ public final class CeroScreen extends Screen {
             if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF1D3044 : 0xFF202A37);
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858B9A);
-            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "ITEM", "KEYS"}[i] : TABS[i];
+            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
             c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFADB8C8);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF26394D);
