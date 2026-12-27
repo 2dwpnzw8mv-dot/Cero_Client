@@ -12,7 +12,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public final class CeroHud {
-    private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro")))); }
+    private static Text retro(Text text) {
+        return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro")));
+    }
 
     private static final Deque<Long> CLICKS = new ArrayDeque<>();
     private static final Deque<Long> FRAME_TIMES = new ArrayDeque<>();
