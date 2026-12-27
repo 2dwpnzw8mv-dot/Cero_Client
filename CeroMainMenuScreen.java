@@ -20,16 +20,16 @@ public final class CeroMainMenuScreen extends Screen {
 
     public CeroMainMenuScreen() { this(null); }
     public CeroMainMenuScreen(Screen parent) {
-        super(retro(Text.literal("CERO CLIENT")));
+        super(retro(Text.literal("RUBY CLIENT")));
         this.parent = parent;
     }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
-            case 1 -> 0xFF8CCBFF;
-            case 2 -> 0xFF83E0BD;
-            case 3 -> 0xFFFFC47D;
-            default -> 0xFFB59BFF;
+            case 1 -> 0xFFFF7777;
+            case 2 -> 0xFFFF5555;
+            case 3 -> 0xFFCC3333;
+            default -> 0xFFFF3B52;
         };
     }
 
@@ -56,19 +56,19 @@ public final class CeroMainMenuScreen extends Screen {
 
     private void background(DrawContext c, long elapsed) {
         int top = switch (CeroConfig.menuSkyTheme) {
-            case 1 -> 0xFF111B30;
-            case 2 -> 0xFF102A2A;
-            case 3 -> 0xFF38251F;
-            default -> 0xFF191724;
+            case 1 -> 0xFF351016;
+            case 2 -> 0xFF4A101B;
+            case 3 -> 0xFF5B1820;
+            default -> 0xFF2A0B12;
         };
         int bottom = switch (CeroConfig.menuSkyTheme) {
-            case 1 -> 0xFF090D18;
-            case 2 -> 0xFF071614;
-            case 3 -> 0xFF170F18;
-            default -> 0xFF0A0B12;
+            case 1 -> 0xFF100509;
+            case 2 -> 0xFF1A060B;
+            case 3 -> 0xFF24080E;
+            default -> 0xFF100509;
         };
         c.fillGradient(0, 0, width, height, top, bottom);
-        c.fillGradient(0, height / 4, width, height * 3 / 4, 0x344C4568, 0x00101420);
+        c.fillGradient(0, height / 4, width, height * 3 / 4, 0x345B1826, 0x00101420);
         int horizon = height * 3 / 4;
         for (int i = 0; i < 18; i++) {
             int x = i * Math.max(1, width) / 17 - 22;
@@ -80,14 +80,14 @@ public final class CeroMainMenuScreen extends Screen {
         for (int i = 0; i < 5; i++) {
             int y = height / 2 + i * Math.max(15, height / 13);
             int x = Math.floorMod(drift + i * 191, Math.max(1, width + 200)) - 100;
-            c.fillGradient(x, y, Math.min(width, x + width / 2 + 190), y + 28, 0x003A3B55, 0x284B4664);
+            c.fillGradient(x, y, Math.min(width, x + width / 2 + 190), y + 28, 0x003A1018, 0x285B1826);
         }
         c.fillGradient(0, horizon - 12, width, height, 0x00101018, 0xC0090A10);
         if (CeroConfig.menuDecorations && !CeroConfig.lowEndMode) {
             for (int i = 0; i < 100; i++) {
                 int x = Math.floorMod(i * 97 + (int)(elapsed / (i % 4 + 3)), Math.max(1, width));
                 int y = Math.floorMod(i * 53 + (int)(elapsed / (i % 5 + 4)), Math.max(1, height));
-                c.fill(x, y, x + 1, y + 7 + i % 4, i % 5 == 0 ? 0x667E91B8 : 0x3C9A8AB4);
+                c.fill(x, y, x + 1, y + 7 + i % 4, i % 5 == 0 ? 0x66FF6478 : 0x3CFF6478);
             }
         }
         c.fillGradient(0, 0, width, height, 0x18100F1C, 0x50100F1A);
@@ -107,7 +107,7 @@ public final class CeroMainMenuScreen extends Screen {
         rounded(c, x, y, w, h, 0xD90E1019, 22);
         rounded(c, x + 1, y + 1, w - 2, h - 2, 0x351F2030, 21);
         c.fill(x + 22, y + 20, x + 26, y + 54, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT")), x + 40, y + 22, 0xFFF7F3FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT")), x + 40, y + 22, 0xFFF7F3FF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("DAWN-INSPIRED CLIENT EXPERIENCE")), x + 40, y + 42, 0xFFB8B1C9);
         rounded(c, x + w - 145, y + 22, 112, 25, 0xFF242333, 10);
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("FABRIC 1.21.11")), x + w - 89, y + 31, a);
@@ -117,24 +117,24 @@ public final class CeroMainMenuScreen extends Screen {
         int bw = compact() ? Math.min(300, w - 56) : 330;
         c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME BACK")), bx + 2, by - 29, 0xFFB8B3C9);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("MAKE THE GAME YOURS.")), bx + 2, by - 10, 0xFFFFFFFF);
-        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CERO CLIENT", "COSMETICS", "OPTIONS", "QUIT GAME"};
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "RUBY CLIENT", "COSMETICS", "OPTIONS", "QUIT GAME"};
         String[] hints = {"Play a saved world", "Join your favourite server", "Modules and settings", "Style your CERO client", "Minecraft settings", "Close the game"};
         int gap = 7, bh = compact() ? 39 : 43;
         for (int i = 0; i < labels.length; i++) {
             int yy = by + i * (bh + gap);
             boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= yy && mouseY <= yy + bh;
             rounded(c, bx + (hover ? 4 : 0), yy, bw - (hover ? 4 : 0), bh,
-                    hover ? 0xEF302D42 : 0xD91A1B27, 11);
-            rounded(c, bx + 11, yy + 8, 3, bh - 16, hover ? a : 0xFF65558F, 2);
+                    hover ? 0xEFF02A43 : 0xD91D0B10, 11);
+            rounded(c, bx + 11, yy + 8, 3, bh - 16, hover ? a : 0xFF8C2638, 2);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(labels[i])), bx + 25 + (hover ? 4 : 0), yy + 8, 0xFFF5F1FC);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(hints[i])), bx + 25 + (hover ? 4 : 0), yy + 24, 0xFFAAA6BA);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("›")), bx + bw - 20, yy + 13, hover ? a : 0xFFB5A0FF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("›")), bx + bw - 20, yy + 13, hover ? a : 0xFFFF7788);
         }
 
         if (!compact()) {
             int rx = x + 400, rw = w - 428;
             rounded(c, rx, by - 2, rw, 166, 0xB91B1C29, 17);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("THE CERO EXPERIENCE")), rx + 20, by + 17, a);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("THE RUBY EXPERIENCE")), rx + 20, by + 17, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("BUILT AROUND YOUR PLAYSTYLE")), rx + 20, by + 43, 0xFFF4F0FA);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("Performance controls")), rx + 20, by + 78, 0xFFBDB8CC);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("Custom HUD and keybinds")), rx + 20, by + 98, 0xFFBDB8CC);
@@ -144,11 +144,11 @@ public final class CeroMainMenuScreen extends Screen {
             int infoY = by + 184;
             rounded(c, rx, infoY, rw, 94, 0xA914151F, 15);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("QUICK CONTROLS")), rx + 18, infoY + 16, 0xFFF2EFF8);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  /  CLIENT MENU")), rx + 18, infoY + 40, 0xFFB7A7E9);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  /  CLIENT MENU")), rx + 18, infoY + 40, 0xFFFF9AA8);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("V  /  FREELOOK      Z  /  ZOOM")), rx + 18, infoY + 61, 0xFFBDB8CC);
         }
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  •  v1.2.8")), 25, height - 24, 0xFFD0CADD);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY  /  CUSTOMIZE  /  REPEAT")), Math.max(25, width - 240), height - 24, 0xFFB9A7FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  v1.2.8")), 25, height - 24, 0xFFD0CADD);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY  /  CUSTOMIZE  /  REPEAT")), Math.max(25, width - 240), height - 24, 0xFFFF9AA8);
         super.render(c, mouseX, mouseY, delta);
     }
 
