@@ -132,8 +132,10 @@ public final class CeroScreen extends Screen {
             module(c, cx + (cw - 12) / 2 + 12, y + 194 + lift, (cw - 12) / 2, "KEYSTROKES", "Show movement keys", CeroConfig.showKeystrokes, a);
             module(c, cx, y + 251 + lift, (cw - 12) / 2, "COORDINATES", "Player position", CeroConfig.showCoordinates, a);
             module(c, cx + (cw - 12) / 2 + 12, y + 251 + lift, (cw - 12) / 2, "ARMOR STATUS", "Equipment durability", CeroConfig.showArmor, a);
-            rounded(c, cx, y + 321 + lift, Math.min(220, cw), 28, 0xFF3A121B, 13);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("✥  EDIT HUD LAYOUT")), cx + 12, y + 331 + lift, a);
+            module(c, cx, y + 308 + lift, (cw - 12) / 2, "SPACE BAR", "Show jump input", CeroConfig.showKeySpace, a);
+            module(c, cx + (cw - 12) / 2 + 12, y + 308 + lift, (cw - 12) / 2, "MOUSE BUTTONS", "Show LMB and RMB", CeroConfig.showKeyMouseButtons, a);
+            rounded(c, cx, y + 371 + lift, Math.min(220, cw), 28, 0xFF4B1721, 13);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("✥  EDIT HUD LAYOUT")), cx + 12, y + 381 + lift, a);
         } else if (selectedTab == 2) {
             setting(c, cx, y + 82 + lift, cw, "ACCENT PROFILE", themeName(CeroConfig.accentTheme), "CLICK TO CYCLE COLOR", a);
             setting(c, cx, y + 143 + lift, cw, "WORLD / MENU SKY", skyName(CeroConfig.menuSkyTheme), "CLICK TO CYCLE PALETTE", a);
@@ -155,16 +157,20 @@ public final class CeroScreen extends Screen {
             valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
         } else {
             rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1D0B10, 14);
+            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF211016, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("SET YOUR OWN KEY IN OPTIONS / CONTROLS")), cx + 15, y + 119 + lift, 0xFFAAA9B8);
-            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF1D0B10, 14);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("CAMERA LOOKS AROUND WITHOUT TURNING YOUR PLAYER")), cx + 15, y + 119 + lift, 0xFFB7A5AA);
+            c.drawTextWithShadow(textRenderer, retro(CeroClient.freelookKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 96 + lift, a);
+            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF211016, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("ZOOM")), cx + 15, y + 176 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("HOLD TO ZOOM; SCROLL TO ADJUST")), cx + 15, y + 199 + lift, 0xFFAAA9B8);
-            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF1D0B10, 14);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("OPEN CERO MENU")), cx + 15, y + 256 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("THE MENU KEY IS CUSTOMIZABLE TOO")), cx + 15, y + 279 + lift, 0xFFAAA9B8);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("HOLD TO ZOOM  •  SCROLL TO CHANGE MAGNIFICATION")), cx + 15, y + 199 + lift, 0xFFB7A5AA);
+            c.drawTextWithShadow(textRenderer, retro(CeroClient.zoomKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 176 + lift, a);
+            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF211016, 14);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("OPEN RUBY MENU")), cx + 15, y + 256 + lift, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("CHANGE ALL CLIENT KEYS IN MINECRAFT CONTROLS")), cx + 15, y + 279 + lift, 0xFFB7A5AA);
+            c.drawTextWithShadow(textRenderer, retro(CeroClient.openMenuKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 256 + lift, a);
             rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
-            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("OPEN MINECRAFT OPTIONS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
+            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("EDIT KEYBINDS IN CONTROLS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
         }
 
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
@@ -233,13 +239,13 @@ public final class CeroScreen extends Screen {
             mc.setScreen(new OptionsScreen(this, mc.options));
             return true;
         }
-        if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 321 && my <= y + 353) {
+        if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 371 && my <= y + 403) {
             MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen());
             return true;
         }
         if (selectedTab == 1 && mx >= cx && mx <= cx + cw) {
             int row = (int) ((my - (y + 80)) / 57);
-            if (row >= 0 && row < 4) {
+            if (row >= 0 && row < 5) {
                 boolean right = mx >= cx + (cw / 2);
                 int index = row * 2 + (right ? 1 : 0);
                 switch (index) {
@@ -251,6 +257,8 @@ public final class CeroScreen extends Screen {
                     case 5 -> CeroConfig.showKeystrokes = !CeroConfig.showKeystrokes;
                     case 6 -> CeroConfig.showCoordinates = !CeroConfig.showCoordinates;
                     case 7 -> CeroConfig.showArmor = !CeroConfig.showArmor;
+                    case 8 -> CeroConfig.showKeySpace = !CeroConfig.showKeySpace;
+                    case 9 -> CeroConfig.showKeyMouseButtons = !CeroConfig.showKeyMouseButtons;
                 }
                 CeroConfig.save(); return true;
             }
