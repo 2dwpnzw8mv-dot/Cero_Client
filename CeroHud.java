@@ -73,8 +73,8 @@ public final class CeroHud {
 
         if (CeroConfig.showFrameTime || CeroConfig.showAverageFps) sampleFrameTime();
 
-        int x = 8;
-        int y = 8;
+        int x = CeroConfig.hudStatsX < 0 ? 8 : CeroConfig.hudStatsX;
+        int y = CeroConfig.hudStatsY < 0 ? 8 : CeroConfig.hudStatsY;
         int width = CeroConfig.compactHud ? 104 : 132;
         int line = 12;
         int rows = (CeroConfig.showFps ? 1 : 0)
@@ -113,13 +113,33 @@ public final class CeroHud {
             String coords = String.format("XYZ  %d  %d  %d",
                     client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
             int w = client.textRenderer.getWidth(coords) + 14;
-            panel(context, 8, client.getWindow().getScaledHeight() - 25, w, 17);
-            context.drawTextWithShadow(client.textRenderer, Text.literal(coords), 15,
-                    client.getWindow().getScaledHeight() - 20, WHITE);
+            int px = CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX;
+            int py = CeroConfig.hudCoordsY < 0 ? client.getWindow().getScaledHeight() - 25 : CeroConfig.hudCoordsY;
+            panel(context, px, py, w, 17);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(coords), px + 7, py + 5, WHITE);
         }
 
         if (CeroConfig.showKeystrokes) renderKeys(context, client);
         if (CeroConfig.showArmor) renderArmor(context, client);
+    }
+
+    public static int[] bounds(MinecraftClient mc, int widget) {
+        int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
+        return switch (widget) {
+            case 0 -> new int[]{CeroConfig.hudStatsX < 0 ? 8 : CeroConfig.hudStatsX, CeroConfig.hudStatsY < 0 ? 8 : CeroConfig.hudStatsY, CeroConfig.compactHud ? 104 : 132, 85};
+            case 1 -> new int[]{CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX, CeroConfig.hudCoordsY < 0 ? sh - 25 : CeroConfig.hudCoordsY, 150, 17};
+            case 2 -> new int[]{CeroConfig.hudKeysX < 0 ? sw - 80 : CeroConfig.hudKeysX, CeroConfig.hudKeysY < 0 ? sh - 67 : CeroConfig.hudKeysY, 64, 41};
+            default -> new int[]{CeroConfig.hudArmorX < 0 ? sw - 80 : CeroConfig.hudArmorX, CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY, 80, 19};
+        };
+    }
+
+    public static void moveWidget(int widget, int x, int y) {
+        switch (widget) {
+            case 0 -> { CeroConfig.hudStatsX = x; CeroConfig.hudStatsY = y; }
+            case 1 -> { CeroConfig.hudCoordsX = x; CeroConfig.hudCoordsY = y; }
+            case 2 -> { CeroConfig.hudKeysX = x; CeroConfig.hudKeysY = y; }
+            case 3 -> { CeroConfig.hudArmorX = x; CeroConfig.hudArmorY = y; }
+        }
     }
 
     private static void panel(DrawContext c, int x, int y, int w, int h) {
@@ -153,8 +173,8 @@ public final class CeroHud {
     }
 
     private static void renderKeys(DrawContext c, MinecraftClient mc) {
-        int x = mc.getWindow().getScaledWidth() - 80;
-        int y = mc.getWindow().getScaledHeight() - 67;
+        int x = CeroConfig.hudKeysX < 0 ? mc.getWindow().getScaledWidth() - 80 : CeroConfig.hudKeysX;
+        int y = CeroConfig.hudKeysY < 0 ? mc.getWindow().getScaledHeight() - 67 : CeroConfig.hudKeysY;
         key(c, mc, "W", mc.options.forwardKey.isPressed(), x + 22, y);
         key(c, mc, "A", mc.options.leftKey.isPressed(), x, y + 22);
         key(c, mc, "S", mc.options.backKey.isPressed(), x + 22, y + 22);
@@ -184,8 +204,9 @@ public final class CeroHud {
         }
         String value = "ARMOR  " + count + "/4";
         int w = mc.textRenderer.getWidth(value) + 14;
-        int x = mc.getWindow().getScaledWidth() - w - 8;
-        panel(c, x, 8, w, 19);
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 7, 14, WHITE);
+        int x = CeroConfig.hudArmorX < 0 ? mc.getWindow().getScaledWidth() - w - 8 : CeroConfig.hudArmorX;
+        int y = CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY;
+        panel(c, x, y, w, 19);
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 7, y + 6, WHITE);
     }
 }
