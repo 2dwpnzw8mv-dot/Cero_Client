@@ -71,7 +71,7 @@ public final class CeroMainMenuScreen extends Screen {
         // Lava glow below the horizon and slow-moving fog bands.
         c.fillGradient(0, horizon - 8, width, horizon + 28, 0x00FF392F, 0x663D0A12);
         long phase = elapsed / 24L;
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < 6; i++) {
             int bandY = height / 3 + i * Math.max(12, height / 16);
             int bandX = Math.floorMod((int)(phase + i * 197L), Math.max(1, width + 340)) - 170;
             c.fillGradient(bandX, bandY, Math.min(width, bandX + width / 2 + 220), bandY + 30,
@@ -102,7 +102,7 @@ public final class CeroMainMenuScreen extends Screen {
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         int a = accent();
         int hoveredIndex = -1;
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < 6; i++) {
             int yy = y + i * (bh + gap);
             if (mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh) { hoveredIndex = i; break; }
         }
@@ -129,8 +129,8 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 38, y - 25, 0xFFB9A3A8);
         c.fill(x + 37, y - 14 + pulse, x + 110, y - 12 + pulse, 0xAAFF394F);
 
-        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "UPDATE LOG", "QUIT GAME"};
-        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "What changed in RUBY", "Exit Minecraft"};
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "UPDATE LOG"};
+        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "What changed in RUBY"};
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
@@ -165,6 +165,13 @@ public final class CeroMainMenuScreen extends Screen {
             c.drawTextWithShadow(textRenderer, Text.literal("CUSTOM HUD  •  FREELOOK  •  ZOOM"), rx, ry + 122, 0xFF9D8A90);
         }
 
+        int quitX = width - 154;
+        boolean quitHover = mouseX >= quitX && mouseX <= width - 18 && mouseY >= 16 && mouseY <= 54;
+        rounded(c, quitX - (quitHover ? 3 : 0), 16, 136 + (quitHover ? 3 : 0), 36,
+                quitHover ? 0xFFFF394F : 0xDD321018, 9);
+        c.fill(quitX + 9, 23, quitX + 12, 45, quitHover ? 0xFFFFFFFF : 0xFFFF6575);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("QUIT GAME"), quitX + 76, 29,
+                quitHover ? 0xFFFFFFFF : 0xFFE8DDE0);
         c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), 18, height - 23, 0xFFC2AEB2);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), Math.max(18, width - 210), height - 23, 0xFFFF8994);
         super.render(c, mouseX, mouseY, delta);
@@ -176,6 +183,10 @@ public final class CeroMainMenuScreen extends Screen {
         CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
+        if (mx >= width - 154 && mx <= width - 18 && my >= 16 && my <= 54) {
+            MinecraftClient.getInstance().scheduleStop();
+            return true;
+        }
         if (mx >= x && mx <= x + w) {
             int index = (int)((my - y) / (bh + gap));
             if (index >= 0 && index < 7) {
@@ -189,7 +200,6 @@ public final class CeroMainMenuScreen extends Screen {
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
                     case 4 -> mc.setScreen(new CeroOptionsScreen(this, mc.options));
                     case 5 -> mc.setScreen(new CeroUpdateLogScreen(this));
-                    case 6 -> mc.scheduleStop();
                 }
                 return true;
             }
