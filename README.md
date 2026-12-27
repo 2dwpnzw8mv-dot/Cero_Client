@@ -1,4 +1,4 @@
-# CERO Client 1.2.0 — Minecraft Java 1.21.11
+# CERO Client 1.2.1 — Minecraft Java 1.21.11
 
 A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickGUI and custom CERO title screen.
 
@@ -21,7 +21,7 @@ A client-side Fabric HUD / quality-of-life mod with a monochrome animated ClickG
 ## Build
 From this folder, run `gradle build`.
 
-The remapped mod JAR is generated in `build/libs/cero-client-1.2.0.jar`.
+The remapped mod JAR is generated in `build/libs/cero-client-1.2.1.jar`.
 
 ## Install
 Put the generated JAR in the `mods` folder of a Minecraft 1.21.11 Fabric instance. Fabric Loader and Fabric API are required.
