@@ -182,13 +182,13 @@ public final class CeroScreen extends Screen {
 
     private void valueControl(DrawContext c, int x, int y, int w, String title, float value, int a) {
         rounded(c, x, y, w, 52, 0xFF151A25, 12);
-        c.drawTextWithShadow(textRenderer, uiText(title), x + 13, y + 8, 0xFF9AA3B3);
-        c.drawTextWithShadow(textRenderer, uiText(String.format(java.util.Locale.ROOT, "%.2f", value)), x + 13, y + 27, a);
+        c.drawTextWithShadow(textRenderer, Text.literal(title), x + 13, y + 8, 0xFF9AA3B3);
+        c.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f", value)), x + 13, y + 27, a);
         int bx = x + w - 82;
         rounded(c, bx, y + 10, 30, 30, 0xFF252B38, 9);
         rounded(c, bx + 38, y + 10, 30, 30, 0xFF343B49, 9);
-        c.drawCenteredTextWithShadow(textRenderer, uiText("-"), bx + 15, y + 19, 0xFFFFFFFF);
-        c.drawCenteredTextWithShadow(textRenderer, uiText("+"), bx + 53, y + 19, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("-"), bx + 15, y + 19, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("+"), bx + 53, y + 19, 0xFFFFFFFF);
     }
 
     private String themeName(int id) {
