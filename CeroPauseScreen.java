@@ -79,7 +79,7 @@ public final class CeroPauseScreen extends Screen {
                 case 0 -> client.setScreen(null);
                 case 1 -> client.setScreen(new CeroScreen());
                 case 2 -> client.setScreen(new OptionsScreen(this, client.options));
-                case 3 -> client.disconnect(new TitleScreen());
+                case 3 -> client.disconnect(new TitleScreen(), false);
             }
             return true;
         }
