@@ -13,12 +13,12 @@ public final class CeroConfig {
     private static final Path FILE = FabricLoader.getInstance()
             .getConfigDir().resolve("cero-client.properties");
 
-    public static boolean showFps = true;
-    public static boolean showCps = true;
-    public static boolean showPing = true;
-    public static boolean showKeystrokes = true;
-    public static boolean showCoordinates = true;
-    public static boolean showArmor = true;
+    public static boolean showFps = false;
+    public static boolean showCps = false;
+    public static boolean showPing = false;
+    public static boolean showKeystrokes = false;
+    public static boolean showCoordinates = false;
+    public static boolean showArmor = false;
     public static boolean animations = true;
     public static boolean compactHud = false;
 
