@@ -24,7 +24,8 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
     public static volatile float zoomMultiplier = 2.0f;
-    private static boolean previousAttackState;
+    public static volatile boolean mouseLeftDown;
+    public static volatile boolean mouseRightDown;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
@@ -86,7 +87,6 @@ public final class CeroClient implements ClientModInitializer {
                 freelookActive = false;
             }
             zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
-            updateClickCounter(client);
             updatePerformanceOptions(client);
         });
 
@@ -129,16 +129,4 @@ public final class CeroClient implements ClientModInitializer {
         }
     }
 
-    private static void updateClickCounter(MinecraftClient client) {
-        if (client.player == null || client.currentScreen != null) {
-            previousAttackState = false;
-            return;
-        }
-
-        boolean pressed = client.options.attackKey.isPressed();
-        if (pressed && !previousAttackState) {
-            CeroHud.registerClick();
-        }
-        previousAttackState = pressed;
-    }
 }

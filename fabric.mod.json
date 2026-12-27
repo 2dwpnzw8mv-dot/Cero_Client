@@ -22,5 +22,5 @@
   "mixins": [
     "cero.mixins.json"
   ],
-  "icon": "assets/cero/icon.png"
+  "icon": "assets/ruby/icon.png"
 }

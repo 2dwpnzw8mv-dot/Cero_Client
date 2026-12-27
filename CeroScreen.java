@@ -86,9 +86,12 @@ public final class CeroScreen extends Screen {
 
         // Brand rail
         c.fill(x + 18, y + 19 + lift, x + 48, y + 49 + lift, 0xFF0D0E14);
-        c.fill(x + 23, y + 23 + lift, x + 43, y + 28 + lift, 0xFFFFFFFF);
-        c.fill(x + 20, y + 27 + lift, x + 26, y + 41 + lift, 0xFFFFFFFF);
-        c.fill(x + 23, y + 40 + lift, x + 43, y + 45 + lift, 0xFFFFFFFF);
+        c.fill(x + 23, y + 23 + lift, x + 28, y + 45 + lift, 0xFFFFFFFF);
+        c.fill(x + 28, y + 23 + lift, x + 43, y + 28 + lift, 0xFFFFFFFF);
+        c.fill(x + 40, y + 28 + lift, x + 43, y + 35 + lift, 0xFFFFFFFF);
+        c.fill(x + 28, y + 34 + lift, x + 41, y + 38 + lift, 0xFFFFFFFF);
+        c.fill(x + 34, y + 38 + lift, x + 39, y + 42 + lift, 0xFFFFFFFF);
+        c.fill(x + 39, y + 42 + lift, x + 44, y + 45 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY")), x + 58, y + 22 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), x + 58, y + 36 + lift, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);

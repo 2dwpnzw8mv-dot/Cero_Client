@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
+
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -78,7 +78,7 @@ public final class CeroPauseScreen extends Screen {
             switch (i) {
                 case 0 -> client.setScreen(null);
                 case 1 -> client.setScreen(new CeroScreen());
-                case 2 -> client.setScreen(new OptionsScreen(this, client.options));
+                case 2 -> client.setScreen(new CeroOptionsScreen(this, client.options));
                 case 3 -> client.disconnect(new TitleScreen(), false);
             }
             return true;
