@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="CERO Client — a clean, customizable Fabric client for Minecraft Java.">
+  <title>CERO Client — Play clean.</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08090c;--panel:#101217;--line:#252a33;--muted:#9299a6;--white:#f5f7fb}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1b202a 0,transparent 42%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 40px));margin:auto}
+    nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff10}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.18em}.mark{width:31px;height:31px;border:1px solid #dce3ef;border-radius:9px;display:grid;place-items:center;font-size:14px;box-shadow:0 0 22px #dce3ef30}
+    .navlinks{display:flex;gap:27px;color:#aeb4c0;font-size:13px}.navlinks a:hover{color:white}
+    .hero{min-height:650px;display:grid;place-items:center;text-align:center;position:relative;padding:90px 0 105px}
+    .glow{position:absolute;width:520px;height:300px;top:120px;left:50%;transform:translateX(-50%);background:#dce8ff12;filter:blur(90px);pointer-events:none}
+    .eyebrow{display:inline-flex;gap:9px;align-items:center;border:1px solid var(--line);background:#ffffff06;border-radius:99px;padding:8px 13px;color:#c4cad5;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .dot{width:6px;height:6px;background:#dce3ef;border-radius:50%;box-shadow:0 0 10px #fff}
+    h1{font-size:clamp(58px,12vw,112px);line-height:.92;letter-spacing:-.085em;margin:27px 0 20px;font-weight:900}
+    h1 span{color:#aeb6c5;text-shadow:0 0 35px #cbd7ed35}
+    .sub{max-width:570px;margin:0 auto;color:#a2a9b6;font-size:17px;line-height:1.7}
+    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:32px}
+    .btn{padding:14px 20px;border-radius:10px;font-size:13px;font-weight:750;transition:.2s;border:1px solid #343a46;display:inline-flex;align-items:center;gap:9px}
+    .btn.primary{background:#f2f4f8;color:#090b0f;border-color:#f2f4f8}.btn:hover{transform:translateY(-3px);box-shadow:0 9px 35px #cbd7ed20}
+    .meta{margin-top:22px;color:#717987;font-size:12px}
+    .preview{max-width:790px;margin:15px auto 0;border:1px solid #343a46;border-radius:16px;padding:10px;background:linear-gradient(145deg,#171b23,#0c0e13);box-shadow:0 30px 100px #0009,0 0 60px #dce8ff0c;position:relative}
+    .windowbar{height:28px;display:flex;align-items:center;gap:6px;padding:0 8px;color:#707887;font-size:10px;letter-spacing:.1em}
+    .orb{width:6px;height:6px;border-radius:50%;background:#697180}
+    .mock{min-height:235px;border-radius:9px;background:linear-gradient(130deg,#0b0d12,#151923);display:grid;grid-template-columns:145px 1fr;text-align:left;overflow:hidden}
+    .side{padding:22px 14px;border-right:1px solid #ffffff10}.side strong{font-size:12px;letter-spacing:.18em}.side p{font-size:10px;color:#737c8a;margin:25px 0 0}.side .active{color:#fff;background:#ffffff12;border-radius:6px;padding:9px;margin:13px 0}
+    .mockmain{padding:24px}.mockmain h3{margin:0 0 5px;font-size:17px}.mockmain small{color:#828b99;font-size:10px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.tile{background:#ffffff08;border:1px solid #ffffff10;border-radius:8px;padding:13px}.tile b{font-size:17px}.tile span{display:block;color:#818a98;font-size:9px;margin-top:5px}
+    section{padding:85px 0}.sectionhead{text-align:center;margin-bottom:38px}.kicker{color:#8f98a8;font-size:10px;letter-spacing:.2em;text-transform:uppercase}.sectionhead h2{font-size:clamp(30px,5vw,45px);letter-spacing:-.05em;margin:12px 0}.sectionhead p{color:var(--muted);max-width:510px;margin:auto;line-height:1.6;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{border:1px solid var(--line);background:linear-gradient(145deg,#11141a,#0c0e12);border-radius:13px;padding:23px;min-height:155px;transition:.2s}.card:hover{border-color:#626b7b;transform:translateY(-4px)}.ico{width:32px;height:32px;border:1px solid #ffffff22;border-radius:9px;display:grid;place-items:center;color:#e8edf6;font-size:15px}.card h3{font-size:15px;margin:17px 0 7px}.card p{font-size:12px;line-height:1.6;color:#929aa8;margin:0}
+    .download{border:1px solid #343b48;border-radius:18px;padding:42px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#dce8ff12,transparent 65%),#0e1117}.download h2{font-size:36px;letter-spacing:-.05em;margin:12px 0}.download p{color:#9aa2af;font-size:13px;line-height:1.7}.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0}.chip{border:1px solid #303744;border-radius:99px;padding:7px 11px;color:#b4bdca;font-size:10px}
+    footer{border-top:1px solid #ffffff12;padding:26px 0;color:#737c8a;font-size:11px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.hero{min-height:570px;padding:70px 0}.grid{grid-template-columns:1fr 1fr}.mock{grid-template-columns:105px 1fr}.side{padding:15px 9px}.mockmain{padding:17px}.tiles{grid-template-columns:1fr 1fr}.tile:last-child{display:none}.download{padding:30px 18px}}
+    @media(max-width:430px){.navlinks a:nth-child(2){display:none}.grid{grid-template-columns:1fr}.sub{font-size:15px}.preview{margin-top:30px}.mock{min-height:210px}.side strong{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <nav class="wrap">
+    <a class="brand" href="#"><span class="mark">C</span><span>CERO</span></a>
+    <div class="navlinks"><a href="#features">Features</a><a href="#about">About</a><a href="#download">Download</a><a href="https://github.com/2dwpnzw8mv-dot/Cero_Client">GitHub ↗</a></div>
+  </nav>
+  <main>
+    <header class="hero wrap">
+      <div class="glow"></div>
+      <div>
+        <div class="eyebrow"><i class="dot"></i> FABRIC CLIENT · IN DEVELOPMENT</div>
+        <h1>PLAY<br><span>YOUR WAY.</span></h1>
+        <p class="sub">A clean, customizable Minecraft client focused on useful HUD tools, a minimal interface, and keeping control in your hands.</p>
+        <div class="actions"><a class="btn primary" href="#download">Explore CERO <span>↗</span></a><a class="btn" href="https://github.com/2dwpnzw8mv-dot/Cero_Client">View source code</a></div>
+        <div class="meta">Minecraft Java 1.21.11 · Fabric · Java 21</div>
+        <div class="preview">
+          <div class="windowbar"><i class="orb"></i><i class="orb"></i><i class="orb"></i><span style="margin-left:8px">CERO CLIENT / OVERVIEW</span></div>
+          <div class="mock">
+            <aside class="side"><strong>C E R O</strong><p class="active">◈ &nbsp; Overview</p><p>▦ &nbsp; HUD</p><p>⚙ &nbsp; Interface</p></aside>
+            <div class="mockmain"><h3>Welcome back.</h3><small>Your client. Your setup. Your choice.</small><div class="tiles"><div class="tile"><b>144</b><span>FPS DISPLAY</span></div><div class="tile"><b>6.9 ms</b><span>FRAME TIME</span></div><div class="tile"><b>8</b><span>HUD MODULES</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section id="features">
+      <div class="wrap">
+        <div class="sectionhead"><div class="kicker">Built for clarity</div><h2>The essentials. Nothing forced.</h2><p>Turn the information you want on, leave the rest off, and keep your screen focused on the game.</p></div>
+        <div class="grid">
+          <article class="card"><div class="ico">⌁</div><h3>FPS telemetry</h3><p>FPS, rolling average FPS, and frame-time readouts to help you understand performance.</p></article>
+          <article class="card"><div class="ico">⌖</div><h3>Useful HUD</h3><p>Optional ping, CPS, coordinates, keystrokes, and armor status overlays.</p></article>
+          <article class="card"><div class="ico">◐</div><h3>Minimal interface</h3><p>A dark monochrome menu with subtle glow and smooth visual transitions.</p></article>
+          <article class="card"><div class="ico">☷</div><h3>Your toggles</h3><p>HUD modules start disabled, so you choose exactly what appears on screen.</p></article>
+          <article class="card"><div class="ico">⌨</div><h3>Fabric based</h3><p>Built for Minecraft Java using the Fabric mod loader.</p></article>
+          <article class="card"><div class="ico">✧</div><h3>Open development</h3><p>Follow the source, builds, and project updates on GitHub.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="about">
+      <div class="wrap">
+        <div class="sectionhead"><div class="kicker">The project</div><h2>Small footprint. Clear purpose.</h2><p>CERO is an independent client-side project in active development. Features and compatibility may change between builds.</p></div>
+      </div>
+    </section>
+    <section id="download">
+      <div class="wrap">
+        <div class="download">
+          <div class="kicker">Get the latest build</div><h2>Ready to try CERO?</h2>
+          <p>Check the latest successful build in GitHub Actions. Download the CERO Client JAR artifact from the workflow run.</p>
+          <div class="chips"><span class="chip">Minecraft 1.21.11</span><span class="chip">Fabric</span><span class="chip">Java 21</span><span class="chip">Development build</span></div>
+          <div class="actions"><a class="btn primary" href="https://github.com/2dwpnzw8mv-dot/Cero_Client/actions">Open builds ↗</a><a class="btn" href="https://github.com/2dwpnzw8mv-dot/Cero_Client/releases">Releases</a></div>
+          <p style="font-size:11px;margin-top:18px">Always check the build notes and compatibility before installing.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><span>© 2026 CERO Client. Independent community project.</span><span>Not affiliated with Mojang or Microsoft.</span></div></footer>
+</body>
+</html>
