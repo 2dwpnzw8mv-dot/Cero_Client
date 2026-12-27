@@ -73,17 +73,6 @@ public final class CeroClient implements ClientModInitializer {
         }
     }
 
-    private static void updateFullBright(MinecraftClient client) {
-        if (client.options == null) return;
-        if (CeroConfig.fullBright && gammaBeforeFullBright == null) {
-            gammaBeforeFullBright = client.options.getGamma().getValue();
-            client.options.getGamma().setValue(1.0);
-        } else if (!CeroConfig.fullBright && gammaBeforeFullBright != null) {
-            client.options.getGamma().setValue(gammaBeforeFullBright);
-            gammaBeforeFullBright = null;
-        }
-    }
-
     private static void updateClickCounter(MinecraftClient client) {
         if (client.player == null || client.currentScreen != null) {
             previousAttackState = false;
