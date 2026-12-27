@@ -49,17 +49,6 @@ public final class CeroScreen extends Screen {
         }
     }
 
-    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
-        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
-        c.fill(x + radius, y, x + w - radius, y + h, color);
-        c.fill(x, y + radius, x + w, y + h - radius, color);
-        for (int row = 0; row < radius; row++) {
-            int inset = (int)Math.ceil(radius - Math.sqrt(radius * radius - (radius - row - 0.5) * (radius - row - 0.5)));
-            c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
-            c.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
-        }
-    }
-
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         int x = panelX(), y = panelY(), w = panelW(), h = panelH(), a = accent();
@@ -70,13 +59,13 @@ public final class CeroScreen extends Screen {
         float eased = 1f - (float)Math.pow(1f - progress, 3);
         if (closing && close >= 1f) { MinecraftClient.getInstance().setScreen(null); return; }
         c.fill(0, 0, width, height, 0xB8000000);
-        c.getMatrices().push();
+        c.getMatrices().pushMatrix();
         float deviceScale = Math.min(1f, Math.max(0.58f, (height - 18f) / 500f));
         float scale = deviceScale * (0.94f + 0.06f * eased);
         lastRenderScale = scale;
-        c.getMatrices().translate(width / 2f, height / 2f, 0);
-        c.getMatrices().scale(scale, scale, 1f);
-        c.getMatrices().translate(-width / 2f, -height / 2f, 0);
+        c.getMatrices().translate(width / 2f, height / 2f);
+        c.getMatrices().scale(scale, scale);
+        c.getMatrices().translate(-width / 2f, -height / 2f);
         int lift = (int)((1f - eased) * 8f);
         // Soft accent halo and rounded outer shell.
         rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x28000000, 24);
@@ -164,7 +153,7 @@ public final class CeroScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("×"), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + w - 91, y + h - 24 + lift, 0xFF858D9D);
         super.render(c, mouseX, mouseY, delta);
-        c.getMatrices().pop();
+        c.getMatrices().popMatrix();
     }
 
     private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
@@ -208,7 +197,7 @@ public final class CeroScreen extends Screen {
             selectedTab = Math.max(0, Math.min(4, (int) ((my - y - 96) / 43)));
             return true;
         }
-        int cx = x + 184, cw = w - 208;
+        int cx = x + contentOffset(), cw = w - contentOffset() - 22;
         if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 321 && my <= y + 353) {
             MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen());
             return true;
