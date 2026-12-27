@@ -14,6 +14,8 @@ import net.minecraft.text.Text;
 public final class CeroMainMenuScreen extends Screen {
     private static Text retro(Text text) { return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro")))); }
 
+    private final long openedAt = System.currentTimeMillis();
+
     public CeroMainMenuScreen() { super(retro(Text.literal("CERO Client"))); }
 
     private int accent() {
@@ -58,7 +60,8 @@ public final class CeroMainMenuScreen extends Screen {
         if (CeroConfig.menuDecorations && !CeroConfig.lowEndMode) {
             for (int i = 0; i < 70; i++) {
                 int sx = Math.floorMod(i * 131 + 47, Math.max(1, width));
-                int sy = Math.floorMod(i * 71 + 19, Math.max(1, height));
+                int drift = (int)((elapsed / (i % 4 + 5)) % Math.max(1, height));
+                int sy = Math.floorMod(i * 71 + 19 - drift, Math.max(1, height));
                 int size = i % 13 == 0 ? 2 : 1;
                 c.fill(sx, sy, sx + size, sy + size, i % 4 == 0 ? 0x77FFFFFF : 0x30FFFFFF);
             }
