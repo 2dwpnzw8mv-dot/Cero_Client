@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroScreen extends Screen {
-    private static final String[] TABS = {"Overview", "HUD", "Appearance"};
+    private static final String[] TABS = {"Overview", "HUD", "Appearance", "Performance"};
     private long openedAt;
     private int selectedTab;
 
@@ -85,13 +85,18 @@ public final class CeroScreen extends Screen {
             ty = toggle(c, cx, ty, cw, "Keystrokes", CeroConfig.showKeystrokes, a);
             ty = toggle(c, cx, ty, cw, "Coordinates", CeroConfig.showCoordinates, a);
             toggle(c, cx, ty, cw, "Armor status", CeroConfig.showArmor, a);
-        } else {
+        } else if (selectedTab == 2) {
             int ty = y + 70 + slide;
             settingRow(c, cx, ty, cw, "ACCENT COLOR", themeName(CeroConfig.accentTheme), a);
             settingRow(c, cx, ty + 58, cw, "MENU SKY", skyName(CeroConfig.menuSkyTheme), a);
             toggle(c, cx, ty + 116, cw, "Menu decorations", CeroConfig.menuDecorations, a);
             toggle(c, cx, ty + 148, cw, "Animated transitions", CeroConfig.animations, a);
             toggle(c, cx, ty + 180, cw, "Compact HUD", CeroConfig.compactHud, a);
+        } else {
+            int ty = y + 70 + slide;
+            toggle(c, cx, ty, cw, "Reduce particles", CeroConfig.reduceParticles, a);
+            card(c, cx, ty + 42, cw, 62, "PERFORMANCE MODE", "Uses Minecraft minimal-particle setting.", a);
+            card(c, cx, ty + 116, cw, 62, "NOTE", "Does not change server-side entity or chunk load.", a);
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + w - 84, y + h - 19 + slide, 0xFF777B89);
@@ -135,7 +140,7 @@ public final class CeroScreen extends Screen {
         double mx = click.x(), my = click.y();
         int x = left(), y = top(), w = panelW(), a = accent();
         if (mx >= x + 7 && mx <= x + 108 && my >= y + 65 && my <= y + 177) {
-            selectedTab = Math.max(0, Math.min(2, (int) ((my - y - 66) / 34)));
+            selectedTab = Math.max(0, Math.min(3, (int) ((my - y - 66) / 34)));
             return true;
         }
         if (selectedTab == 1) {
@@ -172,6 +177,13 @@ public final class CeroScreen extends Screen {
             }
             CeroConfig.save();
             return true;
+        } else if (selectedTab == 3) {
+            int cx = x + 132, cw = w - 150, rowY = y + 70;
+            if (mx >= cx && mx <= cx + cw && my >= rowY && my < rowY + 27) {
+                CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+                CeroConfig.save();
+                return true;
+            }
         }
         return super.mouseClicked(click, doubleClick);
     }
