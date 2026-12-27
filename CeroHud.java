@@ -3,6 +3,7 @@ package gg.cero.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.text.Text;
 
 import java.util.ArrayDeque;
@@ -52,7 +53,7 @@ public final class CeroHud {
             context.fill(x + 8, y + 17, x + width - 8, y + 18, EDGE);
             int rowY = y + 23;
             if (CeroConfig.showFps) {
-                line(context, "FPS", Integer.toString(MinecraftClient.getCurrentFps()), x, rowY);
+                line(context, "FPS", Integer.toString(client.getCurrentFps()), x, rowY);
                 rowY += line;
             }
             if (CeroConfig.showCps) {
@@ -118,8 +119,16 @@ public final class CeroHud {
 
     private static void renderArmor(DrawContext c, MinecraftClient mc) {
         int count = 0;
-        for (var stack : mc.player.getArmorItems()) {
-            if (!stack.isEmpty()) count++;
+        EquipmentSlot[] slots = {
+                EquipmentSlot.HEAD,
+                EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS,
+                EquipmentSlot.FEET
+        };
+        for (EquipmentSlot slot : slots) {
+            if (!mc.player.getEquippedStack(slot).isEmpty()) {
+                count++;
+            }
         }
         String value = "ARMOR  " + count + "/4";
         int w = mc.textRenderer.getWidth(value) + 14;
