@@ -42,6 +42,8 @@ public final class CeroWorldSelectScreen extends SelectWorldScreen {
         c.fill(16, height - 29, 92, height - 27, 0xAAFF394F);
     }
 
+    @Override public void close() { CeroUiFeedback.playBack(); super.close(); }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
         if (click.button() == 0) CeroUiFeedback.playClick();
