@@ -26,8 +26,9 @@ jobs:
 
       - name: Fix source folders
         run: |
-          mkdir -p src/main/java/gg/cero/client
+          mkdir -p src/main/java/gg/cero/client/mixin
           mkdir -p src/main/resources
+          mv CeroSkyMixin.java src/main/java/gg/cero/client/mixin/
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
           mv cero.mixins.json src/main/resources/
