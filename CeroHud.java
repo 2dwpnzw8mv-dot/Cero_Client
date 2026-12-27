@@ -10,7 +10,6 @@ import net.minecraft.text.Text;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import org.lwjgl.glfw.GLFW;
 
 public final class CeroHud {
     private static Text retro(Text text) {
@@ -202,9 +201,8 @@ public final class CeroHud {
             key(c, mc, "SPACE", mc.options.jumpKey.isPressed(), x + 4, y + 42, 68, 16);
         }
         if (CeroConfig.showKeyMouseButtons) {
-            long window = mc.getWindow().getHandle();
-            boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
-            boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+            boolean left = CeroClient.mouseLeftDown;
+            boolean right = CeroClient.mouseRightDown;
             key(c, mc, "LMB", left, x + 4, y + 61, 32, 16);
             key(c, mc, "RMB", right, x + 40, y + 61, 32, 16);
         }
