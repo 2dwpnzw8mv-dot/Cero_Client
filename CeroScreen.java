@@ -23,14 +23,14 @@ public final class CeroScreen extends Screen {
     private int selectedTab;
     private float lastRenderScale = 1f;
 
-    public CeroScreen() { super(retro(Text.literal("CERO Client"))); }
+    public CeroScreen() { super(retro(Text.literal("RUBY Client"))); }
 
     private int accent() {
         return switch (CeroConfig.accentTheme) {
-            case 1 -> 0xFF79B8FF;
-            case 2 -> 0xFF79D6B2;
-            case 3 -> 0xFFF0B66F;
-            default -> 0xFFA78BFA;
+            case 1 -> 0xFFFF7777;
+            case 2 -> 0xFFFF5555;
+            case 3 -> 0xFFCC3333;
+            default -> 0xFFFF3B52;
         };
     }
 
@@ -78,8 +78,8 @@ public final class CeroScreen extends Screen {
         rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x309B83FF, 24);
         rounded(c, x - 1, y + lift - 1, w + 2, h + 2, (a & 0x00FFFFFF) | 0xB0101118, 22);
         rounded(c, x, y + lift, w, h, 0xFF111219, 21);
-        rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF191A23, 20);
-        c.fill(x + railWidth(), y + lift + 8, x + railWidth() + 1, y + h + lift - 8, 0xFF30313D);
+        rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF210D13, 20);
+        c.fill(x + railWidth(), y + lift + 8, x + railWidth() + 1, y + h + lift - 8, 0xFF4A1B25);
         rounded(c, x + 10, y + lift, w - 20, 2, a, 1);
 
         // Brand rail
@@ -87,35 +87,35 @@ public final class CeroScreen extends Screen {
         c.fill(x + 23, y + 23 + lift, x + 43, y + 28 + lift, 0xFFFFFFFF);
         c.fill(x + 20, y + 27 + lift, x + 26, y + 41 + lift, 0xFFFFFFFF);
         c.fill(x + 23, y + 40 + lift, x + 43, y + 45 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO")), x + 58, y + 22 + lift, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY")), x + 58, y + 22 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), x + 58, y + 36 + lift, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
-        c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF30313D);
+        c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF4A1B25);
 
         String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
             boolean hover = mouseX >= x + 10 && mouseX <= x + 147 && mouseY >= ty - 7 && mouseY <= ty + 29;
-            if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF292A37 : 0xFF242530);
+            if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF3A121B : 0xFF351018);
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
             String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
             c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
         }
-        c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF30313D);
+        c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF4A1B25);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT")), x + 18, y + h - 39 + lift, 0xFFB8B7C4);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("TOGGLE MENU")), x + 18, y + h - 25 + lift, 0xFF777887);
 
         int cx = x + contentOffset(), cw = w - contentOffset() - 22;
         c.drawTextWithShadow(textRenderer, retro(Text.literal(TABS[selectedTab])), cx, y + 22 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("MODULES  /  CUSTOMIZE YOUR GAME")), cx, y + 39 + lift, 0xFFAAA9B8);
-        c.fill(cx, y + 61 + lift, x + w - 22, y + 62 + lift, 0xFF2A2B36);
+        c.fill(cx, y + 61 + lift, x + w - 22, y + 62 + lift, 0xFF481722);
 
         if (selectedTab == 0) {
-            rounded(c, cx, y + 79 + lift, cw, 98, 0xFF1A1B24, 16);
+            rounded(c, cx, y + 79 + lift, cw, 98, 0xFF1D0B10, 16);
             rounded(c, cx, y + 79 + lift, 3, 98, a, 2);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME TO CERO")), cx + 18, y + 98 + lift, a);
+            c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME TO RUBY")), cx + 18, y + 98 + lift, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("A cleaner way to play Minecraft.")), cx + 18, y + 121 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("Your modules. Your style. Your control.")), cx + 18, y + 141 + lift, 0xFFB1B0BE);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("SELECT A CATEGORY ON THE LEFT TO GET STARTED")), cx + 2, y + 202 + lift, 0xFF9292A2);
@@ -132,7 +132,7 @@ public final class CeroScreen extends Screen {
             module(c, cx + (cw - 12) / 2 + 12, y + 194 + lift, (cw - 12) / 2, "KEYSTROKES", "Show movement keys", CeroConfig.showKeystrokes, a);
             module(c, cx, y + 251 + lift, (cw - 12) / 2, "COORDINATES", "Player position", CeroConfig.showCoordinates, a);
             module(c, cx + (cw - 12) / 2 + 12, y + 251 + lift, (cw - 12) / 2, "ARMOR STATUS", "Equipment durability", CeroConfig.showArmor, a);
-            rounded(c, cx, y + 321 + lift, Math.min(220, cw), 28, 0xFF292A37, 13);
+            rounded(c, cx, y + 321 + lift, Math.min(220, cw), 28, 0xFF3A121B, 13);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("✥  EDIT HUD LAYOUT")), cx + 12, y + 331 + lift, a);
         } else if (selectedTab == 2) {
             setting(c, cx, y + 82 + lift, cw, "ACCENT PROFILE", themeName(CeroConfig.accentTheme), "CLICK TO CYCLE COLOR", a);
@@ -154,21 +154,21 @@ public final class CeroScreen extends Screen {
             valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
             valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
         } else {
-            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1A1B24, 14);
+            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1D0B10, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("SET YOUR OWN KEY IN OPTIONS / CONTROLS")), cx + 15, y + 119 + lift, 0xFFAAA9B8);
-            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF1A1B24, 14);
+            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF1D0B10, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("ZOOM")), cx + 15, y + 176 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("HOLD TO ZOOM; SCROLL TO ADJUST")), cx + 15, y + 199 + lift, 0xFFAAA9B8);
-            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF1A1B24, 14);
+            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF1D0B10, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("OPEN CERO MENU")), cx + 15, y + 256 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("THE MENU KEY IS CUSTOMIZABLE TOO")), cx + 15, y + 279 + lift, 0xFFAAA9B8);
             rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("OPEN MINECRAFT OPTIONS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
         }
 
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
-        rounded(c, x + w - 30, y + 10 + lift, 20, 20, 0xFF252631, 10);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
+        rounded(c, x + w - 30, y + 10 + lift, 20, 20, 0xFF321018, 10);
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("×")), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  CLOSE")), x + w - 91, y + h - 24 + lift, 0xFFAAA9B8);
         super.render(c, mouseX, mouseY, delta);
@@ -176,7 +176,7 @@ public final class CeroScreen extends Screen {
     }
 
     private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
-        rounded(c, x, y, w, h, 0xFF1A1B24, 14);
+        rounded(c, x, y, w, h, 0xFF1D0B10, 14);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(number)), x + w - 25, y + 12, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 20, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 13, y + 43, 0xFFAAA9B7);
@@ -184,34 +184,34 @@ public final class CeroScreen extends Screen {
     }
 
     private void module(DrawContext c, int x, int y, int w, String title, String sub, boolean enabled, int a) {
-        rounded(c, x, y, w, 49, 0xFF1A1B24, 12);
+        rounded(c, x, y, w, 49, 0xFF1D0B10, 12);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 12, y + 10, 0xFFF5F3FA);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 12, y + 27, 0xFFAAA9B8);
         int sx = x + w - 43;
-        c.fill(sx, y + 16, sx + 30, y + 32, enabled ? a : 0xFF3B3C4A);
+        c.fill(sx, y + 16, sx + 30, y + 32, enabled ? a : 0xFF5A202B);
         c.fill(enabled ? sx + 17 : sx + 2, y + 18, enabled ? sx + 28 : sx + 13, y + 30, 0xFF111219);
     }
 
     private void setting(DrawContext c, int x, int y, int w, String title, String value, String hint, int a) {
-        rounded(c, x, y, w, 52, 0xFF1A1B24, 12);
+        rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(value)), x + 13, y + 27, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(hint)), x + w - 150, y + 29, 0xFF82818F);
     }
 
     private void valueControl(DrawContext c, int x, int y, int w, String title, float value, int a) {
-        rounded(c, x, y, w, 52, 0xFF1A1B24, 12);
+        rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(String.format(java.util.Locale.ROOT, "%.2f", value))), x + 13, y + 27, a);
         int bx = x + w - 82;
-        rounded(c, bx, y + 10, 30, 30, 0xFF252631, 9);
-        rounded(c, bx + 38, y + 10, 30, 30, 0xFF3B3C4A, 9);
+        rounded(c, bx, y + 10, 30, 30, 0xFF321018, 9);
+        rounded(c, bx + 38, y + 10, 30, 30, 0xFF5A202B, 9);
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("-")), bx + 15, y + 19, 0xFFFFFFFF);
         c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("+")), bx + 53, y + 19, 0xFFFFFFFF);
     }
 
     private String themeName(int id) {
-        return switch (id) { case 1 -> "ICE"; case 2 -> "MINT"; case 3 -> "AMBER"; default -> "VIOLET"; };
+        return switch (id) { case 1 -> "CRIMSON"; case 2 -> "ROSE"; case 3 -> "CHERRY"; default -> "RUBY RED"; };
     }
     private String skyName(int id) {
         return switch (id) { case 1 -> "MIDNIGHT"; case 2 -> "AURORA"; case 3 -> "SUNSET"; default -> "OBSIDIAN"; };
