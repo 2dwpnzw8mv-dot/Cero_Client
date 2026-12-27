@@ -9,12 +9,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroClient implements ClientModInitializer {
     public static KeyBinding openMenuKey;
     private static boolean previousAttackState;
+    private static ParticlesMode particlesBeforeBoost;
+    private static boolean particleBoostApplied;
 
     @Override
     public void onInitializeClient() {
@@ -41,9 +44,25 @@ public final class CeroClient implements ClientModInitializer {
                 client.setScreen(new CeroScreen());
             }
             updateClickCounter(client);
+            updatePerformanceOptions(client);
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> CeroHud.render(drawContext));
+    }
+
+    private static void updatePerformanceOptions(MinecraftClient client) {
+        if (client.options == null) return;
+        if (CeroConfig.reduceParticles && !particleBoostApplied) {
+            particlesBeforeBoost = client.options.getParticles().getValue();
+            client.options.getParticles().setValue(ParticlesMode.MINIMAL);
+            particleBoostApplied = true;
+        } else if (!CeroConfig.reduceParticles && particleBoostApplied) {
+            if (particlesBeforeBoost != null) {
+                client.options.getParticles().setValue(particlesBeforeBoost);
+            }
+            particleBoostApplied = false;
+            particlesBeforeBoost = null;
+        }
     }
 
     private static void updateClickCounter(MinecraftClient client) {
