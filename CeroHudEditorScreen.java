@@ -53,6 +53,7 @@ public final class CeroHudEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
+        CeroUiFeedback.playClick();
         int mx = (int)click.x(), my = (int)click.y();
         MinecraftClient mc = MinecraftClient.getInstance();
         for (int i = 0; i < 4; i++) {
