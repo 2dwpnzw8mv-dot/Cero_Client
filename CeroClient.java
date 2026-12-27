@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
+import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -19,6 +20,8 @@ public final class CeroClient implements ClientModInitializer {
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
+    private static CloudRenderMode cloudsBeforeBoost;
+    private static Boolean entityShadowsBeforeBoost;
 
     @Override
     public void onInitializeClient() {
@@ -59,6 +62,20 @@ public final class CeroClient implements ClientModInitializer {
         } else if (!CeroConfig.lowEndMode && viewDistanceBeforeBoost != null) {
             client.options.getViewDistance().setValue(viewDistanceBeforeBoost);
             viewDistanceBeforeBoost = null;
+        }
+        if (CeroConfig.disableClouds && cloudsBeforeBoost == null) {
+            cloudsBeforeBoost = client.options.getCloudRenderMode().getValue();
+            client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
+        } else if (!CeroConfig.disableClouds && cloudsBeforeBoost != null) {
+            client.options.getCloudRenderMode().setValue(cloudsBeforeBoost);
+            cloudsBeforeBoost = null;
+        }
+        if (CeroConfig.disableEntityShadows && entityShadowsBeforeBoost == null) {
+            entityShadowsBeforeBoost = client.options.getEntityShadows().getValue();
+            client.options.getEntityShadows().setValue(false);
+        } else if (!CeroConfig.disableEntityShadows && entityShadowsBeforeBoost != null) {
+            client.options.getEntityShadows().setValue(entityShadowsBeforeBoost);
+            entityShadowsBeforeBoost = null;
         }
         if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode) && !particleBoostApplied) {
             particlesBeforeBoost = client.options.getParticles().getValue();
