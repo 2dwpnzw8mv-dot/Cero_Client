@@ -69,7 +69,9 @@ public final class CeroClient implements ClientModInitializer {
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
-                freelookYaw = client.player.getYaw();
+                // Camera yaw uses the opposite forward-axis convention from Entity yaw.
+                // The +180 offset keeps the initial freelook view facing forward.
+                freelookYaw = client.player.getYaw() + 180.0F;
                 freelookPitch = client.player.getPitch();
                 freelookActive = true;
             } else if (!freePressed) {
