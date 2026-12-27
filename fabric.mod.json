@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "cero",
   "version": "${version}",
-  "name": "CERO Client",
-  "description": "A monochrome client-side HUD and quality-of-life interface.",
+  "name": "RUBY Client",
+  "description": "A red-themed client-side Minecraft interface, HUD and quality-of-life client.",
   "authors": [
-    "CERO"
+    "RUBY"
   ],
   "environment": "client",
   "entrypoints": {
