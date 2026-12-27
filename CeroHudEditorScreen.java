@@ -20,6 +20,19 @@ public final class CeroHudEditorScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD STUDIO"), width / 2, 18, 0xFFFFFFFF);
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("DRAG A WIDGET TO MOVE IT  •  ESC TO SAVE & EXIT"), width / 2, 33, 0xFFB7A7FF);
         MinecraftClient mc = MinecraftClient.getInstance();
+        boolean anyWidget = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
+                || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
+                || CeroConfig.showKeystrokes || CeroConfig.showArmor;
+        if (!anyWidget) {
+            int cardW = Math.min(330, width - 32);
+            int cardX = (width - cardW) / 2;
+            int cardY = Math.max(58, height / 2 - 42);
+            c.fill(cardX, cardY, cardX + cardW, cardY + 92, 0xE610131D);
+            c.fill(cardX, cardY, cardX + cardW, cardY + 2, 0xFF9B7BFF);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("YOUR HUD IS EMPTY"), width / 2, cardY + 17, 0xFFFFFFFF);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("Enable widgets in CERO  >  HUD"), width / 2, cardY + 39, 0xFFB7A7FF);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("Then return here to drag and arrange them."), width / 2, cardY + 57, 0xFF9AA2B3);
+        }
         for (int i = 0; i < 4; i++) {
             int[] b = CeroHud.bounds(mc, i);
             if ((i == 0 && !(CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps || CeroConfig.showCps || CeroConfig.showPing))
