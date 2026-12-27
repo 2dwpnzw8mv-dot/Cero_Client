@@ -147,7 +147,7 @@ public final class CeroMainMenuScreen extends Screen {
             c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT  /  CLIENT MENU")), rx + 18, infoY + 40, 0xFFFF9AA8);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("V  /  FREELOOK      Z  /  ZOOM")), rx + 18, infoY + 61, 0xFFBDB8CC);
         }
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  v1.2.8")), 25, height - 24, 0xFFD0CADD);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  v1.3.0")), 25, height - 24, 0xFFD0CADD);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY  /  CUSTOMIZE  /  REPEAT")), Math.max(25, width - 240), height - 24, 0xFFFF9AA8);
         super.render(c, mouseX, mouseY, delta);
     }
