@@ -116,8 +116,8 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 196 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
             c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
             c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
-            c.drawTextWithShadow(textRenderer, Text.literal("Disables menu stars and UI motion; minimizes particles."), cx + 14, y + 242 + lift, 0xFFADB4C2);
-            c.drawTextWithShadow(textRenderer, Text.literal("Does not change server or world simulation."), cx + 14, y + 259 + lift, 0xFF7F8899);
+            c.drawTextWithShadow(textRenderer, Text.literal("Minimizes particles and caps view distance at 6 while enabled."), cx + 14, y + 242 + lift, 0xFFADB4C2);
+            c.drawTextWithShadow(textRenderer, Text.literal("Your original view distance is restored when disabled."), cx + 14, y + 259 + lift, 0xFF7F8899);
         } else {
             module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
             setting(c, cx, y + 139 + lift, cw, "HORIZONTAL", String.format(java.util.Locale.ROOT, "%.2f", CeroConfig.viewModelX), "CLICK TO ADJUST", a);
