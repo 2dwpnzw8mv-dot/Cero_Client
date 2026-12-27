@@ -132,14 +132,12 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
         } else if (selectedTab == 3) {
-            module(c, cx, y + 82 + lift, cw, "ATOM / LOW-END MODE", "Cuts CERO visual overhead", CeroConfig.lowEndMode, a);
-            module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
-            module(c, cx, y + 196 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
-            module(c, cx, y + 253 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
-            rounded(c, cx, y + 318 + lift, cw, 65, 0xFF1A222D, 12);
-            c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 333 + lift, a);
-            c.drawTextWithShadow(textRenderer, Text.literal("Reduces particles and caps view distance at 6."), cx + 14, y + 352 + lift, 0xFFADB4C2);
-            c.drawTextWithShadow(textRenderer, Text.literal("Original distance is restored when disabled."), cx + 14, y + 369 + lift, 0xFF7F8899);
+            module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6 and minimizes particles", CeroConfig.lowEndMode, a);
+            module(c, cx, y + 132 + lift, cw, "MINIMAL PARTICLES", "Reduce particle rendering", CeroConfig.reduceParticles, a);
+            module(c, cx, y + 184 + lift, cw, "CLOUDS OFF", "Disable clouds while playing", CeroConfig.disableClouds, a);
+            module(c, cx, y + 236 + lift, cw, "ENTITY SHADOWS OFF", "Disable entity shadow rendering", CeroConfig.disableEntityShadows, a);
+            module(c, cx, y + 288 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
+            module(c, cx, y + 340 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
         } else {
             module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
             valueControl(c, cx, y + 139 + lift, cw, "HORIZONTAL", CeroConfig.viewModelX, a);
@@ -239,10 +237,12 @@ public final class CeroScreen extends Screen {
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {
-            if (my >= y + 82 && my < y + 131) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
-            else if (my >= y + 139 && my < y + 188) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
-            else if (my >= y + 196 && my < y + 245) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
-            else if (my >= y + 253 && my < y + 302) CeroConfig.fullBright = !CeroConfig.fullBright;
+            if (my >= y + 80 && my < y + 128) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
+            else if (my >= y + 132 && my < y + 180) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+            else if (my >= y + 184 && my < y + 232) CeroConfig.disableClouds = !CeroConfig.disableClouds;
+            else if (my >= y + 236 && my < y + 284) CeroConfig.disableEntityShadows = !CeroConfig.disableEntityShadows;
+            else if (my >= y + 288 && my < y + 336) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
+            else if (my >= y + 340 && my < y + 388) CeroConfig.fullBright = !CeroConfig.fullBright;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
