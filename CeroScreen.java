@@ -74,8 +74,10 @@ public final class CeroScreen extends Screen {
         c.getMatrices().scale(scale, scale);
         c.getMatrices().translate(-width / 2f, -height / 2f);
         int lift = (int)((1f - eased) * 8f);
-        // Soft accent halo and rounded outer shell.
-        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x30000000, 24);
+        // Layered crimson bloom, kept subtle so text and toggles stay crisp.
+        rounded(c, x - 9, y + lift - 9, w + 18, h + 18, (a & 0x00FFFFFF) | 0x10000000, 29);
+        rounded(c, x - 6, y + lift - 6, w + 12, h + 12, (a & 0x00FFFFFF) | 0x20000000, 26);
+        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x50000000, 24);
         rounded(c, x - 1, y + lift - 1, w + 2, h + 2, (a & 0x00FFFFFF) | 0xB0101118, 22);
         rounded(c, x, y + lift, w, h, 0xFF111219, 21);
         rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF210D13, 20);
@@ -97,7 +99,10 @@ public final class CeroScreen extends Screen {
             int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
             boolean hover = mouseX >= x + 10 && mouseX <= x + 147 && mouseY >= ty - 7 && mouseY <= ty + 29;
-            if (active || hover) c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF3A121B : 0xFF351018);
+            if (active || hover) {
+                c.fill(x + 8, ty - 9, x + 149, ty + 31, active ? 0x35FF394F : 0x18FF394F);
+                c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF3A121B : 0xFF351018);
+            }
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
             String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
