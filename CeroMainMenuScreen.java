@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 
 public final class CeroMainMenuScreen extends Screen {
     private static Text retro(Text text) {
-        return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro")));
+        return text.copy().styled(style -> style.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("cero", "retro"))));
     }
 
     private final Screen parent;
