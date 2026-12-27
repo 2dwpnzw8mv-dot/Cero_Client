@@ -113,6 +113,7 @@ public final class CeroScreen extends Screen {
         } else if (selectedTab == 3) {
             module(c, cx, y + 82 + lift, cw, "ATOM / LOW-END MODE", "Cuts CERO visual overhead", CeroConfig.lowEndMode, a);
             module(c, cx, y + 139 + lift, cw, "MINIMAL PARTICLES", "Use Minecraft's minimal particle setting", CeroConfig.reduceParticles, a);
+            module(c, cx, y + 196 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
             c.fill(cx, y + 203 + lift, cx + cw, y + 279 + lift, 0xFF151A25);
             c.drawTextWithShadow(textRenderer, Text.literal("LIGHTWEIGHT BY DESIGN"), cx + 14, y + 221 + lift, a);
             c.drawTextWithShadow(textRenderer, Text.literal("Disables menu stars and UI motion; minimizes particles."), cx + 14, y + 242 + lift, 0xFFADB4C2);
@@ -202,6 +203,7 @@ public final class CeroScreen extends Screen {
         } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {
             if (my >= y + 82 && my < y + 131) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
             else if (my >= y + 139 && my < y + 188) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+            else if (my >= y + 196 && my < y + 245) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
