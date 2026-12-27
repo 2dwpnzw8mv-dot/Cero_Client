@@ -75,7 +75,7 @@ public final class CeroScreen extends Screen {
         c.getMatrices().translate(-width / 2f, -height / 2f);
         int lift = (int)((1f - eased) * 8f);
         // Soft accent halo and rounded outer shell.
-        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x309B83FF, 24);
+        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x30000000, 24);
         rounded(c, x - 1, y + lift - 1, w + 2, h + 2, (a & 0x00FFFFFF) | 0xB0101118, 22);
         rounded(c, x, y + lift, w, h, 0xFF111219, 21);
         rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF210D13, 20);
@@ -182,7 +182,7 @@ public final class CeroScreen extends Screen {
     }
 
     private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
-        rounded(c, x, y, w, h, 0xFF1D0B10, 14);
+        rounded(c, x, y, w, h, 0xFF1B1218, 14);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(number)), x + w - 25, y + 12, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 20, 0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 13, y + 43, 0xFFAAA9B7);
@@ -190,16 +190,18 @@ public final class CeroScreen extends Screen {
     }
 
     private void module(DrawContext c, int x, int y, int w, String title, String sub, boolean enabled, int a) {
-        rounded(c, x, y, w, 49, 0xFF1D0B10, 12);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 12, y + 10, 0xFFF5F3FA);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 12, y + 27, 0xFFAAA9B8);
+        rounded(c, x, y, w, 49, 0xFF1B1218, 13);
+        rounded(c, x + 1, y + 1, w - 2, 47, 0xFF171116, 12);
+        c.fill(x + 10, y + 9, x + 12, y + 40, enabled ? a : 0xFF59303A);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 19, y + 9, 0xFFF7F1F3);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 19, y + 27, 0xFFB7A7AC);
         int sx = x + w - 43;
-        c.fill(sx, y + 16, sx + 30, y + 32, enabled ? a : 0xFF5A202B);
-        c.fill(enabled ? sx + 17 : sx + 2, y + 18, enabled ? sx + 28 : sx + 13, y + 30, 0xFF111219);
+        rounded(c, sx, y + 16, 30, 16, enabled ? 0xFF9C2B3A : 0xFF493039, 8);
+        rounded(c, enabled ? sx + 16 : sx + 2, y + 18, 12, 12, 0xFFF7EDEF, 6);
     }
 
     private void setting(DrawContext c, int x, int y, int w, String title, String value, String hint, int a) {
-        rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
+        rounded(c, x, y, w, 52, 0xFF1B1218, 12);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(value)), x + 13, y + 27, a);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(hint)), x + w - 150, y + 29, 0xFF82818F);
