@@ -5,7 +5,11 @@
   "client": [
     "CeroSkyMixin",
     "CeroViewModelMixin",
-    "CeroFullBrightMixin"
+    "CeroFullBrightMixin",
+    "CeroFreelookMouseMixin",
+    "CeroFreelookCameraMixin",
+    "CeroZoomMixin",
+    "CeroZoomScrollMixin"
   ],
   "injectors": {
     "defaultRequire": 1
