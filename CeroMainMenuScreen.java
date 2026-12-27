@@ -146,7 +146,7 @@ public final class CeroMainMenuScreen extends Screen {
 
         rounded(c, 22, height - 37, 164, 22, 0x99101119, 8);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("CERO CLIENT  /  v1.2.7")), 31, height - 30, 0xFFD9D5E5);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("MAKE MINECRAFT YOURS.")), Math.max(22, width - 224), height - 29, 0xFFB9A7FF);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("PLAY. CUSTOMIZE. REPEAT.")), Math.max(22, width - 224), height - 29, 0xFFB9A7FF);
         super.render(c, mouseX, mouseY, delta);
     }
 
