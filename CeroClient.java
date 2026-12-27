@@ -52,11 +52,11 @@ public final class CeroClient implements ClientModInitializer {
 
     private static void updatePerformanceOptions(MinecraftClient client) {
         if (client.options == null) return;
-        if (CeroConfig.reduceParticles && !particleBoostApplied) {
+        if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode) && !particleBoostApplied) {
             particlesBeforeBoost = client.options.getParticles().getValue();
             client.options.getParticles().setValue(ParticlesMode.MINIMAL);
             particleBoostApplied = true;
-        } else if (!CeroConfig.reduceParticles && particleBoostApplied) {
+        } else if (!(CeroConfig.reduceParticles || CeroConfig.lowEndMode) && particleBoostApplied) {
             if (particlesBeforeBoost != null) {
                 client.options.getParticles().setValue(particlesBeforeBoost);
             }
