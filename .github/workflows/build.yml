@@ -3,7 +3,7 @@ name: Build CERO Client
 on:
   workflow_dispatch:
   push:
-    branches: [main, ruby-game-menus]
+    branches: [main, ruby-game-menus, ruby-ui-overhaul]
 
 jobs:
   build:
