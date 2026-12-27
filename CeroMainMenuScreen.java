@@ -189,7 +189,7 @@ public final class CeroMainMenuScreen extends Screen {
         }
         if (mx >= x && mx <= x + w) {
             int index = (int)((my - y) / (bh + gap));
-            if (index >= 0 && index < 7) {
+            if (index >= 0 && index < 6) {
                 int rowY = y + index * (bh + gap);
                 if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
                 MinecraftClient mc = MinecraftClient.getInstance();
