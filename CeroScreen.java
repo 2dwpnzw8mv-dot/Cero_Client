@@ -12,7 +12,9 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroScreen extends Screen {
-    private static Text retro(Text text) { return text.copy(); }
+    private static Text retro(Text text) {
+        return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro")));
+    }
 
     private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS"};
     private long openedAt;
