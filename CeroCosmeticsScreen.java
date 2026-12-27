@@ -72,7 +72,7 @@ public final class CeroCosmeticsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, retro(Text.literal("ACCENT COLLECTION")), left, top, 0xFFBDB8CD);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("SCENE THEMES")), left + colW + gap, top, 0xFFBDB8CD);
         String[] accents = {"RUBY RED", "CRIMSON", "ROSE", "CHERRY"};
-        int[] colors = {0xFFFF3B52, 0xFFFF7777, 0xFFFF5555, 0xFFCC3333};
+        int[] colors = {0xFFFF3B52, 0xFFDF5265, 0xFFFF7788, 0xFF8F1D32};
         String[] skies = {"RUBY NIGHT", "CRIMSON FOG", "RED AURORA", "CHERRY DUSK"};
         int[] skyColors = {0xFFB72E45, 0xFFDF5265, 0xFFFF7788, 0xFF8F1D32};
         for (int i = 0; i < 4; i++) {
