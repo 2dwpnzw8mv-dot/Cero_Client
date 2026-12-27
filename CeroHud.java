@@ -92,7 +92,7 @@ public final class CeroHud {
                 rowY += line;
             }
             if (CeroConfig.showFrameTime) {
-                line(context, "FRAME", String.format(java.util.Locale.ROOT, "%.1f ms", lastFrameMillis), x, rowY);
+                line(context, "FRAME", ((int)(lastFrameMillis * 10.0) / 10.0) + " ms", x, rowY);
                 rowY += line;
             }
             if (CeroConfig.showAverageFps) {
@@ -110,8 +110,7 @@ public final class CeroHud {
         }
 
         if (CeroConfig.showCoordinates) {
-            String coords = String.format("XYZ  %d  %d  %d",
-                    client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
+            String coords = "XYZ  " + client.player.getBlockX() + "  " + client.player.getBlockY() + "  " + client.player.getBlockZ();
             int w = client.textRenderer.getWidth(coords) + 14;
             int px = CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX;
             int py = CeroConfig.hudCoordsY < 0 ? client.getWindow().getScaledHeight() - 25 : CeroConfig.hudCoordsY;
@@ -121,6 +120,7 @@ public final class CeroHud {
 
         if (CeroConfig.showKeystrokes) renderKeys(context, client);
         if (CeroConfig.showArmor) renderArmor(context, client);
+        if (CeroConfig.showVoiceIndicator) renderVoiceIndicator(context, client);
     }
 
     public static int[] bounds(MinecraftClient mc, int widget) {
@@ -170,6 +170,18 @@ public final class CeroHud {
             }
         }
         return cachedPing;
+    }
+
+    private static void renderVoiceIndicator(DrawContext c, MinecraftClient mc) {
+        boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voicechat");
+        String label = installed ? "VOICE CHAT  •  MOD FOUND" : "VOICE CHAT  •  NOT INSTALLED";
+        int color = installed ? 0xFF70D9A1 : 0xFFFFB65F;
+        int w = mc.textRenderer.getWidth(label) + 14;
+        int x = 8;
+        int y = mc.getWindow().getScaledHeight() - 48;
+        panel(c, x, y, w, 19);
+        c.fill(x + 7, y + 7, x + 12, y + 12, color);
+        c.drawTextWithShadow(mc.textRenderer, Text.literal(label), x + 17, y + 6, WHITE);
     }
 
     private static void renderKeys(DrawContext c, MinecraftClient mc) {
