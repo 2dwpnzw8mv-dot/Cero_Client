@@ -9,7 +9,8 @@
     "CeroFreelookMouseMixin",
     "CeroFreelookCameraMixin",
     "CeroZoomMixin",
-    "CeroZoomScrollMixin"
+    "CeroZoomScrollMixin",
+    "CeroMouseInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1
