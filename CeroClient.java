@@ -18,6 +18,11 @@ public final class CeroClient implements ClientModInitializer {
     public static KeyBinding openMenuKey;
     public static KeyBinding freelookKey;
     public static KeyBinding zoomKey;
+    public static volatile boolean freelookActive;
+    public static volatile boolean zoomActive;
+    public static volatile float freelookYaw;
+    public static volatile float freelookPitch;
+    public static volatile float zoomMultiplier = 2.0f;
     private static boolean previousAttackState;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
@@ -62,6 +67,15 @@ public final class CeroClient implements ClientModInitializer {
             while (openMenuKey.wasPressed()) {
                 client.setScreen(new CeroScreen());
             }
+            boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
+            if (freePressed && !freelookActive) {
+                freelookYaw = client.player.getYaw();
+                freelookPitch = client.player.getPitch();
+                freelookActive = true;
+            } else if (!freePressed) {
+                freelookActive = false;
+            }
+            zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
             updateClickCounter(client);
             updatePerformanceOptions(client);
         });
