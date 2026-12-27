@@ -23,8 +23,8 @@ public final class CeroMainMenuScreen extends Screen {
 
     @Override protected void init() { }
 
-    private boolean compactLayout() { return width < 650; }
-    private int buttonTop() { return compactLayout() ? height / 2 - 8 : height / 2 - 15; }
+    private boolean compactLayout() { return width < 650 || height < 500; }
+    private int buttonTop() { return compactLayout() ? Math.max(86, height / 2 - 102) : height / 2 - 15; }
     private int buttonLeft() { return compactLayout() ? Math.max(12, width / 2 - Math.min(286, width - 24) / 2) : Math.max(24, width / 2 - 300); }
     private int buttonWidth() { return compactLayout() ? Math.max(120, width - 24) : Math.min(286, width / 2 - 45); }
 
@@ -68,16 +68,19 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), 76, 40, a);
 
         int navY = 35;
-        c.drawTextWithShadow(textRenderer, Text.literal("PLAY"), width / 2 - 100, navY, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("COMMUNITY"), width / 2 - 42, navY, 0xFF9AA2B3);
-        c.drawTextWithShadow(textRenderer, Text.literal("SETTINGS"), width / 2 + 65, navY, 0xFF9AA2B3);
-        rounded(c, width - 119, 25, 88, 32, 0xFF191E2B, 16);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("1.21.11"), width - 75, 36, 0xFFB9C0CF);
+        if (!compactLayout()) {
+            c.drawTextWithShadow(textRenderer, Text.literal("PLAY"), width / 2 - 100, navY, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, Text.literal("COMMUNITY"), width / 2 - 42, navY, 0xFF9AA2B3);
+            c.drawTextWithShadow(textRenderer, Text.literal("SETTINGS"), width / 2 + 65, navY, 0xFF9AA2B3);
+            rounded(c, width - 119, 25, 88, 32, 0xFF191E2B, 16);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("1.21.11"), width - 75, 36, 0xFFB9C0CF);
+        }
 
         int left = buttonLeft(), bw = buttonWidth(), by = buttonTop();
         int panelX = compactLayout() ? width + 10 : left + bw + 30;
         int panelW = Math.max(170, Math.min(340, width - panelX - 25));
 
+        if (!compactLayout()) {
         c.drawTextWithShadow(textRenderer, Text.literal("YOUR GAME."), left + 2, height / 2 - 151, 0xFFB6BAC7);
         c.drawTextWithShadow(textRenderer, Text.literal("YOUR STYLE."), left + 2, height / 2 - 128, 0xFFFFFFFF);
         rounded(c, left + 2, height / 2 - 103, 62, 3, a, 2);
@@ -97,6 +100,7 @@ public final class CeroMainMenuScreen extends Screen {
         feature(c, panelX + 16, height / 2 + 45, panelW - 32, "02", "VISUAL THEMES", "Color profiles and atmosphere.", a);
         feature(c, panelX + 16, height / 2 + 110, panelW - 32, "03", "LIGHTWEIGHT", "Simple client-side options.", a);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI"), panelX + 18, height / 2 + 133, 0xFF858D9D);
+        }
 
         c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.6"), 25, height - 24, 0xFF70798A);
         c.drawTextWithShadow(textRenderer, Text.literal("MADE FOR YOUR MINECRAFT"), width - 205, height - 24, 0xFF70798A);
