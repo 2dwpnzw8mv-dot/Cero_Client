@@ -19,7 +19,15 @@ public abstract class CeroViewModelMixin {
             Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
             OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         if (!CeroConfig.viewModelEnabled) return;
+        matrices.push();
         matrices.translate(CeroConfig.viewModelX, CeroConfig.viewModelY, CeroConfig.viewModelZ);
         matrices.scale(CeroConfig.viewModelScale, CeroConfig.viewModelScale, CeroConfig.viewModelScale);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderFirstPersonItem", at = @org.spongepowered.asm.mixin.injection.At("RETURN"))
+    private void cero$restoreViewModel(AbstractClientPlayerEntity player, float tickProgress, float pitch,
+            Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
+            OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
+        if (CeroConfig.viewModelEnabled) matrices.pop();
     }
 }
