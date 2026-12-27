@@ -19,6 +19,7 @@ public final class CeroClient implements ClientModInitializer {
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
+    private static Double gammaBeforeFullBright;
 
     @Override
     public void onInitializeClient() {
@@ -46,6 +47,7 @@ public final class CeroClient implements ClientModInitializer {
             }
             updateClickCounter(client);
             updatePerformanceOptions(client);
+            updateFullBright(client);
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> CeroHud.render(drawContext));
@@ -70,6 +72,17 @@ public final class CeroClient implements ClientModInitializer {
             }
             particleBoostApplied = false;
             particlesBeforeBoost = null;
+        }
+    }
+
+    private static void updateFullBright(MinecraftClient client) {
+        if (client.options == null) return;
+        if (CeroConfig.fullBright && gammaBeforeFullBright == null) {
+            gammaBeforeFullBright = client.options.getGamma().getValue();
+            client.options.getGamma().setValue(1.0);
+        } else if (!CeroConfig.fullBright && gammaBeforeFullBright != null) {
+            client.options.getGamma().setValue(gammaBeforeFullBright);
+            gammaBeforeFullBright = null;
         }
     }
 
