@@ -1,5 +1,7 @@
 package gg.cero.client;
 
+
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
@@ -10,6 +12,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public final class CeroHud {
+    private Text retro(Text text) { return text.copy().styled(style -> style.withFont(Identifier.of("cero", "retro"))); }
+
     private static final Deque<Long> CLICKS = new ArrayDeque<>();
     private static final Deque<Long> FRAME_TIMES = new ArrayDeque<>();
     private static long frameTimeTotal;
@@ -84,7 +88,7 @@ public final class CeroHud {
                 + (CeroConfig.showPing ? 1 : 0);
         if (rows > 0) {
             panel(context, x, y, width, 19 + rows * line);
-            context.drawTextWithShadow(client.textRenderer, Text.literal("CERO"), x + 8, y + 6, WHITE);
+            context.drawTextWithShadow(client.textRenderer, retro(Text.literal("CERO")), x + 8, y + 6, WHITE);
             context.fill(x + 8, y + 17, x + width - 8, y + 18, EDGE);
             int rowY = y + 23;
             if (CeroConfig.showFps) {
@@ -115,7 +119,7 @@ public final class CeroHud {
             int px = CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX;
             int py = CeroConfig.hudCoordsY < 0 ? client.getWindow().getScaledHeight() - 25 : CeroConfig.hudCoordsY;
             panel(context, px, py, w, 17);
-            context.drawTextWithShadow(client.textRenderer, Text.literal(coords), px + 7, py + 5, WHITE);
+            context.drawTextWithShadow(client.textRenderer, retro(Text.literal(coords)), px + 7, py + 5, WHITE);
         }
 
         if (CeroConfig.showKeystrokes) renderKeys(context, client);
@@ -152,10 +156,10 @@ public final class CeroHud {
 
     private static void line(DrawContext c, String label, String value, int x, int y) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(label), x + 8, y, MUTED);
+        c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(label)), x + 8, y, MUTED);
         int valueWidth = mc.textRenderer.getWidth(value);
         int rightEdge = CeroConfig.compactHud ? 96 : 124;
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + rightEdge - valueWidth, y, WHITE);
+        c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(value)), x + rightEdge - valueWidth, y, WHITE);
     }
 
     private static int getPingCached(MinecraftClient client) {
@@ -181,7 +185,7 @@ public final class CeroHud {
         int y = mc.getWindow().getScaledHeight() - 48;
         panel(c, x, y, w, 19);
         c.fill(x + 7, y + 7, x + 12, y + 12, color);
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(label), x + 17, y + 6, WHITE);
+        c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(label)), x + 17, y + 6, WHITE);
     }
 
     private static void renderKeys(DrawContext c, MinecraftClient mc) {
@@ -198,7 +202,7 @@ public final class CeroHud {
         int text = down ? 0xFF080808 : WHITE;
         c.fill(x, y, x + 20, y + 19, color);
         c.fill(x, y, x + 20, y + 1, EDGE);
-        c.drawCenteredTextWithShadow(mc.textRenderer, Text.literal(name), x + 10, y + 6, text);
+        c.drawCenteredTextWithShadow(mc.textRenderer, retro(Text.literal(name)), x + 10, y + 6, text);
     }
 
     private static void renderArmor(DrawContext c, MinecraftClient mc) {
@@ -219,6 +223,6 @@ public final class CeroHud {
         int x = CeroConfig.hudArmorX < 0 ? mc.getWindow().getScaledWidth() - w - 8 : CeroConfig.hudArmorX;
         int y = CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY;
         panel(c, x, y, w, 19);
-        c.drawTextWithShadow(mc.textRenderer, Text.literal(value), x + 7, y + 6, WHITE);
+        c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(value)), x + 7, y + 6, WHITE);
     }
 }
