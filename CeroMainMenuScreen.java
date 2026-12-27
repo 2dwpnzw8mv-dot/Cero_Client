@@ -100,9 +100,18 @@ public final class CeroMainMenuScreen extends Screen {
         feature(c, panelX + 16, height / 2 + 45, panelW - 32, "02", "VISUAL THEMES", "Color profiles and atmosphere.", a);
         feature(c, panelX + 16, height / 2 + 110, panelW - 32, "03", "LIGHTWEIGHT", "Simple client-side options.", a);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  OPEN CLICKGUI"), panelX + 18, height / 2 + 133, 0xFF858D9D);
+        } else {
+            c.drawTextWithShadow(textRenderer, Text.literal("YOUR GAME. YOUR STYLE."), left + 2, 73, 0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer, Text.literal("Choose where to play"), left + 2, 92, 0xFF9CA4B4);
+            drawButton(c, left, by, bw, 42, "SINGLEPLAYER", "Enter your world", mouseX, mouseY, a);
+            drawButton(c, left, by + 52, bw, 42, "MULTIPLAYER", "Connect to a server", mouseX, mouseY, a);
+            drawButton(c, left, by + 104, bw, 42, "OPTIONS", "Customize Minecraft", mouseX, mouseY, a);
+            drawButton(c, left, by + 156, bw, 42, "QUIT GAME", "Close Minecraft", mouseX, mouseY, a);
+            rounded(c, left, by + 211, bw, 38, 0xB90C1019, 14);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CERO MENU"), left + bw / 2, by + 225, a);
         }
 
-        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.6"), 25, height - 24, 0xFF70798A);
+        c.drawTextWithShadow(textRenderer, Text.literal("CERO CLIENT  /  v1.2.7"), 25, height - 24, 0xFF70798A);
         c.drawTextWithShadow(textRenderer, Text.literal("MADE FOR YOUR MINECRAFT"), width - 205, height - 24, 0xFF70798A);
         super.render(c, mouseX, mouseY, delta);
     }
