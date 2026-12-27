@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p src/main/java/gg/cero/client/mixin
           mkdir -p src/main/resources
+          if [ -d assets ]; then cp -R assets/. src/main/resources/; fi
           mv CeroSkyMixin.java CeroViewModelMixin.java CeroFullBrightMixin.java src/main/java/gg/cero/client/mixin/
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
