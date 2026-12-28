@@ -1,32 +1,36 @@
 const $ = id => document.getElementById(id);
-const repoUrl = "https://github.com/2dwpnzw8mv-dot/Cero_Client";
-const releasesUrl = repoUrl + "/releases";\nwindow.ruby.getVersion().then(v => { const el = $("launcher-version"); if (el) el.textContent = v; });\n$("win-min").addEventListener("click", () => window.ruby.minimize());\n$("win-max").addEventListener("click", () => window.ruby.toggleMaximize());\n$("win-close").addEventListener("click", () => window.ruby.close());
+const repoUrl = "https://github.com/SolarionDevs/Ruby-Client";
+const releasesUrl = repoUrl + "/releases";
 let toastTimer;
-function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600); }
+function toast(message) { const el=$("toast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600); }
 function showPage(name) {
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  $("page-title").textContent=({home:"Dashboard",mods:"Mod Manager",versions:"Game Versions",settings:"Settings"})[name];
+  $("page-title").textContent=({home:"Dashboard",mods:"Mod Manager",versions:"Game Versions",settings:"Settings"})[name]||"Dashboard";
   if(name==="mods") refreshMods();
+  if(name==="versions") loadVersions();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-$("manage-mods").addEventListener("click",()=>showPage("mods"));
-$("quick-mods").addEventListener("click",()=>showPage("mods"));
-$("quick-folder").addEventListener("click",()=>window.ruby.openFolder());
-$("open-folder").addEventListener("click",async()=>{await window.ruby.openFolder();});
-$("launch-info").addEventListener("click",()=>toast("Game launching is planned for a future launcher update."));
-$("open-releases").addEventListener("click",()=>window.ruby.openLink(releasesUrl));
-$("repo-link").addEventListener("click",()=>window.ruby.openLink(repoUrl));
-$("official-launcher").addEventListener("click",()=>window.ruby.openLink("https://www.minecraft.net/download"));
-$("choose-folder").addEventListener("click",async()=>{const s=await window.ruby.chooseFolder();if(s)updateSettings(s);});
-$("add-mods").addEventListener("click",async()=>{const mods=await window.ruby.addMods();renderMods(mods);toast("Mod folder updated.");});
-$("refresh-mods").addEventListener("click",refreshMods);
-async function refreshMods(){try{const mods=await window.ruby.refreshMods();renderMods(mods);}catch(e){toast(e.message);}}
+$("win-min")?.addEventListener("click",()=>window.ruby.minimize());
+$("win-max")?.addEventListener("click",()=>window.ruby.toggleMaximize());
+$("win-close")?.addEventListener("click",()=>window.ruby.close());
+$("manage-mods")?.addEventListener("click",()=>showPage("mods"));
+$("quick-mods")?.addEventListener("click",()=>showPage("mods"));
+$("quick-folder")?.addEventListener("click",()=>window.ruby.openFolder());
+$("open-folder")?.addEventListener("click",()=>window.ruby.openFolder());
+$("launch-info")?.addEventListener("click",()=>toast("Game launching is not available in this build yet."));
+$("open-releases")?.addEventListener("click",()=>window.ruby.openLink(releasesUrl));
+$("repo-link")?.addEventListener("click",()=>window.ruby.openLink(repoUrl));
+$("official-launcher")?.addEventListener("click",()=>window.ruby.openLink("https://www.minecraft.net/download"));
+$("choose-folder")?.addEventListener("click",async()=>{const s=await window.ruby.chooseFolder();if(s)updateSettings(s);});
+$("add-mods")?.addEventListener("click",async()=>{const mods=await window.ruby.addMods();renderMods(mods);toast("Mod folder updated.");});
+$("refresh-mods")?.addEventListener("click",refreshMods);
+async function refreshMods(){try{renderMods(await window.ruby.refreshMods());}catch(e){toast(e.message);}}
 function renderMods(mods){
   $("mod-count").textContent=mods.filter(m=>m.enabled).length;
   $("mods-location").textContent="Folder: "+(window.currentGameDir||"Minecraft")+"/mods";
   mods.sort((a,b)=>a.name.localeCompare(b.name));
-  const list=$("mods-list");
+  const list=$("mods-list"); if(!list)return;
   if(!mods.length){list.innerHTML='<div class="empty-state">No JAR mods found yet.<br>Choose <b>＋ ADD MODS</b> to add Fabric mods.</div>';return;}
   list.replaceChildren();
   for(const mod of mods){
@@ -41,25 +45,48 @@ function renderMods(mods){
     row.append(icon,info,button);list.append(row);
   }
 }
-function updateSettings(s){
-  window.currentGameDir=s.gameDir;
-  $("full-game-path").textContent=s.gameDir;
-  $("game-path-short").textContent=s.gameDir;
+function updateSettings(s){window.currentGameDir=s.gameDir;$("full-game-path").textContent=s.gameDir;$("game-path-short").textContent=s.gameDir;}
+async function loadVersions(){
+  const list=$("version-list"); if(!list||list.dataset.loaded==="true")return;
+  list.textContent="Loading Mojang's official version catalogue…";
+  try{
+    const data=await window.ruby.getVersionCatalog();
+    list.replaceChildren();
+    const summary=document.createElement("p");
+    summary.className="catalog-summary";
+    summary.textContent=`Catalogue: ${data.versions.length} versions · Latest release ${data.latest.release} · Latest snapshot ${data.latest.snapshot}`;
+    list.append(summary);
+    const select=document.createElement("select");select.className="version-select";select.setAttribute("aria-label","Minecraft Java version");
+    for(const v of data.versions){const option=document.createElement("option");option.value=v.id;option.textContent=`${v.id} · ${v.type}`;select.append(option);}
+    list.append(select);
+    const note=document.createElement("p");note.className="catalog-note";note.textContent="This is the live official version catalogue. Selecting a version here does not install or launch it yet; runtime, loader and game installation support are still being implemented.";
+    list.append(note);list.dataset.loaded="true";
+  }catch(e){list.textContent="Could not load version catalogue: "+e.message;}
 }
-(async()=>{const s=await window.ruby.getSettings();updateSettings(s);})();
-
-const updateStatus = $("update-status");
-const checkUpdatesButton = $("check-updates");
-function showUpdateStatus(data) {
-  if (!updateStatus) return;
-  const labels = { checking: "Checking GitHub Releases…", available: data.detail, downloading: data.detail, downloaded: data.detail, current: data.detail, error: "Update check failed: " + data.detail, dev: data.detail };
-  updateStatus.textContent = labels[data.status] || data.detail || "Update status unavailable.";
-  if (data.status === "downloaded") { checkUpdatesButton.textContent = "RESTART & UPDATE"; checkUpdatesButton.dataset.install = "true"; }
+const updateStatus=$("update-status"),checkUpdatesButton=$("check-updates");
+function lockForUpdate(detail){
+  const gate=$("required-update"); if(!gate)return;
+  $("required-update-detail").textContent=detail||"A newer RUBY Launcher version is required.";
+  gate.hidden=false;
+  document.body.classList.add("update-locked");
+  document.querySelectorAll("button").forEach(b=>{if(b.id!=="required-update-install"&&b.id!=="win-close")b.disabled=true;});
+}
+function showUpdateStatus(data){
+  if(!updateStatus)return;
+  const labels={checking:"Checking GitHub Releases…",required:data.detail,available:data.detail,downloading:data.detail,downloaded:data.detail,current:data.detail,error:"Update check failed: "+data.detail,dev:data.detail};
+  updateStatus.textContent=labels[data.status]||data.detail||"Update status unavailable.";
+  if(data.status==="required"||data.status==="available"||data.status==="downloading")lockForUpdate(data.detail);
+  if(data.status==="downloaded"){
+    lockForUpdate(data.detail);
+    $("required-update-install").textContent="RESTART & INSTALL UPDATE";
+    checkUpdatesButton.textContent="RESTART & UPDATE";
+    checkUpdatesButton.dataset.install="true";
+  }
 }
 window.ruby.onUpdateStatus(showUpdateStatus);
-checkUpdatesButton?.addEventListener("click", async () => {
-  if (checkUpdatesButton.dataset.install === "true") { await window.ruby.installUpdate(); return; }
-  checkUpdatesButton.disabled = true;
-  showUpdateStatus(await window.ruby.checkForUpdates());
-  setTimeout(() => { checkUpdatesButton.disabled = false; }, 2500);
+$("required-update-install")?.addEventListener("click",()=>window.ruby.installUpdate());
+checkUpdatesButton?.addEventListener("click",async()=>{
+  if(checkUpdatesButton.dataset.install==="true"){await window.ruby.installUpdate();return;}
+  checkUpdatesButton.disabled=true;showUpdateStatus(await window.ruby.checkForUpdates());setTimeout(()=>{checkUpdatesButton.disabled=false;},2500);
 });
+(async()=>{try{const v=await window.ruby.getVersion();if($("launcher-version"))$("launcher-version").textContent=v;updateSettings(await window.ruby.getSettings());}catch(e){toast(e.message);}})();
