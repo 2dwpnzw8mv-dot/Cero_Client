@@ -1,0 +1,75 @@
+name: Discord Build Logs
+
+on:
+  workflow_run:
+    workflows:
+      - Build CERO Client
+      - Build RUBY Launcher
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  notify-discord:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.DISCORD_WEBHOOK_URL != '' }}
+    steps:
+      - name: Download workflow logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p logs
+          curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/runs/$RUN_ID/logs" \
+            -o logs.zip
+          unzip -oq logs.zip -d logs || true
+          find logs -type f -name '*.txt' -print0 | sort -z | xargs -0 -r cat > combined.log
+          if [ -s combined.log ]; then
+            tail -c 1400 combined.log > excerpt.txt
+          else
+            echo "No text log excerpt was available. Open the workflow run for full logs." > excerpt.txt
+          fi
+
+      - name: Send build result and log excerpt to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          WORKFLOW: ${{ github.event.workflow.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          EXCERPT="$(cat excerpt.txt)"
+          jq -n \
+            --arg workflow "$WORKFLOW" \
+            --arg conclusion "$CONCLUSION" \
+            --arg branch "$BRANCH" \
+            --arg commit "${COMMIT:0:7}" \
+            --arg actor "$ACTOR" \
+            --arg url "$RUN_URL" \
+            --arg excerpt "$EXCERPT" \
+            '{
+              username: "RUBY Build Bot",
+              embeds: [{
+                title: ("Build " + ($conclusion | ascii_upcase) + " - " + $workflow),
+                color: (if $conclusion == "success" then 5763719 else 15548997 end),
+                fields: [
+                  {name:"Branch",value:$branch,inline:true},
+                  {name:"Commit",value:$commit,inline:true},
+                  {name:"Triggered by",value:$actor,inline:true},
+                  {name:"Full GitHub logs",value:("[Open workflow run](" + $url + ")")}
+                ],
+                description: $excerpt[0:1300],
+                footer: {text:"RUBY Client - GitHub Actions"}
+              }],
+              allowed_mentions: {parse:[]}
+            }' > payload.json
+          curl -fsS -H "Content-Type: application/json" \
+            -d @payload.json "$DISCORD_WEBHOOK_URL"
