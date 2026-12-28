@@ -22,11 +22,12 @@ jobs:
           PUBLISHER: ${{ github.event.release.author.login }}
           PUBLISHED_AT: ${{ github.event.release.published_at }}
           PRERELEASE: ${{ github.event.release.prerelease }}
-          DRAFT: ${{ github.event.release.draft }}
           ASSETS_JSON: ${{ toJson(github.event.release.assets) }}
         run: |
+          set -euo pipefail
+
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
-            echo "::error::DISCORD_WEBHOOK_URL is missing or unavailable."
+            echo "::error::DISCORD_RELEASE_WEBHOOK_URL is missing."
             exit 1
           fi
 
@@ -55,13 +56,13 @@ jobs:
             --arg color "$COLOR" \
             --argjson assets "${ASSETS_JSON:-[]}" \
             '{
-              username: "GitHub",
-              avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+              username: "RUBY Releases",
+              avatar_url: "https://raw.githubusercontent.com/SolarionDevs/Ruby-Client/main/launcher/assets/icon.png",
               embeds: [{
                 author: {
                   name: ($repo + " • " + $label),
-                  url: $repo,
-                  icon_url: "https://raw.githubusercontent.com/SolarionDevs/Cero_Client/main/launcher/assets/icon.png"
+                  url: $url,
+                  icon_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
                 },
                 title: ("🚀 " + $title + " (" + $tag + ")"),
                 url: $url,
@@ -69,16 +70,17 @@ jobs:
                 color: ($color|tonumber),
                 fields: [
                   {name:"Published by",value:$publisher,inline:true},
-                  {name:"Release tag",value:("`" + $tag + "`"),inline:true},
+                  {name:"Release tag",value:(" `" + $tag + "`"),inline:true},
                   {name:"Published",value:$published,inline:true},
-                  {name:"Downloads",value:(
+                  {name:"GitHub release",value:("[View release and all downloads](" + $url + ")"),inline:false},
+                  {name:"Release assets",value:(
                     if ($assets|length) == 0 then "No downloadable assets attached to this release."
-                    else (($assets[0:8] | map("[⬇ " + .name + "](" + .browser_download_url + ")") | join("\n")) +
-                      (if ($assets|length) > 8 then "\n…and " + ((($assets|length)-8)|tostring) + " more on the release page." else "" end))
+                    else (($assets[0:8] | map("[⬇ " + .name + "](" + .browser_download_url + ")") | join("\\n")) +
+                      (if ($assets|length) > 8 then "\\n…and " + ((($assets|length)-8)|tostring) + " more on GitHub." else "" end))
                     end
                   )}
                 ],
-                footer:{text:"GitHub Releases • RUBY Client"},
+                footer:{text:"RUBY Client • GitHub Releases"},
                 timestamp:$published
               }],
               allowed_mentions:{parse:[]}
@@ -88,3 +90,55 @@ jobs:
             --header "Content-Type: application/json" \
             --data-binary @payload.json \
             "$DISCORD_WEBHOOK_URL"
+
+          # Upload each GitHub release asset as a real Discord attachment.
+          # Each asset is sent in its own message to avoid Discord's combined upload-size limit.
+          asset_count=$(printf '%s' "$ASSETS_JSON" | jq 'length')
+          if [ "$asset_count" -eq 0 ]; then
+            echo "Release has no assets to upload."
+            exit 0
+          fi
+
+          temp_dir=$(mktemp -d)
+          trap 'rm -rf "$temp_dir"' EXIT
+          upload_failures=0
+
+          while IFS= read -r asset; do
+            asset_name=$(printf '%s' "$asset" | jq -r '.name')
+            asset_url=$(printf '%s' "$asset" | jq -r '.browser_download_url')
+            safe_name=$(basename "$asset_name")
+            file_path="$temp_dir/$safe_name"
+
+            echo "Downloading release asset: $safe_name"
+            if ! curl --fail --location --silent --show-error --retry 3 "$asset_url" --output "$file_path"; then
+              echo "::warning::Could not download $safe_name"
+              upload_failures=$((upload_failures + 1))
+              continue
+            fi
+
+            asset_payload=$(jq -n \
+              --arg name "$safe_name" \
+              --arg tag "$RELEASE_TAG" \
+              --arg url "$RELEASE_URL" \
+              '{
+                content: ("📦 **RUBY Client release asset** • `" + $tag + "`\\n**File:** " + $name + "\\n[GitHub release](" + $url + ")"),
+                allowed_mentions:{parse:[]}
+              }')
+
+            echo "Uploading release asset to Discord: $safe_name"
+            if ! curl --fail --silent --show-error \
+              --form-string "payload_json=$asset_payload" \
+              --form "files[0]=@$file_path;filename=$safe_name" \
+              "$DISCORD_WEBHOOK_URL"; then
+              echo "::warning::Discord could not accept $safe_name (the file may exceed the server upload limit)."
+              upload_failures=$((upload_failures + 1))
+            fi
+            rm -f "$file_path"
+          done < <(printf '%s' "$ASSETS_JSON" | jq -c '.[]')
+
+          if [ "$upload_failures" -gt 0 ]; then
+            echo "::error::$upload_failures release asset(s) could not be uploaded to Discord. They remain available on GitHub."
+            exit 1
+          fi
+
+          echo "Release announcement and all release assets were sent to Discord."
