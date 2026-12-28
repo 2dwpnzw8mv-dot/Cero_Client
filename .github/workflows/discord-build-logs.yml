@@ -22,20 +22,20 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           mkdir -p logs
-          curl -fsSL \
+          curl --fail --silent --show-error --location \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$REPOSITORY/actions/runs/$RUN_ID/logs" \
-            -o logs.zip || true
-          if [ -f logs.zip ]; then unzip -oq logs.zip -d logs || true; fi
+            -o logs.zip
+          unzip -oq logs.zip -d logs
           find logs -type f -name '*.txt' -print0 | sort -z | xargs -0 -r cat > combined.log
-          if [ -s combined.log ]; then
-            tail -c 1400 combined.log > excerpt.txt
-          else
-            echo "No text log excerpt was available. Open the workflow run for full logs." > excerpt.txt
+          if [ ! -s combined.log ]; then
+            echo "GitHub returned no text logs. Open the workflow run for details." > combined.log
           fi
+          # Keep the attachment below common Discord upload limits.
+          tail -c 7000000 combined.log > discord-build-logs.txt
 
-      - name: Send build result and log excerpt to Discord
+      - name: Send complete log attachment to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           WORKFLOW: ${{ github.event.workflow_run.name }}
@@ -46,10 +46,10 @@ jobs:
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
-            echo "Set the DISCORD_WEBHOOK_URL repository secret to enable Discord notifications."
-            exit 0
+            echo "::error::DISCORD_WEBHOOK_URL is missing or unavailable. Add it under repository Settings > Secrets and variables > Actions."
+            exit 1
           fi
-          EXCERPT="$(cat excerpt.txt)"
+
           jq -n \
             --arg workflow "$WORKFLOW" \
             --arg conclusion "$CONCLUSION" \
@@ -57,7 +57,6 @@ jobs:
             --arg commit "${COMMIT:0:7}" \
             --arg actor "$ACTOR" \
             --arg url "$RUN_URL" \
-            --arg excerpt "$EXCERPT" \
             '{
               username: "RUBY Build Bot",
               embeds: [{
@@ -67,12 +66,15 @@ jobs:
                   {name:"Branch",value:$branch,inline:true},
                   {name:"Commit",value:$commit,inline:true},
                   {name:"Triggered by",value:$actor,inline:true},
-                  {name:"Full GitHub logs",value:("[Open workflow run](" + $url + ")")}
+                  {name:"Full GitHub run",value:("[Open workflow run](" + $url + ")")}
                 ],
-                description: $excerpt[0:1300],
+                description: "The GitHub Actions log is attached as a .txt file.",
                 footer: {text:"RUBY Client - GitHub Actions"}
               }],
               allowed_mentions: {parse:[]}
             }' > payload.json
-          curl -fsS -H "Content-Type: application/json" \
-            -d @payload.json "$DISCORD_WEBHOOK_URL"
+
+          curl --fail --silent --show-error \
+            -F "payload_json=@payload.json;type=application/json" \
+            -F "files[0]=@discord-build-logs.txt;filename=RUBY-build-logs.txt" \
+            "$DISCORD_WEBHOOK_URL"
