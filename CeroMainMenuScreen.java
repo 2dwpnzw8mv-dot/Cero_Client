@@ -115,8 +115,10 @@ public final class CeroMainMenuScreen extends Screen {
                 lastHoveredButton = -1;
             }
             if (hover) {
-                rounded(c, x - 3, yy - 3, w + 6, bh + 6, 0x35FF394F, 11);
-                rounded(c, x - 1, yy - 1, w + 2, bh + 2, 0x45FF394F, 10);
+                int glow = 0x20 + (int)(Math.sin(elapsed / 115.0) * 10.0 + 10.0);
+                rounded(c, x - 4, yy - 4, w + 8, bh + 8, (glow << 24) | 0x00FF394F, 12);
+                rounded(c, x - 1, yy - 1, w + 2, bh + 2, 0x55FF394F, 10);
+                c.fill(x + w - 4, yy + 5, x + w - 2, yy + bh - 5, 0xFFFF6572);
             }
             rounded(c, x + (hover ? 4 : 0), yy, w - (hover ? 4 : 0), bh,
                     hover ? 0xF0A51D2A : 0xD9161015, 8);
