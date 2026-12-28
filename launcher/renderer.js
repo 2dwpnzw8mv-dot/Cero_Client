@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const repoUrl = "https://github.com/2dwpnzw8mv-dot/Cero_Client";
-const releasesUrl = repoUrl + "/releases";
+const releasesUrl = repoUrl + "/releases";\nwindow.ruby.getVersion().then(v => { const el = $("launcher-version"); if (el) el.textContent = v; });\n$("win-min").addEventListener("click", () => window.ruby.minimize());\n$("win-max").addEventListener("click", () => window.ruby.toggleMaximize());\n$("win-close").addEventListener("click", () => window.ruby.close());
 let toastTimer;
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600); }
 function showPage(name) {
