@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="window-chrome"><div class="chrome-brand"><b>R</b> RUBY LAUNCHER</div><div class="chrome-controls"><button id="win-min" aria-label="Minimize">−</button><button id="win-max" aria-label="Maximize">□</button><button id="win-close" aria-label="Close">×</button></div></div>
   <div class="window-glow"></div>
   <div class="app-shell">
     <aside class="sidebar">
@@ -85,7 +86,7 @@
 
       <section class="page" id="page-versions">
         <div class="page-intro"><span class="eyebrow">GAME PROFILE</span><h1>Game <em>Versions.</em></h1><p>Keep track of the version used by this RUBY setup.</p></div>
-        <article class="version-card"><div class="version-emblem">R</div><div class="version-info"><span class="pill"><i></i> CURRENT PROFILE</span><h2>Minecraft Java 1.21.11</h2><p>Fabric Loader · Java 21 · RUBY Client</p></div><div class="version-tag">ACTIVE</div></article>
+        <div id="version-list" class="version-catalog">Loading official Minecraft versions…</div>
         <div class="callout"><strong>Version installation</strong><p>This launcher build detects and manages local mods. It does not yet install Minecraft versions, handle Microsoft sign-in, or launch the game. Use the official Minecraft Launcher to install or change game versions.</p><button class="outline-btn" id="official-launcher">OFFICIAL LAUNCHER ↗</button></div>
       </section>
 
@@ -99,6 +100,7 @@
       <footer><span>RUBY CLIENT <b>◆</b> DESKTOP COMPANION</span><span>BUILT FOR THE RED SIDE</span></footer>
     </main>
   </div>
+  <section id="required-update" class="required-update" hidden role="alertdialog" aria-modal="true" aria-labelledby="required-update-title"><div class="update-panel"><div class="update-mark">R</div><span class="eyebrow">REQUIRED LAUNCHER UPDATE</span><h2 id="required-update-title">Update RUBY Launcher.</h2><p id="required-update-detail">A newer version is required before you can continue.</p><button id="required-update-install" class="primary-btn">INSTALL UPDATE</button><small>Game profiles and settings are kept separate from launcher updates.</small></div></section>
   <div class="toast" id="toast" role="status"></div>
   <script src="renderer.js"></script>
 </body>
