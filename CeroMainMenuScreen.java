@@ -151,8 +151,8 @@ public final class CeroMainMenuScreen extends Screen {
                 if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
                 MinecraftClient mc = MinecraftClient.getInstance();
                 switch (index) {
-                    case 0 -> mc.setScreen(new SelectWorldScreen(this));
-                    case 1 -> mc.setScreen(new MultiplayerScreen(this));
+                    case 0 -> mc.setScreen(new CeroWorldSelectScreen(this));
+                    case 1 -> mc.setScreen(new CeroServerSelectScreen(this));
                     case 2 -> mc.setScreen(new CeroScreen());
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
                     case 4 -> mc.setScreen(new OptionsScreen(this, mc.options));
