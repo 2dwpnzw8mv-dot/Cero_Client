@@ -141,8 +141,8 @@ public final class CeroMainMenuScreen extends Screen {
             c.drawTextWithShadow(textRenderer, Text.literal("CUSTOM HUD  •  FREELOOK  •  ZOOM"), rx, ry + 122, 0xFF9D8A90);
         }
 
-        c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), 18, height - 23, 0xFFC2AEB2);
-        c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), 18, height - 23, 0xFFFF8994);
+        c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), 18, height - 35, 0xFFC2AEB2);
+        c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), 18, height - 21, 0xFFFF8994);
         int quitX = width - 154;
         boolean quitHover = mouseX >= quitX && mouseX <= quitX + 136 && mouseY >= 18 && mouseY <= 48;
         if (quitHover && lastHoveredButton != 5) { CeroUiFeedback.playHover(); lastHoveredButton = 5; }
@@ -158,6 +158,11 @@ public final class CeroMainMenuScreen extends Screen {
         CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
+        int quitX = width - 154;
+        if (mx >= quitX && mx <= quitX + 136 && my >= 18 && my <= 48) {
+            MinecraftClient.getInstance().scheduleStop();
+            return true;
+        }
         if (mx >= x && mx <= x + w) {
             int index = (int)((my - y) / (bh + gap));
             if (index >= 0 && index < 5) {
@@ -170,7 +175,6 @@ public final class CeroMainMenuScreen extends Screen {
                     case 2 -> mc.setScreen(new CeroScreen());
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
                     case 4 -> mc.setScreen(new OptionsScreen(this, mc.options));
-                    case 5 -> mc.scheduleStop();
                 }
                 return true;
             }
