@@ -60,7 +60,7 @@ function sendUpdateStatus(status, detail = "") {
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 autoUpdater.on("checking-for-update", () => sendUpdateStatus("checking"));
-autoUpdater.on("update-available", info => sendUpdateStatus("available", `Version ${info.version} found. Downloading in the background…`));
+autoUpdater.on("update-available", info => sendUpdateStatus("required", `RUBY Launcher ${info.version} is required. The launcher is locked until the update is installed.`));
 autoUpdater.on("update-not-available", () => sendUpdateStatus("current", "You are running the latest version."));
 autoUpdater.on("download-progress", progress => sendUpdateStatus("downloading", `Downloading update: ${Math.round(progress.percent)}%`));
 autoUpdater.on("update-downloaded", info => sendUpdateStatus("downloaded", `Version ${info.version} is ready. Restart to install.`));
@@ -69,6 +69,7 @@ app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
 ipcMain.handle("window:minimize", () => win?.minimize());
+ipcMain.handle("window:is-maximized", () => !!win?.isMaximized());
 ipcMain.handle("window:toggle-maximize", () => { if (!win) return false; if (win.isMaximized()) win.unmaximize(); else win.maximize(); return win.isMaximized(); });
 ipcMain.handle("window:close", () => win?.close());
 ipcMain.handle("app:version", () => app.getVersion());
@@ -131,8 +132,8 @@ ipcMain.handle("folder:open", async () => {
 });
 ipcMain.handle("link:open", (_e, url) => {
   const allowed = [
-    "https://github.com/2dwpnzw8mv-dot/Cero_Client",
-    "https://github.com/2dwpnzw8mv-dot/Cero_Client/releases",
+    "https://github.com/SolarionDevs/Ruby-Client",
+    "https://github.com/SolarionDevs/Ruby-Client/releases",
     "https://www.minecraft.net/download"
   ];
   if (allowed.includes(url)) return shell.openExternal(url);
@@ -146,3 +147,9 @@ ipcMain.handle("updates:check", async () => {
   catch (error) { return { status: "error", detail: error.message }; }
 });
 ipcMain.handle("updates:install", () => { if (app.isPackaged) autoUpdater.quitAndInstall(false, true); });
+ipcMain.handle("versions:catalog", async () => {
+  const response = await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
+  if (!response.ok) throw new Error(`Minecraft version catalogue unavailable (${response.status}).`);
+  const manifest = await response.json();
+  return { latest: manifest.latest, versions: manifest.versions.map(v => ({ id: v.id, type: v.type, releaseTime: v.releaseTime, url: v.url })) };
+});
