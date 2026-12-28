@@ -93,7 +93,7 @@ jobs:
                 author: {
                   name: $repo,
                   url: $repo,
-                  icon_url: "https://raw.githubusercontent.com/2dwpnzw8mv-dot/Cero_Client/main/launcher/assets/icon.png"
+                  icon_url: "https://raw.githubusercontent.com/SolarionDevs/Cero_Client/main/launcher/assets/icon.png"
                 },
                 title: $title,
                 url: $run,
