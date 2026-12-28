@@ -35,7 +35,8 @@ async function listMods() {
 }
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 760, minWidth: 900, minHeight: 620,\n    frame: false,
+    width: 1180, height: 760, minWidth: 900, minHeight: 620,
+    frame: false,
     backgroundColor: "#09090d", title: "RUBY Launcher",
     show: false,
     webPreferences: {
@@ -67,7 +68,11 @@ autoUpdater.on("error", error => sendUpdateStatus("error", error.message));
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
-ipcMain.handle("window:minimize", () => win?.minimize());\nipcMain.handle("window:toggle-maximize", () => { if (!win) return false; if (win.isMaximized()) win.unmaximize(); else win.maximize(); return win.isMaximized(); });\nipcMain.handle("window:close", () => win?.close());\nipcMain.handle("app:version", () => app.getVersion());\nipcMain.handle("settings:get", () => readSettings());
+ipcMain.handle("window:minimize", () => win?.minimize());
+ipcMain.handle("window:toggle-maximize", () => { if (!win) return false; if (win.isMaximized()) win.unmaximize(); else win.maximize(); return win.isMaximized(); });
+ipcMain.handle("window:close", () => win?.close());
+ipcMain.handle("app:version", () => app.getVersion());
+ipcMain.handle("settings:get", () => readSettings());
 ipcMain.handle("settings:set", async (_e, patch) => {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new Error("Invalid settings.");
   const current = readSettings();
