@@ -11,9 +11,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ruby-mobile-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,16 +39,27 @@ jobs:
 
   ios-simulator:
     runs-on: macos-15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Inspect Xcode project
+        run: xcodebuild -list -project mobile/ios/RubyMobile.xcodeproj
       - name: Build unsigned iOS Simulator app
         run: |
-          xcodebuild -project mobile/ios/RubyMobile.xcodeproj -scheme RubyMobile -sdk iphonesimulator -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          cd build/Build/Products/Release-iphonesimulator
-          ditto -c -k --sequesterRsrc --keepParent RubyMobile.app RUBY-Mobile-iOS-Simulator.zip
+          set -o pipefail
+          xcodebuild \
+            -project mobile/ios/RubyMobile.xcodeproj \
+            -scheme RubyMobile \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ruby-ios-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          cd "$RUNNER_TEMP/ruby-ios-build/Build/Products/Release-iphonesimulator"
+          ditto -c -k --sequesterRsrc --keepParent RubyMobile.app "$GITHUB_WORKSPACE/RUBY-Mobile-iOS-Simulator.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: RUBY-Mobile-iOS-Simulator
-          path: build/Build/Products/Release-iphonesimulator/RUBY-Mobile-iOS-Simulator.zip
+          path: RUBY-Mobile-iOS-Simulator.zip
           if-no-files-found: error
           retention-days: 14
