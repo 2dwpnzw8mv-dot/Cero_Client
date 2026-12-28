@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs");
 const fsp = fs.promises;
@@ -35,7 +35,7 @@ async function listMods() {
 }
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 760, minWidth: 900, minHeight: 620,
+    width: 1180, height: 760, minWidth: 900, minHeight: 620,\n    frame: false,
     backgroundColor: "#09090d", title: "RUBY Launcher",
     show: false,
     webPreferences: {
@@ -51,7 +51,7 @@ function createWindow() {
     if (app.isPackaged) autoUpdater.checkForUpdates().catch(error => sendUpdateStatus("error", error.message));
   });
 }
-app.whenReady().then(createWindow);
+app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
 
 function sendUpdateStatus(status, detail = "") {
   if (win && !win.isDestroyed()) win.webContents.send("updates:status", { status, detail });
@@ -67,7 +67,7 @@ autoUpdater.on("error", error => sendUpdateStatus("error", error.message));
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
-ipcMain.handle("settings:get", () => readSettings());
+ipcMain.handle("window:minimize", () => win?.minimize());\nipcMain.handle("window:toggle-maximize", () => { if (!win) return false; if (win.isMaximized()) win.unmaximize(); else win.maximize(); return win.isMaximized(); });\nipcMain.handle("window:close", () => win?.close());\nipcMain.handle("app:version", () => app.getVersion());\nipcMain.handle("settings:get", () => readSettings());
 ipcMain.handle("settings:set", async (_e, patch) => {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new Error("Invalid settings.");
   const current = readSettings();
