@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "gg.cero.client.mixin",
+  "refmap": "cero.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CeroSkyMixin",
