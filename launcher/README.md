@@ -5,12 +5,12 @@ RUBY Launcher desktop companion for Minecraft Java Edition. This branch adds a l
 ## Implemented in this branch
 - Windows Electron desktop shell and local JAR mod management.
 - Fetches Mojang's official version manifest and lists the published version catalogue.
-- Checks GitHub Releases for launcher updates at startup in packaged builds.
-- When a newer launcher release is detected, displays a blocking required-update screen.
+- Checks GitHub Releases for launcher updates at startup in packaged builds; a detected update locks the launcher until installation and restart.
+- When a newer launcher release is detected, downloads it and displays a blocking required-update screen until installation and restart.
 - Installs Eclipse Temurin JRE packages for Windows x64: Java 8, 16, 17, 21 and 25.
 - Stores managed runtimes under the launcher's user-data directory and detects already-installed runtimes.
 - Correct GitHub update feed: `SolarionDevs/Ruby-Client`.
-- Launcher package version: 0.3.6.
+- Launcher package version: 0.3.8.
 
 ## Runtime compatibility notes
 Common Minecraft Java runtime requirements include Java 8 for many older releases, Java 16 for Minecraft 1.17, Java 17 for 1.18 through 1.20.4, and Java 21 for 1.20.5 and newer. The correct runtime must ultimately be selected from the actual Minecraft version metadata, not just a broad version guess. Java 25 is listed as an available runtime, but is not automatically assigned to a Minecraft version by this branch.
