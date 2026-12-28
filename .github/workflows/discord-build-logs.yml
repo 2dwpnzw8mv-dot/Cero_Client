@@ -65,18 +65,15 @@ jobs:
           fi
 
           if [ "$CONCLUSION" = "success" ]; then
-            TITLE="💎 RUBY BUILD PASSED"
-            COLOR=5763719
-            STATUS="**Build completed successfully.** Your build is ready."
+            TITLE="Build succeeded: $WORKFLOW"
+            STATUS="Build completed successfully — the build is ready."
           else
-            TITLE="⚠️ RUBY BUILD ${CONCLUSION^^}"
-            COLOR=15548997
-            STATUS="**Build did not complete successfully.** Open the run to inspect the failure."
+            TITLE="Build $CONCLUSION: $WORKFLOW"
+            STATUS="Build did not complete successfully. Open the Actions run to inspect the result."
           fi
 
           jq -n \
             --arg title "$TITLE" \
-            --arg workflow "$WORKFLOW" \
             --arg status "$STATUS" \
             --arg branch "$BRANCH" \
             --arg commit "$SHORT_COMMIT" \
@@ -87,32 +84,34 @@ jobs:
             --arg build "$BUILD_URL" \
             --arg buildLabel "$BUILD_LABEL" \
             --arg runId "$RUN_ID" \
+            --arg workflow "$WORKFLOW" \
             --arg event "$EVENT" \
-            --arg color "$COLOR" \
             '{
-              username: "RUBY Build System",
-              avatar_url: "https://raw.githubusercontent.com/2dwpnzw8mv-dot/Cero_Client/main/launcher/assets/icon.png",
-              content: ("🚀 **RUBY CI // " + $workflow + "**  •  " + $status),
+              username: "GitHub",
+              avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
               embeds: [{
+                author: {
+                  name: $repo,
+                  url: $repo,
+                  icon_url: "https://raw.githubusercontent.com/2dwpnzw8mv-dot/Cero_Client/main/launcher/assets/icon.png"
+                },
                 title: $title,
                 url: $run,
-                color: ($color|tonumber),
-                description: ("**" + $workflow + "**\nBuild pipeline finished.\n\n[↗ Open full GitHub build logs](" + $run + ")  •  [⬇ " + $buildLabel + "](" + $build + ")  •  [⌘ Repository](" + $repo + ")"),
+                description: ($status + "\\n\\n[Open build in Actions](" + $run + ")  •  [ " + $buildLabel + " ](" + $build + ")"),
                 fields: [
-                  {name:"🧩 Branch",value:("`" + $branch + "`"),inline:true},
-                  {name:"🔖 Commit",value:("[`" + $commit + "`](" + $commitUrl + ")"),inline:true},
-                  {name:"👤 Triggered by",value:$actor,inline:true},
-                  {name:"📦 Build",value:("[Open build files](" + $build + ")"),inline:true},
-                  {name:"🆔 Run ID",value:$runId,inline:true},
-                  {name:"⚙️ Event",value:$event,inline:true}
+                  {name:"Branch",value:("`" + $branch + "`"),inline:true},
+                  {name:"Commit",value:("[`" + $commit + "`](" + $commitUrl + ")"),inline:true},
+                  {name:"Triggered by",value:$actor,inline:true},
+                  {name:"Workflow",value:$workflow,inline:true},
+                  {name:"Run ID",value:$runId,inline:true},
+                  {name:"Event",value:$event,inline:true}
                 ],
-                footer:{text:"RUBY CLIENT  •  AUTOMATED BUILD MONITOR"},
-                timestamp:"${{ github.event.workflow_run.updated_at }}"
+                footer:{text:"In GitHub Actions"}
               }],
               allowed_mentions:{parse:[]}
             }' > payload.json
 
           curl --fail --silent --show-error \
-            -F "payload_json=$(cat payload.json)" \
+            --form-string "payload_json=$(cat payload.json)" \
             -F "files[0]=@discord-build-logs.txt;filename=RUBY-build-logs.txt" \
             "$DISCORD_WEBHOOK_URL"
