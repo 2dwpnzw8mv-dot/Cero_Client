@@ -149,7 +149,7 @@ public final class CeroScreen extends Screen {
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
         } else if (selectedTab == 3) {
-            module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6 and minimizes particles", CeroConfig.lowEndMode, a);
+            module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6, simulation distance at 4 and minimizes particles", CeroConfig.lowEndMode, a);
             module(c, cx, y + 132 + lift, cw, "MINIMAL PARTICLES", "Reduce particle rendering", CeroConfig.reduceParticles, a);
             module(c, cx, y + 184 + lift, cw, "CLOUDS OFF", "Disable clouds while playing", CeroConfig.disableClouds, a);
             module(c, cx, y + 236 + lift, cw, "ENTITY SHADOWS OFF", "Disable entity shadow rendering", CeroConfig.disableEntityShadows, a);
