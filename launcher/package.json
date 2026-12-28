@@ -1,17 +1,33 @@
 {
   "name": "ruby-launcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "RUBY Client desktop companion for Minecraft Java",
   "main": "main.cjs",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
-  "devDependencies": { "electron": "^35.0.0", "electron-builder": "^26.0.12" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
   "build": {
     "appId": "gg.rubyclient.launcher",
     "productName": "RUBY Launcher",
-    "directories": { "output": "dist" },
-    "files": ["**/*", "!dist/**"],
-    "win": { "target": "nsis" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
