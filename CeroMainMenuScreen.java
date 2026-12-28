@@ -157,11 +157,11 @@ public final class CeroMainMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
-        CeroUiFeedback.playClick();
         double mx = click.x(), my = click.y();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         int quitX = width - 154;
         if (mx >= quitX && mx <= quitX + 136 && my >= 18 && my <= 48) {
+            CeroUiFeedback.playClick();
             MinecraftClient.getInstance().scheduleStop();
             return true;
         }
@@ -170,6 +170,7 @@ public final class CeroMainMenuScreen extends Screen {
             if (index >= 0 && index < 5) {
                 int rowY = y + index * (bh + gap);
                 if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
+                CeroUiFeedback.playClick();
                 MinecraftClient mc = MinecraftClient.getInstance();
                 switch (index) {
                     case 0 -> mc.setScreen(new SelectWorldScreen(this));
