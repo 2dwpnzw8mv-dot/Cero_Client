@@ -47,3 +47,19 @@ function updateSettings(s){
   $("game-path-short").textContent=s.gameDir;
 }
 (async()=>{const s=await window.ruby.getSettings();updateSettings(s);})();
+
+const updateStatus = $("update-status");
+const checkUpdatesButton = $("check-updates");
+function showUpdateStatus(data) {
+  if (!updateStatus) return;
+  const labels = { checking: "Checking GitHub Releases…", available: data.detail, downloading: data.detail, downloaded: data.detail, current: data.detail, error: "Update check failed: " + data.detail, dev: data.detail };
+  updateStatus.textContent = labels[data.status] || data.detail || "Update status unavailable.";
+  if (data.status === "downloaded") { checkUpdatesButton.textContent = "RESTART & UPDATE"; checkUpdatesButton.dataset.install = "true"; }
+}
+window.ruby.onUpdateStatus(showUpdateStatus);
+checkUpdatesButton?.addEventListener("click", async () => {
+  if (checkUpdatesButton.dataset.install === "true") { await window.ruby.installUpdate(); return; }
+  checkUpdatesButton.disabled = true;
+  showUpdateStatus(await window.ruby.checkForUpdates());
+  setTimeout(() => { checkUpdatesButton.disabled = false; }, 2500);
+});
