@@ -11,6 +11,7 @@
     "CeroFreelookCameraMixin",
     "CeroZoomMixin",
     "CeroZoomScrollMixin",
+    "CeroScreenAccessor",
     "CeroPauseMenuMixin"
   ],
   "injectors": {
