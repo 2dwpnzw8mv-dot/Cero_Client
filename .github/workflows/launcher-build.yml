@@ -45,7 +45,7 @@ jobs:
           $version = node -p "require('./package.json').version"
           "version=$version" >> $env:GITHUB_OUTPUT
       - name: Publish update files to GitHub Release
-        if: github.ref == 'refs/heads/ruby-launcher' || startsWith(github.ref, 'refs/tags/launcher-v')
+        if: github.ref == 'refs/heads/ruby-launcher' || github.ref == 'refs/heads/ruby-all-versions-required-updates' || startsWith(github.ref, 'refs/tags/launcher-v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: launcher-v${{ steps.launcher-version.outputs.version }}
