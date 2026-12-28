@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 public final class CeroMainMenuScreen extends Screen {
     private final Screen parent;
     private final long openedAt = System.currentTimeMillis();
+    private int lastHoveredButton = -1;
 
     public CeroMainMenuScreen() { this(null); }
     public CeroMainMenuScreen(Screen parent) {
@@ -52,8 +53,8 @@ public final class CeroMainMenuScreen extends Screen {
         c.fillGradient(0, horizon - 65, width, height, 0x003C0A11, 0xFF09070A);
 
         // Nether basalt ridges and distant fortress silhouettes.
-        for (int i = 0; i < 17; i++) {
-            int x = i * Math.max(1, width) / 16 - 30;
+        for (int i = 0; i < 12; i++) {
+            int x = i * Math.max(1, width) / 11 - 30;
             int scale = 1 + (i % 3);
             basaltSpire(c, x, horizon + (i % 4) * 7, scale, i % 2 == 0 ? 0xFF160D13 : 0xFF211016);
         }
@@ -67,7 +68,7 @@ public final class CeroMainMenuScreen extends Screen {
         // Lava glow below the horizon and slow-moving fog bands.
         c.fillGradient(0, horizon - 8, width, horizon + 28, 0x00FF392F, 0x663D0A12);
         long phase = elapsed / 24L;
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < (CeroConfig.lowEndMode ? 0 : 4); i++) {
             int bandY = height / 3 + i * Math.max(12, height / 16);
             int bandX = Math.floorMod((int)(phase + i * 197L), Math.max(1, width + 340)) - 170;
             c.fillGradient(bandX, bandY, Math.min(width, bandX + width / 2 + 220), bandY + 30,
@@ -76,7 +77,7 @@ public final class CeroMainMenuScreen extends Screen {
 
         // Stylized red rain; short streaks, no graphic imagery.
         if (!CeroConfig.lowEndMode) {
-            for (int i = 0; i < 115; i++) {
+            for (int i = 0; i < 48; i++) {
                 int x = Math.floorMod(i * 83 + (int)(elapsed / (i % 5 + 2)), Math.max(1, width));
                 int y = Math.floorMod(i * 47 + (int)(elapsed / (i % 4 + 2)) * 3, Math.max(1, height));
                 int color = i % 7 == 0 ? 0xBFFF5965 : 0x66C42A3B;
@@ -107,6 +108,12 @@ public final class CeroMainMenuScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
+            if (hover && lastHoveredButton != i) {
+                CeroUiFeedback.playHover();
+                lastHoveredButton = i;
+            } else if (!hover && lastHoveredButton == i) {
+                lastHoveredButton = -1;
+            }
             if (hover) {
                 rounded(c, x - 3, yy - 3, w + 6, bh + 6, 0x35FF394F, 11);
                 rounded(c, x - 1, yy - 1, w + 2, bh + 2, 0x45FF394F, 10);
@@ -137,7 +144,10 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), 18, height - 23, 0xFFC2AEB2);
         c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), 18, height - 23, 0xFFFF8994);
         int quitX = width - 154;
-        rounded(c, quitX, 18, 136, 30, 0xD9161015, 8);
+        boolean quitHover = mouseX >= quitX && mouseX <= quitX + 136 && mouseY >= 18 && mouseY <= 48;
+        if (quitHover && lastHoveredButton != 5) { CeroUiFeedback.playHover(); lastHoveredButton = 5; }
+        else if (!quitHover && lastHoveredButton == 5) lastHoveredButton = -1;
+        rounded(c, quitX, 18, 136, 30, quitHover ? 0xF0A51D2A : 0xD9161015, 8);
         c.fill(quitX + 10, 25, quitX + 12, 41, a);
         c.drawTextWithShadow(textRenderer, Text.literal("QUIT GAME"), quitX + 22, 28, 0xFFF7F0F1);
         super.render(c, mouseX, mouseY, delta);
