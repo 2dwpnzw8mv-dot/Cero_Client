@@ -4,6 +4,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
@@ -42,6 +44,15 @@ public final class CeroPauseScreen extends Screen {
         c.fill(0, 0, compact() ? width : 390, height, 0x6609070B);
         c.fill(compact() ? width - 2 : 388, 0, compact() ? width : 390, height, 0x55FF394F);
 
+        MinecraftClient client = MinecraftClient.getInstance();
+        boolean multiplayer = !client.isInSingleplayer();
+        String[] labels = multiplayer
+                ? new String[]{"RESUME GAME", "RUBY CLIENT MENU", "OPTIONS", "LEAVE SERVER"}
+                : new String[]{"RESUME GAME", "RUBY CLIENT MENU", "OPTIONS"};
+        String[] hints = multiplayer
+                ? new String[]{"Return to your world", "Modules, HUD and visuals", "Minecraft settings", "Disconnect and return to server list"}
+                : new String[]{"Return to your world", "Modules, HUD and visuals", "Minecraft settings"};
+
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         c.fill(x, y - 66, x + 5, y - 11, accent);
         c.fill(x + 5, y - 66, x + 27, y - 61, accent);
@@ -53,8 +64,6 @@ public final class CeroPauseScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), x + 38, y - 48, accent);
         c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 38, y - 25, 0xFFB9A3A8);
 
-        String[] labels = {"RESUME GAME", "RUBY CLIENT MENU", "OPTIONS"};
-        String[] hints = {"Return to your world", "Modules, HUD and visuals", "Minecraft settings"};
         int hovered = -1;
         for (int i = 0; i < labels.length; i++) {
             int by = y + i * (bh + gap);
@@ -66,7 +75,7 @@ public final class CeroPauseScreen extends Screen {
             rounded(c, x + shake, by, w, bh, hover ? 0xF0A51D2A : 0xD9161015, 8);
             c.fill(x + 11 + shake, by + 7, x + 13 + shake, by + bh - 7, hover ? 0xFFFF6572 : 0xFF6D2530);
             c.drawTextWithShadow(textRenderer, Text.literal(labels[i]), x + 23 + shake,
-                    by + (compact() ? 5 : 7), 0xFFF7F0F1);
+                    by + (compact() ? 5 : 7), i == 3 ? 0xFFFF8994 : 0xFFF7F0F1);
             if (!compact()) c.drawTextWithShadow(textRenderer, Text.literal(hints[i]), x + 23 + shake, by + 23, 0xFFB39DA2);
             c.drawTextWithShadow(textRenderer, Text.literal("›"), x + w - 18 + shake, by + bh / 2 - 4, hover ? accent : 0xFF9B5962);
         }
@@ -82,7 +91,7 @@ public final class CeroPauseScreen extends Screen {
             c.drawTextWithShadow(textRenderer, Text.literal("PAUSED"), rx - 3, ry + 30, 0xFFFFFFFF);
             c.fill(rx, ry + 67, rx + 190, ry + 69, 0xAFFF394F);
             c.drawTextWithShadow(textRenderer,
-                    Text.literal(MinecraftClient.getInstance().isInSingleplayer() ? "SINGLEPLAYER WORLD" : "MULTIPLAYER SESSION"),
+                    Text.literal(client.isInSingleplayer() ? "SINGLEPLAYER WORLD" : "MULTIPLAYER SESSION"),
                     rx, ry + 87, 0xFFD1BEC2);
             c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), rx, ry + 109, 0xFF9D8A90);
         }
@@ -95,15 +104,18 @@ public final class CeroPauseScreen extends Screen {
         CeroUiFeedback.playClick();
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         if (click.x() < x || click.x() > x + w) return super.mouseClicked(click, doubleClick);
+        MinecraftClient client = MinecraftClient.getInstance();
+        boolean multiplayer = !client.isInSingleplayer();
+        int count = multiplayer ? 4 : 3;
         int index = (int)((click.y() - y) / (bh + gap));
-        if (index < 0 || index >= 3) return super.mouseClicked(click, doubleClick);
+        if (index < 0 || index >= count) return super.mouseClicked(click, doubleClick);
         int rowY = y + index * (bh + gap);
         if (click.y() < rowY || click.y() > rowY + bh) return super.mouseClicked(click, doubleClick);
-        MinecraftClient client = MinecraftClient.getInstance();
         switch (index) {
             case 0 -> client.setScreen(null);
             case 1 -> client.setScreen(new CeroScreen());
             case 2 -> client.setScreen(new OptionsScreen(this, client.options));
+            case 3 -> client.disconnect(new MultiplayerScreen(new TitleScreen()), false);
         }
         return true;
     }
