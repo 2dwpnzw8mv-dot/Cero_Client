@@ -7,7 +7,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.CloudRenderMode;
@@ -22,8 +24,10 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile boolean zoomActive;
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
+    private static Perspective freelookPerspectiveBefore;
     public static volatile float zoomMultiplier = 2.0f;
-    private static boolean previousAttackState;
+    public static volatile boolean mouseLeftDown;
+    public static volatile boolean mouseRightDown;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
@@ -54,6 +58,13 @@ public final class CeroClient implements ClientModInitializer {
         ));
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof GameMenuScreen) {
+                client.execute(() -> {
+                    if (client.currentScreen == screen) {
+                        client.setScreen(new CeroPauseScreen());
+                    }
+                });
+            }
             if (screen instanceof TitleScreen) {
                 client.execute(() -> {
                     if (client.currentScreen instanceof TitleScreen) {
@@ -69,16 +80,21 @@ public final class CeroClient implements ClientModInitializer {
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
-                // Camera yaw uses the opposite forward-axis convention from Entity yaw.
-                // The +180 offset keeps the initial freelook view facing forward.
-                freelookYaw = client.player.getYaw() + 180.0F;
+                // Preserve the user's chosen view, then temporarily move to rear third-person.
+                // Camera and entity yaw share the same forward direction; do not add 180 degrees.
+                freelookPerspectiveBefore = client.options.getPerspective();
+                freelookYaw = client.player.getYaw();
                 freelookPitch = client.player.getPitch();
                 freelookActive = true;
-            } else if (!freePressed) {
+                client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+            } else if (!freePressed && freelookActive) {
                 freelookActive = false;
+                if (freelookPerspectiveBefore != null) {
+                    client.options.setPerspective(freelookPerspectiveBefore);
+                    freelookPerspectiveBefore = null;
+                }
             }
             zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
-            updateClickCounter(client);
             updatePerformanceOptions(client);
         });
 
@@ -121,16 +137,4 @@ public final class CeroClient implements ClientModInitializer {
         }
     }
 
-    private static void updateClickCounter(MinecraftClient client) {
-        if (client.player == null || client.currentScreen != null) {
-            previousAttackState = false;
-            return;
-        }
-
-        boolean pressed = client.options.attackKey.isPressed();
-        if (pressed && !previousAttackState) {
-            CeroHud.registerClick();
-        }
-        previousAttackState = pressed;
-    }
 }

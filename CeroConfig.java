@@ -37,6 +37,10 @@ public final class CeroConfig {
     public static int hudKeysX = -1, hudKeysY = -1;
     public static int hudArmorX = -1, hudArmorY = -1;
     public static boolean showVoiceIndicator = true;
+    public static boolean uiSoundsEnabled = true;
+    public static boolean uiHoverSoundsEnabled = true;
+    // 0 = automatic, 1 = 16:9, 2 = 16:10, 3 = 4:3, 4 = 3:2
+    public static int uiAspectRatioMode = 0;
     public static boolean fullBright = false;
     public static boolean viewModelEnabled = false;
     public static float viewModelX = 0.0f, viewModelY = 0.0f, viewModelZ = 0.0f, viewModelScale = 1.0f;
@@ -76,6 +80,9 @@ public final class CeroConfig {
             hudArmorX = integer(p, "hudArmorX", hudArmorX, -1, 10000);
             hudArmorY = integer(p, "hudArmorY", hudArmorY, -1, 10000);
             showVoiceIndicator = bool(p, "showVoiceIndicator", showVoiceIndicator);
+            uiSoundsEnabled = bool(p, "uiSoundsEnabled", uiSoundsEnabled);
+            uiHoverSoundsEnabled = bool(p, "uiHoverSoundsEnabled", uiHoverSoundsEnabled);
+            uiAspectRatioMode = integer(p, "uiAspectRatioMode", uiAspectRatioMode, 0, 4);
             fullBright = bool(p, "fullBright", fullBright);
             viewModelEnabled = bool(p, "viewModelEnabled", viewModelEnabled);
             viewModelX = decimal(p, "viewModelX", viewModelX, -1.5f, 1.5f);
@@ -127,6 +134,9 @@ public final class CeroConfig {
         p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
         p.setProperty("hudArmorX", Integer.toString(hudArmorX)); p.setProperty("hudArmorY", Integer.toString(hudArmorY));
         p.setProperty("showVoiceIndicator", Boolean.toString(showVoiceIndicator));
+        p.setProperty("uiSoundsEnabled", Boolean.toString(uiSoundsEnabled));
+        p.setProperty("uiHoverSoundsEnabled", Boolean.toString(uiHoverSoundsEnabled));
+        p.setProperty("uiAspectRatioMode", Integer.toString(uiAspectRatioMode));
         p.setProperty("fullBright", Boolean.toString(fullBright));
         p.setProperty("viewModelEnabled", Boolean.toString(viewModelEnabled));
         p.setProperty("viewModelX", Float.toString(viewModelX)); p.setProperty("viewModelY", Float.toString(viewModelY));
