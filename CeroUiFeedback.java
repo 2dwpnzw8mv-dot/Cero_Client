@@ -11,21 +11,21 @@ public final class CeroUiFeedback {
     private CeroUiFeedback() {}
 
     public static void playClick() {
-        playSound(1.18F, 1.0F);
+        playSound(0.38F);
         playRumble();
     }
 
     /** Plays once when a menu item becomes selected/hovered, not every frame. */
     public static void playHover() {
-        playSound(0.62F, 1.35F);
+        playSound(0.58F);
         playRumble();
     }
 
-    private static void playSound(float volume, float pitch) {
+    private static void playSound(float pitch) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) return;
         client.getSoundManager().play(
-                PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, pitch)
+                PositionedSoundInstance.ui(SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, pitch)
         );
     }
 
