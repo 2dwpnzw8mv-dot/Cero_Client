@@ -2,7 +2,7 @@ package gg.cero.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;\nimport net.minecraft.client.gui.Element;\nimport net.minecraft.client.gui.widget.ClickableWidget;\nimport java.lang.reflect.Method;
 import net.minecraft.text.Text;
 
 /** RUBY-branded multiplayer screen that keeps vanilla server-list behavior. */
