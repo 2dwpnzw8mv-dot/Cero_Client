@@ -233,7 +233,7 @@ public final class CeroScreen extends Screen {
     private String aspectRatioName(int id) {
         return switch (id) { case 1 -> "16:9"; case 2 -> "16:10"; case 3 -> "4:3"; case 4 -> "21:9"; default -> "OFF"; };
     }
-    private void applyAspectRatioPreset() {
+    static void applyAspectRatioPreset() {
         MinecraftClient mc = MinecraftClient.getInstance();
         long handle = mc.getWindow().getHandle();
         if (CeroConfig.aspectRatioMode == 0) {
