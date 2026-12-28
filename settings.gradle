@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "CeroClient"
+rootProject.name = "RubyClient"
