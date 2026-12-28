@@ -73,6 +73,18 @@ public final class CeroHud {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
 
+        if (CeroClient.zoomMultiplier > 1.01F) {
+            float value = CeroClient.zoomMultiplier;
+            String zoomLabel = Math.abs(value - Math.round(value)) < 0.05F
+                    ? Math.round(value) + "x"
+                    : String.format(java.util.Locale.ROOT, "%.1fx", value);
+            int centerX = client.getWindow().getScaledWidth() / 2;
+            int centerY = client.getWindow().getScaledHeight() / 2;
+            int labelWidth = client.textRenderer.getWidth(zoomLabel) + 12;
+            panel(context, centerX - labelWidth / 2, centerY + 13, labelWidth, 16);
+            context.drawCenteredTextWithShadow(client.textRenderer, retro(Text.literal(zoomLabel)), centerX, centerY + 17, 0xFFFF5365);
+        }
+
         boolean hasWidgets = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
                 || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
                 || CeroConfig.showKeystrokes || CeroConfig.showArmor || CeroConfig.showVoiceIndicator;

@@ -144,6 +144,7 @@ public final class CeroScreen extends Screen {
         } else if (selectedTab == 2) {
             setting(c, cx, y + 82 + lift, cw, "ACCENT PROFILE", themeName(CeroConfig.accentTheme), "CLICK TO CYCLE COLOR", a);
             setting(c, cx, y + 143 + lift, cw, "WORLD / MENU SKY", skyName(CeroConfig.menuSkyTheme), "CLICK TO CYCLE PALETTE", a);
+            setting(c, cx, y + 375 + lift, cw, "ASPECT RATIO PRESET", aspectRatioName(CeroConfig.aspectRatioMode), "CLICK TO RESIZE WINDOW", a);
             module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
             module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
             module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
@@ -229,6 +230,27 @@ public final class CeroScreen extends Screen {
     private String skyName(int id) {
         return switch (id) { case 1 -> "MIDNIGHT"; case 2 -> "AURORA"; case 3 -> "SUNSET"; default -> "OBSIDIAN"; };
     }
+    private String aspectRatioName(int id) {
+        return switch (id) { case 1 -> "16:9"; case 2 -> "16:10"; case 3 -> "4:3"; case 4 -> "21:9"; default -> "OFF"; };
+    }
+    private void applyAspectRatioPreset() {
+        if (CeroConfig.aspectRatioMode == 0) return;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        long handle = mc.getWindow().getHandle();
+        int windowWidth = mc.getWindow().getWidth();
+        if (windowWidth <= 0) return;
+        float ratio = switch (CeroConfig.aspectRatioMode) {
+            case 1 -> 16.0F / 9.0F;
+            case 2 -> 16.0F / 10.0F;
+            case 3 -> 4.0F / 3.0F;
+            case 4 -> 21.0F / 9.0F;
+            default -> 0.0F;
+        };
+        if (ratio > 0.0F) {
+            int targetHeight = Math.max(360, Math.round(windowWidth / ratio));
+            GLFW.glfwSetWindowSize(handle, windowWidth, targetHeight);
+        }
+    }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubleClick) {
@@ -273,6 +295,12 @@ public final class CeroScreen extends Screen {
         } else if (selectedTab == 2 && mx >= cx && mx <= cx + cw) {
             if (my >= y + 82 && my < y + 134) CeroConfig.accentTheme = (CeroConfig.accentTheme + 1) % 4;
             else if (my >= y + 143 && my < y + 195) CeroConfig.menuSkyTheme = (CeroConfig.menuSkyTheme + 1) % 4;
+            else if (my >= y + 375 && my < y + 427) {
+                CeroConfig.aspectRatioMode = (CeroConfig.aspectRatioMode + 1) % 5;
+                CeroConfig.save();
+                applyAspectRatioPreset();
+                return true;
+            }
             else if (my >= y + 204 && my < y + 253) CeroConfig.menuDecorations = !CeroConfig.menuDecorations;
             else if (my >= y + 261 && my < y + 310) CeroConfig.animations = !CeroConfig.animations;
             else if (my >= y + 318 && my < y + 367) CeroConfig.compactHud = !CeroConfig.compactHud;

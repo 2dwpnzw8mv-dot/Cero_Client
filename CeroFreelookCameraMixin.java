@@ -10,11 +10,11 @@ import net.minecraft.client.render.Camera;
 public abstract class CeroFreelookCameraMixin {
     @ModifyVariable(method = "setRotation(FF)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float cero$freelookYaw(float yaw) {
-        return CeroClient.freelookActive ? CeroClient.freelookYaw : yaw;
+        return CeroClient.freelookActive ? CeroClient.freelookRenderYaw : yaw;
     }
 
     @ModifyVariable(method = "setRotation(FF)V", at = @At("HEAD"), argsOnly = true, ordinal = 1)
     private float cero$freelookPitch(float pitch) {
-        return CeroClient.freelookActive ? CeroClient.freelookPitch : pitch;
+        return CeroClient.freelookActive ? CeroClient.freelookRenderPitch : pitch;
     }
 }

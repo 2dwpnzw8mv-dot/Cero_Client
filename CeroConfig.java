@@ -27,6 +27,7 @@ public final class CeroConfig {
     public static boolean compactHud = false;
     public static int accentTheme = 0;
     public static int menuSkyTheme = 0;
+    public static int aspectRatioMode = 0;
     public static boolean menuDecorations = true;
     public static boolean reduceParticles = false;
     public static boolean lowEndMode = false;
@@ -62,6 +63,7 @@ public final class CeroConfig {
             compactHud = bool(p, "compactHud", compactHud);
             accentTheme = integer(p, "accentTheme", accentTheme, 0, 3);
             menuSkyTheme = integer(p, "menuSkyTheme", menuSkyTheme, 0, 3);
+            aspectRatioMode = integer(p, "aspectRatioMode", aspectRatioMode, 0, 4);
             menuDecorations = bool(p, "menuDecorations", menuDecorations);
             reduceParticles = bool(p, "reduceParticles", reduceParticles);
             lowEndMode = bool(p, "lowEndMode", lowEndMode);
@@ -117,6 +119,7 @@ public final class CeroConfig {
         p.setProperty("compactHud", Boolean.toString(compactHud));
         p.setProperty("accentTheme", Integer.toString(accentTheme));
         p.setProperty("menuSkyTheme", Integer.toString(menuSkyTheme));
+        p.setProperty("aspectRatioMode", Integer.toString(aspectRatioMode));
         p.setProperty("menuDecorations", Boolean.toString(menuDecorations));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("lowEndMode", Boolean.toString(lowEndMode));
