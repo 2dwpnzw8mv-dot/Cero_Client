@@ -233,7 +233,23 @@ public final class CeroScreen extends Screen {
     private String aspectRatioName(int id) {
         return switch (id) { case 1 -> "16:9"; case 2 -> "16:10"; case 3 -> "4:3"; case 4 -> "21:9"; default -> "OFF"; };
     }
+    private static boolean supportsDesktopWindowResizing() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String runtime = System.getProperty("java.runtime.name", "").toLowerCase(java.util.Locale.ROOT);
+        String vm = System.getProperty("java.vm.name", "").toLowerCase(java.util.Locale.ROOT);
+
+        // GLFW window resizing is desktop-only. Amethyst/iOS and Android use
+        // their own surface management and may not implement these GLFW calls.
+        if (os.contains("ios") || os.contains("iphone") || runtime.contains("android")
+                || vm.contains("dalvik") || vm.contains("art")) {
+            return false;
+        }
+        return os.contains("windows") || os.contains("mac") || os.contains("linux");
+    }
+
     static void applyAspectRatioPreset() {
+        if (!supportsDesktopWindowResizing()) return;
+
         MinecraftClient mc = MinecraftClient.getInstance();
         long handle = mc.getWindow().getHandle();
         if (CeroConfig.aspectRatioMode == 0) {
