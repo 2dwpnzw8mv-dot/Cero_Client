@@ -12,6 +12,7 @@ base {
 loom {
     mixin {
         defaultRefmapName = "cero.refmap.json"
+        useLegacyMixinAp = true
     }
 }
 
@@ -20,7 +21,6 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    annotationProcessor "net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7"
 }
 
 processResources {
