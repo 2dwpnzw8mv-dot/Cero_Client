@@ -73,8 +73,8 @@ jobs:
                   {name:"Published",value:$published,inline:true},
                   {name:"Downloads",value:(
                     if ($assets|length) == 0 then "No downloadable assets attached to this release."
-                    else (($assets[0:8] | map("[⬇ " + .name + "](" + .browser_download_url + ")") | join("\\n")) +
-                      (if ($assets|length) > 8 then "\\n…and " + ((($assets|length)-8)|tostring) + " more on the release page." else "" end))
+                    else (($assets[0:8] | map("[⬇ " + .name + "](" + .browser_download_url + ")") | join("\n")) +
+                      (if ($assets|length) > 8 then "\n…and " + ((($assets|length)-8)|tostring) + " more on the release page." else "" end))
                     end
                   )}
                 ],
