@@ -5,6 +5,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.text.Text;
 
@@ -67,6 +70,56 @@ public final class CeroHud {
         if (FRAME_TIMES.isEmpty()) return 0;
         long average = frameTimeTotal / FRAME_TIMES.size();
         return average <= 0L ? 0 : (int) Math.round(1_000_000_000.0 / average);
+    }
+
+    public static boolean shouldReplaceVanillaCrosshair() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return CeroConfig.customCrosshair && client.player != null && !client.options.hudHidden;
+    }
+
+    public static void renderCustomCrosshair(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!shouldReplaceVanillaCrosshair()) return;
+        int centerX = client.getWindow().getScaledWidth() / 2;
+        int centerY = client.getWindow().getScaledHeight() / 2;
+        boolean targetingPlayer = client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof PlayerEntity;
+        int color = targetingPlayer && CeroConfig.crosshairTargetColor
+                ? 0xFFFF3038 : crosshairColor(CeroConfig.crosshairColor);
+        int size = CeroConfig.crosshairSize;
+        int thickness = CeroConfig.crosshairThickness;
+        int gap = CeroConfig.crosshairGap;
+        switch (CeroConfig.crosshairStyle) {
+            case 1 -> crosshairRect(context, centerX, centerY, -thickness / 2, -thickness / 2, thickness, thickness, color);
+            case 2 -> {
+                crosshairRect(context, centerX, centerY, -size, -thickness / 2, size - gap, thickness, color);
+                crosshairRect(context, centerX, centerY, gap + 1, -thickness / 2, size - gap, thickness, color);
+                crosshairRect(context, centerX, centerY, -thickness / 2, -size, thickness, size - gap, color);
+                crosshairRect(context, centerX, centerY, -thickness / 2, gap + 1, thickness, size - gap, color);
+            }
+            default -> {
+                crosshairRect(context, centerX, centerY, -size - gap, -thickness / 2, size, thickness, color);
+                crosshairRect(context, centerX, centerY, gap + 1, -thickness / 2, size, thickness, color);
+                crosshairRect(context, centerX, centerY, -thickness / 2, -size - gap, thickness, size, color);
+                crosshairRect(context, centerX, centerY, -thickness / 2, gap + 1, thickness, size, color);
+            }
+        }
+    }
+
+    private static int crosshairColor(int preset) {
+        return switch (preset) {
+            case 1 -> 0xFFFFFFFF;
+            case 2 -> 0xFF55FF55;
+            case 3 -> 0xFF55DDFF;
+            case 4 -> 0xFFFFD34E;
+            default -> 0xFFFF5365;
+        };
+    }
+
+    private static void crosshairRect(DrawContext context, int cx, int cy, int ox, int oy, int w, int h, int color) {
+        if (w <= 0 || h <= 0) return;
+        context.fill(cx + ox - 1, cy + oy - 1, cx + ox + w + 1, cy + oy + h + 1, 0xD9000000);
+        context.fill(cx + ox, cy + oy, cx + ox + w, cy + oy + h, color);
     }
 
     public static void render(DrawContext context) {
