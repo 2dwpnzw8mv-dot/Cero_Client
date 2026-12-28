@@ -16,7 +16,7 @@ public final class CeroScreen extends Screen {
         return text;
     }
 
-    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS"};
+    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS", "CROSSHAIR"};
     private long openedAt;
     private long closingAt;
     private boolean closing;
@@ -94,7 +94,7 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
         c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF4A1B25);
 
-        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
+        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨", "✣"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
@@ -298,8 +298,8 @@ public final class CeroScreen extends Screen {
         double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
-        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 315) {
-            selectedTab = Math.max(0, Math.min(5, (int) ((my - y - 91) / 36)));
+        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 351) {
+            selectedTab = Math.max(0, Math.min(6, (int) ((my - y - 91) / 36)));
             return true;
         }
         int cx = x + contentOffset(), cw = w - contentOffset() - 22;
