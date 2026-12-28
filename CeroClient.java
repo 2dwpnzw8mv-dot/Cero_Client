@@ -12,6 +12,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroClient implements ClientModInitializer {
@@ -22,7 +23,10 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile boolean zoomActive;
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
-    public static volatile float zoomMultiplier = 2.0f;
+    public static volatile float freelookRenderYaw;
+    public static volatile float freelookRenderPitch;
+    public static volatile float zoomMultiplier = 1.0f;
+    public static volatile float zoomTargetMultiplier = 2.0f;
     private static boolean previousAttackState;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
@@ -73,11 +77,22 @@ public final class CeroClient implements ClientModInitializer {
                 // The +180 offset keeps the initial freelook view facing forward.
                 freelookYaw = client.player.getYaw() + 180.0F;
                 freelookPitch = client.player.getPitch();
+                freelookRenderYaw = freelookYaw;
+                freelookRenderPitch = freelookPitch;
                 freelookActive = true;
             } else if (!freePressed) {
                 freelookActive = false;
             }
-            zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
+            if (freelookActive) {
+                freelookRenderYaw = MathHelper.lerpAngleDegrees(0.32F, freelookRenderYaw, freelookYaw);
+                freelookRenderPitch = MathHelper.lerp(0.32F, freelookRenderPitch, freelookPitch);
+            }
+            boolean zoomHeld = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
+            zoomMultiplier = MathHelper.lerp(0.28F, zoomMultiplier, zoomHeld ? zoomTargetMultiplier : 1.0F);
+            if (Math.abs(zoomMultiplier - (zoomHeld ? zoomTargetMultiplier : 1.0F)) < 0.01F) {
+                zoomMultiplier = zoomHeld ? zoomTargetMultiplier : 1.0F;
+            }
+            zoomActive = client.player != null && client.currentScreen == null && zoomMultiplier > 1.01F;
             updateClickCounter(client);
             updatePerformanceOptions(client);
         });

@@ -13,7 +13,7 @@ public abstract class CeroZoomMixin {
     @Inject(method = "getFov(Lnet/minecraft/client/render/Camera;FZ)F", at = @At("RETURN"), cancellable = true)
     private void cero$applyZoom(Camera camera, float tickProgress, boolean changingFov,
                                 CallbackInfoReturnable<Float> cir) {
-        if (CeroClient.zoomActive) {
+        if (CeroClient.zoomActive && CeroClient.zoomMultiplier > 1.01F) {
             cir.setReturnValue(Math.max(5.0f, cir.getReturnValue() / CeroClient.zoomMultiplier));
         }
     }
