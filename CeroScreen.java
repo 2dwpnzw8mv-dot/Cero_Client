@@ -259,9 +259,7 @@ public final class CeroScreen extends Screen {
         // GLFW window resizing is desktop-only. Amethyst/iOS and Android use
         // their own surface management and may not implement these GLFW calls.
         if (os.contains("ios") || os.contains("iphone") || runtime.contains("android")
-                || vm.contains("dalvik") || vm.contains("art")) {
-            return false;
-        }
+                || vm.contains("dalvik") || vm.contains("art")) return false;
         if (!(os.contains("windows") || os.contains("mac") || os.contains("linux"))) return false;
 
         // Some mobile launchers report iOS as "Mac OS X" and ship a reduced
@@ -281,7 +279,9 @@ public final class CeroScreen extends Screen {
         if (!supportsDesktopWindowResizing()) return;
 
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getWindow() == null) return;
         long handle = mc.getWindow().getHandle();
+        if (handle == 0L) return;
         if (CeroConfig.aspectRatioMode == 0) {
             GLFW.glfwSetWindowAspectRatio(handle, GLFW.GLFW_DONT_CARE, GLFW.GLFW_DONT_CARE);
             return;
@@ -303,9 +303,13 @@ public final class CeroScreen extends Screen {
         if (numerator <= 0 || denominator <= 0) return;
 
         int windowWidth = mc.getWindow().getWidth();
-        if (windowWidth <= 0) return;
-        int targetHeight = Math.max(360, Math.round(windowWidth * (float) denominator / numerator));
+        int windowHeight = mc.getWindow().getHeight();
+        if (windowWidth <= 0 || windowHeight <= 0) return;
+
+        // Set the constraint first, then resize using the current logical window
+        // width. Keep the user's width and calculate the matching height.
         GLFW.glfwSetWindowAspectRatio(handle, numerator, denominator);
+        int targetHeight = Math.max(360, Math.round(windowWidth * (float) denominator / numerator));
         GLFW.glfwSetWindowSize(handle, windowWidth, targetHeight);
     }
 
