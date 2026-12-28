@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.CloudRenderMode;
@@ -21,6 +22,8 @@ public final class CeroClient implements ClientModInitializer {
     public static KeyBinding zoomKey;
     public static volatile boolean freelookActive;
     public static volatile boolean zoomActive;
+    private static Perspective freelookPreviousPerspective = Perspective.FIRST_PERSON;
+    private static boolean freelookChangedPerspective;
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
     public static volatile float freelookRenderYaw;
@@ -78,15 +81,25 @@ public final class CeroClient implements ClientModInitializer {
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
-                // Camera yaw uses the opposite forward-axis convention from Entity yaw.
-                // The +180 offset keeps the initial freelook view facing forward.
-                freelookYaw = client.player.getYaw() + 180.0F;
+                // Freelook starts in the player's current forward direction.
+                // If the player is in first-person, force rear third-person for the
+                // entire freelook hold and restore first-person when it ends.
+                freelookPreviousPerspective = client.options.getPerspective();
+                freelookChangedPerspective = freelookPreviousPerspective == Perspective.FIRST_PERSON;
+                if (freelookChangedPerspective) {
+                    client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+                }
+                freelookYaw = client.player.getYaw();
                 freelookPitch = client.player.getPitch();
                 freelookRenderYaw = freelookYaw;
                 freelookRenderPitch = freelookPitch;
                 freelookActive = true;
-            } else if (!freePressed) {
+            } else if (!freePressed && freelookActive) {
                 freelookActive = false;
+                if (freelookChangedPerspective && client.options != null) {
+                    client.options.setPerspective(freelookPreviousPerspective);
+                }
+                freelookChangedPerspective = false;
             }
             if (freelookActive) {
                 freelookRenderYaw = MathHelper.lerpAngleDegrees(0.32F, freelookRenderYaw, freelookYaw);

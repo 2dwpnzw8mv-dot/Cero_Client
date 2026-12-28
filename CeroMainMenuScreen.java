@@ -102,8 +102,8 @@ public final class CeroMainMenuScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("CLIENT"), x + 15, y - 48, a);
         c.drawTextWithShadow(textRenderer, Text.literal("THE NETHER IS YOURS"), x + 15, y - 25, 0xFFB9A3A8);
 
-        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS", "QUIT GAME"};
-        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings", "Exit Minecraft"};
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "CLIENT SETTINGS", "COSMETICS", "OPTIONS"};
+        String[] hints = {"Enter a world", "Find a server", "Modules and HUD", "Personalize Ruby", "Game settings"};
         for (int i = 0; i < labels.length; i++) {
             int yy = y + i * (bh + gap);
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= yy && mouseY <= yy + bh;
@@ -135,7 +135,11 @@ public final class CeroMainMenuScreen extends Screen {
         }
 
         c.drawTextWithShadow(textRenderer, Text.literal("RUBY CLIENT  /  FABRIC 1.21.11"), 18, height - 23, 0xFFC2AEB2);
-        c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), Math.max(18, width - 210), height - 23, 0xFFFF8994);
+        c.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLIENT MENU"), 18, height - 23, 0xFFFF8994);
+        int quitX = width - 154;
+        rounded(c, quitX, 18, 136, 30, 0xD9161015, 8);
+        c.fill(quitX + 10, 25, quitX + 12, 41, a);
+        c.drawTextWithShadow(textRenderer, Text.literal("QUIT GAME"), quitX + 22, 28, 0xFFF7F0F1);
         super.render(c, mouseX, mouseY, delta);
     }
 
@@ -146,13 +150,13 @@ public final class CeroMainMenuScreen extends Screen {
         int x = menuX(), y = menuY(), w = menuW(), bh = buttonH(), gap = buttonGap();
         if (mx >= x && mx <= x + w) {
             int index = (int)((my - y) / (bh + gap));
-            if (index >= 0 && index < 6) {
+            if (index >= 0 && index < 5) {
                 int rowY = y + index * (bh + gap);
                 if (my < rowY || my > rowY + bh) return super.mouseClicked(click, doubleClick);
                 MinecraftClient mc = MinecraftClient.getInstance();
                 switch (index) {
                     case 0 -> mc.setScreen(new SelectWorldScreen(this));
-                    case 1 -> mc.setScreen(new MultiplayerScreen(this));
+                    case 1 -> mc.setScreen(new CeroMultiplayerScreen(this));
                     case 2 -> mc.setScreen(new CeroScreen());
                     case 3 -> mc.setScreen(new CeroCosmeticsScreen(this));
                     case 4 -> mc.setScreen(new OptionsScreen(this, mc.options));
