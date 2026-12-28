@@ -31,14 +31,15 @@ public final class CeroUpdateLogScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("RELEASE NOTES  •  WHAT'S NEW"), x + 18, y + 34, 0xFFFF8994);
 
         int cy = y + 68;
-        c.fill(x + 16, cy, x + panelW - 16, cy + 86, 0xFF211219);
-        c.fill(x + 16, cy, x + 19, cy + 86, 0xFFFF394F);
-        c.drawTextWithShadow(textRenderer, Text.literal("1.3.1  /  IN DEVELOPMENT"), x + 30, cy + 12, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, Text.literal("• Mobile layout and touch-target corrections"), x + 30, cy + 32, 0xFFE2D4D8);
-        c.drawTextWithShadow(textRenderer, Text.literal("• Aspect-ratio controls for client UI"), x + 30, cy + 48, 0xFFE2D4D8);
-        c.drawTextWithShadow(textRenderer, Text.literal("• Refined menus and UI audio feedback"), x + 30, cy + 64, 0xFFE2D4D8);
+        c.fill(x + 16, cy, x + panelW - 16, cy + 104, 0xFF211219);
+        c.fill(x + 16, cy, x + 19, cy + 104, 0xFFFF394F);
+        c.drawTextWithShadow(textRenderer, Text.literal("1.3.5  /  CURRENT UPDATE"), x + 30, cy + 10, 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, Text.literal("• Restore LEAVE SERVER in the multiplayer pause menu"), x + 30, cy + 29, 0xFFE2D4D8);
+        c.drawTextWithShadow(textRenderer, Text.literal("• Disconnect returns to the multiplayer server list"), x + 30, cy + 45, 0xFFE2D4D8);
+        c.drawTextWithShadow(textRenderer, Text.literal("• Loading scene gains impact flashes and ember trails"), x + 30, cy + 61, 0xFFE2D4D8);
+        c.drawTextWithShadow(textRenderer, Text.literal("• Aspect presets now resize the RUBY settings panel"), x + 30, cy + 77, 0xFFE2D4D8);
 
-        cy += 101;
+        cy += 119;
         c.fill(x + 16, cy, x + panelW - 16, cy + 86, 0xFF17151B);
         c.drawTextWithShadow(textRenderer, Text.literal("1.3.0  /  PREVIOUS RELEASE"), x + 30, cy + 12, 0xFFFF8994);
         c.drawTextWithShadow(textRenderer, Text.literal("• RUBY red-and-black menu foundation"), x + 30, cy + 32, 0xFFE2D4D8);

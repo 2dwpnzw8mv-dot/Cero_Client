@@ -31,6 +31,8 @@ public final class CeroDisplaySettingsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, Text.literal("Choose how RUBY panels fit your screen."), x + 18, y + 62, 0xFFD4C3C8);
         c.drawTextWithShadow(textRenderer, Text.literal("This does not change Minecraft's resolution."), x + 18, y + 78, 0xFF9F9297);
 
+        c.drawTextWithShadow(textRenderer, Text.literal("ACTIVE PROFILE: " + MODES[Math.max(0, Math.min(MODES.length - 1, CeroConfig.uiAspectRatioMode))]), x + 18, y + 94, 0xFFFF8994);
+
         int rowY = y + 108;
         for (int i = 0; i < MODES.length; i++) {
             int bx = x + 18 + (i % 2) * ((pw - 46) / 2 + 10);

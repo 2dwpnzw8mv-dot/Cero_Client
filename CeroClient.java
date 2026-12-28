@@ -9,6 +9,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.CloudRenderMode;
@@ -23,6 +24,7 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile boolean zoomActive;
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
+    private static Perspective freelookPerspectiveBefore;
     public static volatile float zoomMultiplier = 2.0f;
     public static volatile boolean mouseLeftDown;
     public static volatile boolean mouseRightDown;
@@ -78,13 +80,19 @@ public final class CeroClient implements ClientModInitializer {
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
-                // Camera yaw uses the opposite forward-axis convention from Entity yaw.
-                // The +180 offset keeps the initial freelook view facing forward.
-                freelookYaw = client.player.getYaw() + 180.0F;
+                // Preserve the user's chosen view, then temporarily move to rear third-person.
+                // Camera and entity yaw share the same forward direction; do not add 180 degrees.
+                freelookPerspectiveBefore = client.options.getPerspective();
+                freelookYaw = client.player.getYaw();
                 freelookPitch = client.player.getPitch();
                 freelookActive = true;
-            } else if (!freePressed) {
+                client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+            } else if (!freePressed && freelookActive) {
                 freelookActive = false;
+                if (freelookPerspectiveBefore != null) {
+                    client.options.setPerspective(freelookPerspectiveBefore);
+                    freelookPerspectiveBefore = null;
+                }
             }
             zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
             updatePerformanceOptions(client);
