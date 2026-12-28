@@ -8,5 +8,8 @@ contextBridge.exposeInMainWorld("ruby", {
   toggleMod: name => ipcRenderer.invoke("mods:toggle", name),
   addMods: () => ipcRenderer.invoke("mods:add"),
   openFolder: () => ipcRenderer.invoke("folder:open"),
-  openLink: url => ipcRenderer.invoke("link:open", url)
+  openLink: url => ipcRenderer.invoke("link:open", url),
+  checkForUpdates: () => ipcRenderer.invoke("updates:check"),
+  installUpdate: () => ipcRenderer.invoke("updates:install"),
+  onUpdateStatus: callback => ipcRenderer.on("updates:status", (_event, data) => callback(data))
 });
