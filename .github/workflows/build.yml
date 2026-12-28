@@ -1,9 +1,9 @@
-name: Build CERO Client
+name: Build RUBY Client
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, ruby-launcher]
+    branches: [main, ruby-launcher, ruby-all-versions-required-updates]
 
 jobs:
   build:
