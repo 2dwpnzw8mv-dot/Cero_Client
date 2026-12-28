@@ -12,3 +12,17 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}.w
 .runtime-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.runtime-info{min-width:0}.runtime-info strong,.runtime-info small{display:block}.runtime-info strong{font-size:12px}.runtime-info small{font-size:9px;color:#96929d;margin-top:5px;overflow-wrap:anywhere}.runtime-row button{flex-shrink:0}
 
 .instance-create{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.instance-create input,.instance-create select{min-width:140px;flex:1;background:#111116;color:#f4edf0;border:1px solid #403038;border-radius:8px;padding:12px;font:inherit}.instance-create button{flex:1 1 100%;justify-content:center}
+
+
+/* 0.3.10 layout containment: the sidebar already occupies its own flex column,
+   so the main pane must use the remaining space rather than subtracting it twice. */
+.app-shell{width:100%;min-width:0}
+.sidebar{flex:0 0 238px;min-width:0}
+.main{width:auto;max-width:none;min-width:0;flex:1 1 0;margin:0;overflow-x:hidden}
+.page{width:100%;min-width:0;min-height:0}
+.stat-grid,.lower-grid{min-width:0}
+.stat-card,.news-panel,.quick-panel,.hero{min-width:0}
+.news-item,.news-item>div{min-width:0}
+@media(max-width:1100px){.sidebar{flex-basis:205px}.main{width:auto;min-width:0;flex:1 1 0}}
+@media(max-width:760px){.sidebar{flex-basis:64px}.main{width:auto;min-width:0;flex:1 1 0;padding:0 14px}.stat-grid{grid-template-columns:minmax(0,1fr)}.lower-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.main{padding:0 10px}.topbar{gap:8px}.crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-actions{gap:6px}.hero{padding:20px 14px}.hero h2{font-size:32px}}
