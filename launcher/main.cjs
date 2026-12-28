@@ -3,6 +3,7 @@ const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs");
 const fsp = fs.promises;
 const path = require("node:path");
+const { spawn } = require("node:child_process");
 
 let win;
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
@@ -147,6 +148,68 @@ ipcMain.handle("updates:check", async () => {
   catch (error) { return { status: "error", detail: error.message }; }
 });
 ipcMain.handle("updates:install", () => { if (app.isPackaged) autoUpdater.quitAndInstall(false, true); });
+
+const SUPPORTED_JAVA_FEATURES = [8, 16, 17, 21, 25];
+function runtimeRoot() { return path.join(app.getPath("userData"), "runtimes"); }
+function runtimeDir(feature) { return path.join(runtimeRoot(), `temurin-${feature}-windows-x64`); }
+async function findJavaExe(root, depth = 0) {
+  if (depth > 5) return null;
+  let entries;
+  try { entries = await fsp.readdir(root, { withFileTypes: true }); } catch { return null; }
+  for (const entry of entries) {
+    const full = path.join(root, entry.name);
+    if (entry.isFile() && entry.name.toLowerCase() === "java.exe") return full;
+    if (entry.isDirectory()) { const found = await findJavaExe(full, depth + 1); if (found) return found; }
+  }
+  return null;
+}
+async function runtimeStatus() {
+  const results = [];
+  for (const feature of SUPPORTED_JAVA_FEATURES) {
+    const directory = runtimeDir(feature);
+    const javaPath = await findJavaExe(directory);
+    results.push({ feature, installed: !!javaPath, javaPath });
+  }
+  return results;
+}
+async function installRuntime(feature) {
+  if (!SUPPORTED_JAVA_FEATURES.includes(feature)) throw new Error("Unsupported Java runtime version.");
+  if (process.platform !== "win32" || process.arch !== "x64") throw new Error("Automatic runtime installation currently supports Windows x64 only.");
+  const directory = runtimeDir(feature);
+  const existing = await findJavaExe(directory);
+  if (existing) return { feature, installed: true, javaPath: existing };
+  const api = `https://api.adoptium.net/v3/assets/latest/${feature}/hotspot?architecture=x64&image_type=jre&os=windows&vendor=eclipse`;
+  const response = await fetch(api, { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error(`Eclipse Temurin Java ${feature} is not currently available (${response.status}).`);
+  const assets = await response.json();
+  const link = assets?.[0]?.binary?.package?.link;
+  if (!link) throw new Error(`No Windows x64 JRE package was returned for Java ${feature}.`);
+  await fsp.mkdir(directory, { recursive: true });
+  const archive = path.join(runtimeRoot(), `temurin-${feature}.zip`);
+  const download = await fetch(link);
+  if (!download.ok) throw new Error(`Runtime download failed (${download.status}).`);
+  await fsp.writeFile(archive, Buffer.from(await download.arrayBuffer()));
+  try {
+    await new Promise((resolve, reject) => {
+      const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Expand-Archive", "-LiteralPath", archive, "-DestinationPath", directory, "-Force"], { windowsHide: true });
+      let error = "";
+      child.stderr.on("data", chunk => { error += chunk.toString(); });
+      child.on("error", reject);
+      child.on("close", code => code === 0 ? resolve() : reject(new Error(error || `Runtime extraction failed (exit ${code}).`)));
+    });
+    const javaPath = await findJavaExe(directory);
+    if (!javaPath) throw new Error("The downloaded runtime did not contain java.exe.");
+    return { feature, installed: true, javaPath };
+  } catch (error) {
+    await fsp.rm(directory, { recursive: true, force: true });
+    throw error;
+  } finally {
+    await fsp.rm(archive, { force: true });
+  }
+}
+
+ipcMain.handle("runtimes:list", () => runtimeStatus());
+ipcMain.handle("runtimes:install", (_event, feature) => installRuntime(Number(feature)));
 ipcMain.handle("versions:catalog", async () => {
   const response = await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
   if (!response.ok) throw new Error(`Minecraft version catalogue unavailable (${response.status}).`);
