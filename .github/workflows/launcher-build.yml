@@ -3,7 +3,7 @@ name: Build RUBY Launcher
 on:
   workflow_dispatch:
   push:
-    branches: [ruby-launcher]
+    branches: [ruby-launcher, ruby-all-versions-required-updates]
     tags: ["launcher-v*"]
     paths:
       - "launcher/**"
