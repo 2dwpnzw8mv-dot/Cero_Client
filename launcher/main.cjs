@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs");
 const fsp = fs.promises;
 const path = require("node:path");
@@ -46,8 +47,23 @@ function createWindow() {
   });
   win.once("ready-to-show", () => win.show());
   win.loadFile("index.html");
+  win.webContents.once("did-finish-load", () => {
+    if (app.isPackaged) autoUpdater.checkForUpdates().catch(error => sendUpdateStatus("error", error.message));
+  });
 }
 app.whenReady().then(createWindow);
+
+function sendUpdateStatus(status, detail = "") {
+  if (win && !win.isDestroyed()) win.webContents.send("updates:status", { status, detail });
+}
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.on("checking-for-update", () => sendUpdateStatus("checking"));
+autoUpdater.on("update-available", info => sendUpdateStatus("available", `Version ${info.version} found. Downloading in the background…`));
+autoUpdater.on("update-not-available", () => sendUpdateStatus("current", "You are running the latest version."));
+autoUpdater.on("download-progress", progress => sendUpdateStatus("downloading", `Downloading update: ${Math.round(progress.percent)}%`));
+autoUpdater.on("update-downloaded", info => sendUpdateStatus("downloaded", `Version ${info.version} is ready. Restart to install.`));
+autoUpdater.on("error", error => sendUpdateStatus("error", error.message));
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
@@ -117,3 +133,11 @@ ipcMain.handle("link:open", (_e, url) => {
   if (allowed.includes(url)) return shell.openExternal(url);
   return false;
 });
+
+
+ipcMain.handle("updates:check", async () => {
+  if (!app.isPackaged) return { status: "dev", detail: "Updates are available in the installed app." };
+  try { await autoUpdater.checkForUpdates(); return { status: "checking", detail: "Checking for launcher updates…" }; }
+  catch (error) { return { status: "error", detail: error.message }; }
+});
+ipcMain.handle("updates:install", () => { if (app.isPackaged) autoUpdater.quitAndInstall(false, true); });
