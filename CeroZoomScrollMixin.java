@@ -18,7 +18,7 @@ public abstract class CeroZoomScrollMixin {
     private void cero$adjustZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
         if (CeroClient.zoomKey != null && CeroClient.zoomKey.isPressed() && client.currentScreen == null && vertical != 0.0) {
             int currentStep = Math.round(CeroClient.zoomTargetMultiplier);
-            int nextStep = Math.max(1, Math.min(4, currentStep + (vertical > 0 ? 1 : -1)));
+            int nextStep = Math.max(1, Math.min(8, currentStep + (vertical > 0 ? 1 : -1)));
             CeroClient.zoomTargetMultiplier = nextStep;
             ci.cancel();
         }
