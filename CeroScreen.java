@@ -244,7 +244,19 @@ public final class CeroScreen extends Screen {
                 || vm.contains("dalvik") || vm.contains("art")) {
             return false;
         }
-        return os.contains("windows") || os.contains("mac") || os.contains("linux");
+        if (!(os.contains("windows") || os.contains("mac") || os.contains("linux"))) return false;
+
+        // Some mobile launchers report iOS as "Mac OS X" and ship a reduced
+        // GLFW shim. Check the actual runtime API before invoking desktop-only
+        // window management methods, otherwise the client crashes with
+        // NoSuchMethodError during its first tick.
+        try {
+            GLFW.class.getMethod("glfwSetWindowAspectRatio", long.class, int.class, int.class);
+            GLFW.class.getMethod("glfwSetWindowSize", long.class, int.class, int.class);
+            return true;
+        } catch (NoSuchMethodException | LinkageError unavailable) {
+            return false;
+        }
     }
 
     static void applyAspectRatioPreset() {
