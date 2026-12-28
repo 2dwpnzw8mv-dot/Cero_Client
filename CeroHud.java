@@ -128,7 +128,7 @@ public final class CeroHud {
         renderCustomCrosshair(context);
 
         if (CeroClient.zoomMultiplier > 1.01F) {
-            int value = Math.max(1, Math.min(4, Math.round(CeroClient.zoomMultiplier)));
+            int value = Math.max(1, Math.min(8, Math.round(CeroClient.zoomMultiplier)));
             String zoomLabel = value + "x";
             int centerX = client.getWindow().getScaledWidth() / 2;
             int centerY = client.getWindow().getScaledHeight() / 2;
