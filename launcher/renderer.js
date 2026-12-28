@@ -18,7 +18,27 @@ $("manage-mods")?.addEventListener("click",()=>showPage("mods"));
 $("quick-mods")?.addEventListener("click",()=>showPage("mods"));
 $("quick-folder")?.addEventListener("click",()=>window.ruby.openFolder());
 $("open-folder")?.addEventListener("click",()=>window.ruby.openFolder());
-$("launch-info")?.addEventListener("click",()=>toast("Game launching is not available in this build yet."));
+$("launch-info")?.addEventListener("click",()=>toast("Game launching is not ready: Minecraft installation and Microsoft sign-in are not configured."));
+$("create-instance")?.addEventListener("click",async()=>{
+  const button=$("create-instance"); button.disabled=true; button.textContent="CREATING…";
+  try { const result=await window.ruby.createInstance({name:$("instance-name").value.trim(),minecraftVersion:$("instance-version").value,loader:$("instance-loader").value}); $("instance-name").value=""; toast("Created "+result.name+" and installed "+result.rubyRelease); await refreshInstances(); }
+  catch(error){toast(error.message);} finally{button.disabled=false;button.textContent="CREATE INSTANCE + INSTALL RUBY";}
+});
+$("refresh-instances")?.addEventListener("click",refreshInstances);
+async function refreshInstances(){
+  const list=$("instances-list"); if(!list)return;
+  try{
+    const instances=await window.ruby.listInstances(); list.replaceChildren();
+    if(!instances.length){list.textContent="No RUBY instances yet. Create one above.";return;}
+    for(const instance of instances){
+      const row=document.createElement("div");row.className="runtime-row";
+      const info=document.createElement("div");info.className="runtime-info";
+      const title=document.createElement("strong");title.textContent=instance.name;
+      const detail=document.createElement("small");detail.textContent="Minecraft "+instance.minecraftVersion+" · Fabric · RUBY "+(instance.rubyInstalled?"installed":"missing");
+      info.append(title,detail);const button=document.createElement("button");button.className="outline-btn";button.textContent="OPEN FOLDER";button.addEventListener("click",()=>window.ruby.openInstance(instance.name));row.append(info,button);list.append(row);
+    }
+  }catch(error){list.textContent="Could not load instances: "+error.message;}
+}
 $("open-releases")?.addEventListener("click",()=>window.ruby.openLink(releasesUrl));
 $("repo-link")?.addEventListener("click",()=>window.ruby.openLink(repoUrl));
 $("official-launcher")?.addEventListener("click",()=>window.ruby.openLink("https://www.minecraft.net/download"));
@@ -109,4 +129,4 @@ checkUpdatesButton?.addEventListener("click",async()=>{
   if(checkUpdatesButton.dataset.install==="true"){await window.ruby.installUpdate();return;}
   checkUpdatesButton.disabled=true;showUpdateStatus(await window.ruby.checkForUpdates());setTimeout(()=>{checkUpdatesButton.disabled=false;},2500);
 });
-(async()=>{try{const v=await window.ruby.getVersion();if($("launcher-version"))$("launcher-version").textContent=v;updateSettings(await window.ruby.getSettings());}catch(e){toast(e.message);}})();
+(async()=>{try{const v=await window.ruby.getVersion();if($("launcher-version"))$("launcher-version").textContent=v;updateSettings(await window.ruby.getSettings());refreshInstances();}catch(e){toast(e.message);}})();

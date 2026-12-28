@@ -87,6 +87,76 @@ ipcMain.handle("folder:choose", async () => {
   if (result.canceled || !result.filePaths[0]) return null;
   return writeSettings({ ...readSettings(), gameDir: path.resolve(result.filePaths[0]) });
 });
+
+const INSTANCES_DIR = () => path.join(readSettings().gameDir, "ruby-instances");
+function safeInstanceName(value) {
+  if (typeof value !== "string") throw new Error("Enter an instance name.");
+  const name = value.trim().replace(/[<>:"/\\|?*\x00-\x1F]/g, "-").replace(/[. ]+$/g, "").slice(0, 48);
+  if (!name || name === "." || name === "..") throw new Error("Enter a valid instance name.");
+  return name;
+}
+async function getLatestRubyJar() {
+  const response = await fetch("https://api.github.com/repos/SolarionDevs/Ruby-Client/releases?per_page=30", { headers: { accept: "application/vnd.github+json", "user-agent": "RUBY-Launcher" } });
+  if (!response.ok) throw new Error("Could not check RUBY Client releases (" + response.status + ").");
+  const releases = await response.json();
+  const release = releases.find(item => !item.draft && !item.prerelease && /^client-v\d+\.\d+\.\d+$/.test(item.tag_name));
+  const asset = release?.assets?.find(item => item.name === "RUBY-Client.jar");
+  if (!asset?.browser_download_url) throw new Error("No published RUBY Client mod build is available yet.");
+  return { url: asset.browser_download_url, tag: release.tag_name };
+}
+async function installRubyIntoInstance(instanceDir) {
+  const modsDir = path.join(instanceDir, "mods");
+  await fsp.mkdir(modsDir, { recursive: true });
+  const { url, tag } = await getLatestRubyJar();
+  const file = path.join(modsDir, "RUBY-Client.jar");
+  const temp = file + ".download";
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("RUBY Client download failed (" + response.status + ").");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length < 1000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("The downloaded RUBY mod file is invalid.");
+  await fsp.writeFile(temp, bytes);
+  await fsp.rename(temp, file);
+  return { file, tag };
+}
+async function listInstances() {
+  const root = INSTANCES_DIR();
+  await fsp.mkdir(root, { recursive: true });
+  const entries = await fsp.readdir(root, { withFileTypes: true });
+  const result = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    try {
+      const meta = JSON.parse(await fsp.readFile(path.join(root, entry.name, "ruby-instance.json"), "utf8"));
+      result.push({ name: entry.name, minecraftVersion: meta.minecraftVersion, loader: meta.loader, rubyInstalled: fs.existsSync(path.join(root, entry.name, "mods", "RUBY-Client.jar")) });
+    } catch {}
+  }
+  return result.sort((a, b) => a.name.localeCompare(b.name));
+}
+async function createInstance(data) {
+  const instanceName = safeInstanceName(data?.name);
+  const minecraftVersion = data?.minecraftVersion;
+  if (typeof minecraftVersion !== "string" || !/^\d+\.\d+(?:\.\d+)?(?:[-+][A-Za-z0-9.-]+)?$/.test(minecraftVersion)) throw new Error("Choose a valid Minecraft version.");
+  if (data?.loader !== "fabric") throw new Error("RUBY Client currently requires Fabric.");
+  const instanceDir = path.join(INSTANCES_DIR(), instanceName);
+  await fsp.mkdir(INSTANCES_DIR(), { recursive: true });
+  try { await fsp.access(instanceDir); throw new Error("An instance with that name already exists."); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  await fsp.mkdir(instanceDir, { recursive: true });
+  try {
+    const installed = await installRubyIntoInstance(instanceDir);
+    const metadata = { name: instanceName, minecraftVersion, loader: "fabric", rubyRelease: installed.tag, createdAt: new Date().toISOString() };
+    await fsp.writeFile(path.join(instanceDir, "ruby-instance.json"), JSON.stringify(metadata, null, 2), "utf8");
+    return { ...metadata, path: instanceDir, readyForLaunch: false, note: "RUBY is installed. Minecraft/Fabric installation and Microsoft sign-in are still required before launching." };
+  } catch (error) { await fsp.rm(instanceDir, { recursive: true, force: true }); throw error; }
+}
+ipcMain.handle("instances:list", () => listInstances());
+ipcMain.handle("instances:create", (_event, data) => createInstance(data));
+ipcMain.handle("instances:open", async (_event, name) => {
+  const instanceDir = path.join(INSTANCES_DIR(), safeInstanceName(name));
+  await fsp.access(instanceDir);
+  return shell.openPath(instanceDir);
+});
+
 ipcMain.handle("mods:list", () => listMods());
 ipcMain.handle("mods:refresh", async () => {
   await fsp.mkdir(modsPath(), { recursive: true });
