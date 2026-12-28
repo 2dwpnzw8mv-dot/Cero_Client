@@ -105,7 +105,7 @@ public final class CeroScreen extends Screen {
             }
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
-            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
+            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM"}[i] : TABS[i];
             c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF4A1B25);
@@ -161,9 +161,8 @@ public final class CeroScreen extends Screen {
             valueControl(c, cx, y + 200 + lift, cw, "VERTICAL", CeroConfig.viewModelY, a);
             valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
             valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
-        } else {
+        } else if (selectedTab == 5) {
             rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1D0B10, 14);
-            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF211016, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("CAMERA LOOKS AROUND WITHOUT TURNING YOUR PLAYER")), cx + 15, y + 119 + lift, 0xFFB7A5AA);
             c.drawTextWithShadow(textRenderer, retro(CeroClient.freelookKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 96 + lift, a);
@@ -177,6 +176,14 @@ public final class CeroScreen extends Screen {
             c.drawTextWithShadow(textRenderer, retro(CeroClient.openMenuKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 256 + lift, a);
             rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("EDIT KEYBINDS IN CONTROLS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
+        } else {
+            module(c, cx, y + 80 + lift, cw, "CUSTOM CROSSHAIR", "Replace the vanilla crosshair", CeroConfig.customCrosshair, a);
+            module(c, cx, y + 132 + lift, cw, "RED ON PLAYER", "Turn red while aiming at a player", CeroConfig.crosshairTargetColor, a);
+            setting(c, cx, y + 184 + lift, cw, "CROSSHAIR STYLE", new String[]{"PLUS", "DOT", "OPEN PLUS"}[CeroConfig.crosshairStyle], "CLICK TO CHANGE", a);
+            setting(c, cx, y + 241 + lift, cw, "CROSSHAIR COLOR", new String[]{"RUBY", "WHITE", "GREEN", "CYAN", "GOLD"}[CeroConfig.crosshairColor], "CLICK TO CHANGE", a);
+            intControl(c, cx, y + 298 + lift, cw, "SIZE", CeroConfig.crosshairSize, a);
+            intControl(c, cx, y + 355 + lift, cw, "THICKNESS", CeroConfig.crosshairThickness, a);
+            intControl(c, cx, y + 412 + lift, cw, "GAP", CeroConfig.crosshairGap, a);
         }
 
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
@@ -217,6 +224,17 @@ public final class CeroScreen extends Screen {
         rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
         c.drawTextWithShadow(textRenderer, retro(Text.literal(String.format(java.util.Locale.ROOT, "%.2f", value))), x + 13, y + 27, a);
+        int bx = x + w - 82;
+        rounded(c, bx, y + 10, 30, 30, 0xFF321018, 9);
+        rounded(c, bx + 38, y + 10, 30, 30, 0xFF5A202B, 9);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("-")), bx + 15, y + 19, 0xFFFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("+")), bx + 53, y + 19, 0xFFFFFFFF);
+    }
+
+    private void intControl(DrawContext c, int x, int y, int w, String title, int value, int a) {
+        rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(Integer.toString(value))), x + 13, y + 27, a);
         int bx = x + w - 82;
         rounded(c, bx, y + 10, 30, 30, 0xFF321018, 9);
         rounded(c, bx + 38, y + 10, 30, 30, 0xFF5A202B, 9);
@@ -362,8 +380,22 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = adjustValue(CeroConfig.viewModelScale, mx, cx + cw - 82, 0.5f, 1.5f, 0.05f);
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
+        } else if (selectedTab == 6 && mx >= cx && mx <= cx + cw) {
+            if (my >= y + 80 && my < y + 128) CeroConfig.customCrosshair = !CeroConfig.customCrosshair;
+            else if (my >= y + 132 && my < y + 180) CeroConfig.crosshairTargetColor = !CeroConfig.crosshairTargetColor;
+            else if (my >= y + 184 && my < y + 236) CeroConfig.crosshairStyle = (CeroConfig.crosshairStyle + 1) % 3;
+            else if (my >= y + 241 && my < y + 293) CeroConfig.crosshairColor = (CeroConfig.crosshairColor + 1) % 5;
+            else if (my >= y + 298 && my < y + 350) CeroConfig.crosshairSize = adjustInt(CeroConfig.crosshairSize, mx, cx + cw - 82, 2, 14);
+            else if (my >= y + 355 && my < y + 407) CeroConfig.crosshairThickness = adjustInt(CeroConfig.crosshairThickness, mx, cx + cw - 82, 1, 5);
+            else if (my >= y + 412 && my < y + 464) CeroConfig.crosshairGap = adjustInt(CeroConfig.crosshairGap, mx, cx + cw - 82, 0, 8);
+            else return super.mouseClicked(click, doubleClick);
+            CeroConfig.save(); return true;
         }
         return super.mouseClicked(click, doubleClick);
+    }
+
+    private int adjustInt(int value, double mouseX, int buttonX, int min, int max) {
+        return Math.max(min, Math.min(max, value + (mouseX < buttonX + 34 ? -1 : 1)));
     }
 
     private float adjustValue(float value, double mouseX, int buttonX, float min, float max, float step) {
