@@ -25,6 +25,7 @@ async function refreshMods(){try{const mods=await window.ruby.refreshMods();rend
 function renderMods(mods){
   $("mod-count").textContent=mods.filter(m=>m.enabled).length;
   $("mods-location").textContent="Folder: "+(window.currentGameDir||"Minecraft")+"/mods";
+  mods.sort((a,b)=>a.name.localeCompare(b.name));
   const list=$("mods-list");
   if(!mods.length){list.innerHTML='<div class="empty-state">No JAR mods found yet.<br>Choose <b>＋ ADD MODS</b> to add Fabric mods.</div>';return;}
   list.replaceChildren();
@@ -45,4 +46,4 @@ function updateSettings(s){
   $("full-game-path").textContent=s.gameDir;
   $("game-path-short").textContent=s.gameDir;
 }
-(async()=>{const s=await window.ruby.getSettings();updateSettings(s);await refreshMods();})();
+(async()=>{const s=await window.ruby.getSettings();updateSettings(s);})();
