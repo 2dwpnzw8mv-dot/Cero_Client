@@ -17,6 +17,9 @@ public interface CeroScreenAccessor {
     @Accessor("height")
     int ruby$getHeight();
 
+    @Accessor("children")
+    List<Element> ruby$getChildren();
+
     @Invoker("addDrawableChild")
     <T extends Element & Drawable & Selectable> T ruby$addDrawableChild(T drawableElement);
 }
