@@ -8,7 +8,7 @@ function showPage(name) {
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("page-title").textContent=({home:"Dashboard",mods:"Mod Manager",versions:"Game Versions",settings:"Settings"})[name]||"Dashboard";
   if(name==="mods") refreshMods();
-  if(name==="versions") loadVersions();
+  if(name==="versions"){loadVersions();loadRuntimes();}
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("win-min")?.addEventListener("click",()=>window.ruby.minimize());
@@ -46,7 +46,27 @@ function renderMods(mods){
   }
 }
 function updateSettings(s){window.currentGameDir=s.gameDir;$("full-game-path").textContent=s.gameDir;$("game-path-short").textContent=s.gameDir;}
-async function loadVersions(){
+
+async function loadRuntimes(){
+  const panel=$("runtime-list"); if(!panel||panel.dataset.loaded==="true")return;
+  panel.textContent="Checking installed Java runtimes…";
+  try{
+    const runtimes=await window.ruby.getRuntimes();panel.replaceChildren();
+    const intro=document.createElement("p");intro.className="catalog-note";intro.textContent="Install managed Eclipse Temurin JREs for Windows x64. Minecraft versions have different Java requirements; automatic selection will be connected to game launching.";panel.append(intro);
+    for(const runtime of runtimes){
+      const row=document.createElement("div");row.className="runtime-row";
+      const info=document.createElement("div");info.className="runtime-info";
+      const title=document.createElement("strong");title.textContent="Java "+runtime.feature;
+      const detail=document.createElement("small");detail.textContent=runtime.installed?"Installed · "+runtime.javaPath:"Not installed";
+      info.append(title,detail);
+      const button=document.createElement("button");button.className=runtime.installed?"ghost-btn":"outline-btn";button.textContent=runtime.installed?"INSTALLED":"INSTALL";button.disabled=runtime.installed;
+      button.addEventListener("click",async()=>{button.disabled=true;button.textContent="DOWNLOADING…";detail.textContent="Downloading and extracting runtime…";try{const result=await window.ruby.installRuntime(runtime.feature);detail.textContent="Installed · "+result.javaPath;button.textContent="INSTALLED";toast("Java "+runtime.feature+" installed.");}catch(e){detail.textContent=e.message;button.textContent="RETRY";button.disabled=false;}});
+      row.append(info,button);panel.append(row);
+    }
+    panel.dataset.loaded="true";
+  }catch(e){panel.textContent="Could not inspect Java runtimes: "+e.message;}
+}
+\nasync function loadVersions(){
   const list=$("version-list"); if(!list||list.dataset.loaded==="true")return;
   list.textContent="Loading Mojang's official version catalogue…";
   try{
