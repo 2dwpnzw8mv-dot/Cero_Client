@@ -1,23 +1,28 @@
 # RUBY Launcher
 
-RUBY Launcher desktop companion for Minecraft Java Edition. This branch adds a live Minecraft version catalogue and a required launcher-update gate.
+RUBY Launcher desktop companion for Minecraft Java Edition. This branch adds a live Minecraft version catalogue, managed Java runtime downloads and a required launcher-update gate.
 
 ## Implemented in this branch
 - Windows Electron desktop shell and local JAR mod management.
-- Fetches Mojang's official version manifest and lists the full catalogue returned by Mojang, including releases, snapshots, old beta/alpha entries and other published version types.
+- Fetches Mojang's official version manifest and lists the published version catalogue.
 - Checks GitHub Releases for launcher updates at startup in packaged builds.
-- When a newer launcher release is detected, displays a blocking required-update screen; the user can continue after the update is downloaded and installed.
-- Keeps launcher updates separate from Minecraft version catalogue updates.
-- Corrected the GitHub update feed to `SolarionDevs/Ruby-Client`.
-- Bumped launcher package version to 0.3.5.
+- When a newer launcher release is detected, displays a blocking required-update screen.
+- Installs Eclipse Temurin JRE packages for Windows x64: Java 8, 16, 17, 21 and 25.
+- Stores managed runtimes under the launcher's user-data directory and detects already-installed runtimes.
+- Correct GitHub update feed: `SolarionDevs/Ruby-Client`.
+- Launcher package version: 0.3.6.
 
-## Important current limitations
-The version catalogue is discovery only in this commit. It does **not** yet install every Minecraft version, resolve/download Java runtimes, install loaders, authenticate Microsoft accounts, or launch game instances. Those are required before claiming full end-to-end support for every Minecraft version. Runtime and mod-loader compatibility must be checked per selected version.
+## Runtime compatibility notes
+Common Minecraft Java runtime requirements include Java 8 for many older releases, Java 16 for Minecraft 1.17, Java 17 for 1.18 through 1.20.4, and Java 21 for 1.20.5 and newer. The correct runtime must ultimately be selected from the actual Minecraft version metadata, not just a broad version guess. Java 25 is listed as an available runtime, but is not automatically assigned to a Minecraft version by this branch.
 
-The required-update gate is activated when the configured GitHub release feed reports a newer release. A network/update-check failure is currently reported in Settings rather than treated as proof that an update exists.
+## Current limitations
+- Automatic runtime downloads currently support Windows x64 only. macOS, Linux, Windows ARM and mobile runtime management are not implemented here.
+- This branch can list Minecraft versions and install Java runtimes, but does not yet install Minecraft game files, resolve/install Fabric or other loaders, authenticate Microsoft accounts, or launch game instances.
+- Runtime installation uses Eclipse Adoptium's Temurin JRE distribution. Availability depends on the upstream API and network access.
+- A network/update-check failure is reported in Settings; it is not treated as proof that an update exists.
 
 ## Requirements and build
-- Windows 10/11
+- Windows 10/11 x64
 - Node.js 20+
 - `npm install`
 - `npm start` for development
