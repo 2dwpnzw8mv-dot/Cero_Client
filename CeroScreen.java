@@ -37,10 +37,44 @@ public final class CeroScreen extends Screen {
     private boolean compactLayout() { return width < 760 || height < 560; }
     private int railWidth() { return compactLayout() ? 126 : 190; }
     private int contentOffset() { return compactLayout() ? 140 : 216; }
-    private int panelX() { return Math.max(12, (width - Math.min(820, width - 24)) / 2); }
-    private int panelY() { return Math.max(12, (height - Math.min(500, height - 24)) / 2); }
-    private int panelW() { return Math.min(820, width - 24); }
-    private int panelH() { return Math.min(500, height - 24); }
+
+    private float selectedUiRatio() {
+        return switch (CeroConfig.uiAspectRatioMode) {
+            case 1 -> 16f / 9f;
+            case 2 -> 16f / 10f;
+            case 3 -> 4f / 3f;
+            case 4 -> 3f / 2f;
+            default -> 820f / 500f;
+        };
+    }
+
+    private int panelW() {
+        int maxW = Math.min(820, width - 24);
+        if (CeroConfig.uiAspectRatioMode == 0) return maxW;
+        if (width < height) {
+            float widthFactor = switch (CeroConfig.uiAspectRatioMode) {
+                case 1 -> 1.00f;
+                case 2 -> 0.97f;
+                case 3 -> 0.88f;
+                case 4 -> 0.93f;
+                default -> 1.00f;
+            };
+            return Math.max(1, Math.round(maxW * widthFactor));
+        }
+        int maxH = Math.min(500, height - 24);
+        float fitHeight = Math.min(maxH, maxW / selectedUiRatio());
+        return Math.max(1, Math.round(fitHeight * selectedUiRatio()));
+    }
+
+    private int panelH() {
+        int maxH = Math.min(500, height - 24);
+        if (CeroConfig.uiAspectRatioMode == 0 || width < height) return maxH;
+        int maxW = Math.min(820, width - 24);
+        return Math.max(1, Math.round(Math.min(maxH, maxW / selectedUiRatio())));
+    }
+
+    private int panelX() { return Math.max(12, (width - panelW()) / 2); }
+    private int panelY() { return Math.max(12, (height - panelH()) / 2); }
 
     @Override protected void init() { openedAt = System.currentTimeMillis(); closing = false; closingAt = 0L; }
 
