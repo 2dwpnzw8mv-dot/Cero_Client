@@ -43,6 +43,7 @@ public abstract class CeroLoadingScreenMixin {
         int edge = Math.max(22, Math.min(74, width / 9));
         drawRockWall(context, true, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
         drawRockWall(context, false, edge, height, crack, breakProgress, rebuild, shakeX, shakeY, now);
+        drawImpactEffects(context, width, height, now, phase, breakProgress);
 
         int panelWidth = Math.max(1, Math.min(250, width - 24));
         int left = (width - panelWidth) / 2 + shakeX;
@@ -68,6 +69,45 @@ public abstract class CeroLoadingScreenMixin {
         if (end > start) context.fill(start, trackY, end, trackY + 2, red);
     }
 
+
+    private void drawImpactEffects(DrawContext c, int width, int height, long now, int phase, float broken) {
+        // A short crimson flash and camera-like streak burst accent each rock-wall impact.
+        float flashPower = Math.max(0f, 1f - Math.abs(phase - 1660f) / 145f);
+        int flashAlpha = Math.round(flashPower * 58f);
+        if (flashAlpha > 0) c.fill(0, 0, width, height, (flashAlpha << 24) | 0x00FF344B);
+
+        if (broken > 0.05f) {
+            for (int i = 0; i < 18; i++) {
+                float delay = (i % 6) * 0.045f;
+                float p = clamp((broken - delay) / (1f - delay));
+                int y = Math.floorMod(i * 79 + (int)(now / (8 + i % 4)), Math.max(1, height));
+                int startX = (i % 2 == 0) ? 0 : width;
+                int travel = Math.round((24 + (i % 5) * 31) * p);
+                int x = startX == 0 ? travel : width - travel;
+                int length = 8 + i % 4 * 8;
+                if (startX == 0) c.fill(x, y, Math.min(width, x + length), y + 1, 0x99FF5262);
+                else c.fill(Math.max(0, x - length), y, x, y + 1, 0x99FF5262);
+            }
+        }
+
+        // Floating embers drift upward at different speeds; deterministic positions avoid per-frame allocation.
+        for (int i = 0; i < 30; i++) {
+            int x = Math.floorMod(i * 97 + (int)(now / (18 + i % 7)), Math.max(1, width));
+            int y = Math.floorMod(i * 61 - (int)(now / (9 + i % 5)), Math.max(1, height));
+            int size = 1 + i % 3;
+            int ember = i % 5 == 0 ? 0xFFFF9A72 : 0xCCFF4658;
+            c.fill(x - 2, y, x + size + 2, y + 1, 0x44FF394F);
+            c.fill(x, y, x + size, y + size, ember);
+        }
+
+        // Fine scanlines and edge falloff give the scene a more cinematic, layered finish.
+        for (int y = 3; y < height; y += 7) {
+            c.fill(0, y, width, y + 1, 0x10000000);
+        }
+        int vignette = Math.max(8, width / 18);
+        c.fillGradient(0, 0, vignette, height, 0x77050009, 0x00050009);
+        c.fillGradient(width - vignette, 0, width, height, 0x00050009, 0x77050009);
+    }
 
     private void drawRubySky(DrawContext c, int width, int height, long now, int sx, int sy) {
         c.fillGradient(0, 0, width, height, 0xFF7E101D, 0xFF100910);
