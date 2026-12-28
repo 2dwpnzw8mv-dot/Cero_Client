@@ -17,7 +17,9 @@ public final class CeroHud {
     }
 
     private static final Deque<Long> CLICKS = new ArrayDeque<>();
-    private static final Deque<Long> FRAME_TIMES = new ArrayDeque<>();
+    private static final long[] FRAME_SAMPLES = new long[120];
+    private static int frameSampleCount;
+    private static int frameSampleIndex;
     private static long frameTimeTotal;
     private static long lastFrameNanos;
     private static double lastFrameMillis;
@@ -27,6 +29,7 @@ public final class CeroHud {
     private static final int MUTED = 0xFFAAAAAA;
     private static final int PANEL = 0xB8101010;
     private static final int EDGE = 0xFF333333;
+    private static final boolean VOICE_CHAT_INSTALLED = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voicechat");
 
     private CeroHud() {}
 
@@ -54,17 +57,22 @@ public final class CeroHud {
             long elapsed = now - lastFrameNanos;
             if (elapsed > 0L && elapsed < 1_000_000_000L) {
                 lastFrameMillis = elapsed / 1_000_000.0;
-                FRAME_TIMES.addLast(elapsed);
+                if (frameSampleCount == FRAME_SAMPLES.length) {
+                    frameTimeTotal -= FRAME_SAMPLES[frameSampleIndex];
+                } else {
+                    frameSampleCount++;
+                }
+                FRAME_SAMPLES[frameSampleIndex] = elapsed;
                 frameTimeTotal += elapsed;
-                while (FRAME_TIMES.size() > 120) frameTimeTotal -= FRAME_TIMES.removeFirst();
+                frameSampleIndex = (frameSampleIndex + 1) % FRAME_SAMPLES.length;
             }
         }
         lastFrameNanos = now;
     }
 
     private static int averageFps() {
-        if (FRAME_TIMES.isEmpty()) return 0;
-        long average = frameTimeTotal / FRAME_TIMES.size();
+        if (frameSampleCount == 0) return 0;
+        long average = frameTimeTotal / frameSampleCount;
         return average <= 0L ? 0 : (int) Math.round(1_000_000_000.0 / average);
     }
 
@@ -179,9 +187,8 @@ public final class CeroHud {
     }
 
     private static void renderVoiceIndicator(DrawContext c, MinecraftClient mc) {
-        boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voicechat");
-        String label = installed ? "VOICE CHAT  •  MOD FOUND" : "VOICE CHAT  •  NOT INSTALLED";
-        int color = installed ? 0xFF70D9A1 : 0xFFFFB65F;
+        String label = VOICE_CHAT_INSTALLED ? "VOICE CHAT  •  MOD FOUND" : "VOICE CHAT  •  NOT INSTALLED";
+        int color = VOICE_CHAT_INSTALLED ? 0xFF70D9A1 : 0xFFFFB65F;
         int w = mc.textRenderer.getWidth(label) + 14;
         int x = 8;
         int y = mc.getWindow().getScaledHeight() - 48;
