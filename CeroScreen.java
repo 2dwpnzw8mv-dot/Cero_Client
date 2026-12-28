@@ -234,22 +234,33 @@ public final class CeroScreen extends Screen {
         return switch (id) { case 1 -> "16:9"; case 2 -> "16:10"; case 3 -> "4:3"; case 4 -> "21:9"; default -> "OFF"; };
     }
     private void applyAspectRatioPreset() {
-        if (CeroConfig.aspectRatioMode == 0) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         long handle = mc.getWindow().getHandle();
+        if (CeroConfig.aspectRatioMode == 0) {
+            GLFW.glfwSetWindowAspectRatio(handle, GLFW.GLFW_DONT_CARE, GLFW.GLFW_DONT_CARE);
+            return;
+        }
+        int numerator = switch (CeroConfig.aspectRatioMode) {
+            case 1 -> 16;
+            case 2 -> 16;
+            case 3 -> 4;
+            case 4 -> 21;
+            default -> 0;
+        };
+        int denominator = switch (CeroConfig.aspectRatioMode) {
+            case 1 -> 9;
+            case 2 -> 10;
+            case 3 -> 3;
+            case 4 -> 9;
+            default -> 0;
+        };
+        if (numerator <= 0 || denominator <= 0) return;
+
         int windowWidth = mc.getWindow().getWidth();
         if (windowWidth <= 0) return;
-        float ratio = switch (CeroConfig.aspectRatioMode) {
-            case 1 -> 16.0F / 9.0F;
-            case 2 -> 16.0F / 10.0F;
-            case 3 -> 4.0F / 3.0F;
-            case 4 -> 21.0F / 9.0F;
-            default -> 0.0F;
-        };
-        if (ratio > 0.0F) {
-            int targetHeight = Math.max(360, Math.round(windowWidth / ratio));
-            GLFW.glfwSetWindowSize(handle, windowWidth, targetHeight);
-        }
+        int targetHeight = Math.max(360, Math.round(windowWidth * (float) denominator / numerator));
+        GLFW.glfwSetWindowAspectRatio(handle, numerator, denominator);
+        GLFW.glfwSetWindowSize(handle, windowWidth, targetHeight);
     }
 
     @Override
