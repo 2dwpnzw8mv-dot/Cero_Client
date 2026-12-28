@@ -38,11 +38,19 @@ jobs:
             launcher/dist/latest.yml
           if-no-files-found: error
           retention-days: 14
+      - name: Read launcher version
+        id: launcher-version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Publish update files to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/launcher-v')
+        if: github.ref == 'refs/heads/ruby-launcher' || startsWith(github.ref, 'refs/tags/launcher-v')
         uses: softprops/action-gh-release@v2
         with:
-          name: RUBY Launcher ${{ github.ref_name }}
+          tag_name: launcher-v${{ steps.launcher-version.outputs.version }}
+          target_commitish: ruby-launcher
+          name: RUBY Launcher v${{ steps.launcher-version.outputs.version }}
           generate_release_notes: true
           files: |
             launcher/dist/*.exe
