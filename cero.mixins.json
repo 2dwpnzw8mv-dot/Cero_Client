@@ -13,7 +13,7 @@
     "CeroZoomScrollMixin",
     "CeroScreenAccessor",
     "CeroPauseMenuMixin",
-    "CeroLoadingScreenMixin"
+    "CeroLoadingScreenMixin",\n    "CeroCrosshairMixin"
   ],
   "injectors": {
     "defaultRequire": 1
