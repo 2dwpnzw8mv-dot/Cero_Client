@@ -16,5 +16,7 @@ contextBridge.exposeInMainWorld("ruby", {
   checkForUpdates: () => ipcRenderer.invoke("updates:check"),
   installUpdate: () => ipcRenderer.invoke("updates:install"),
   getVersionCatalog: () => ipcRenderer.invoke("versions:catalog"),
+  getRuntimes: () => ipcRenderer.invoke("runtimes:list"),
+  installRuntime: feature => ipcRenderer.invoke("runtimes:install", feature),
   onUpdateStatus: callback => ipcRenderer.on("updates:status", (_event, data) => callback(data))
 });
