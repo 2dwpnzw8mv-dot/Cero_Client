@@ -66,11 +66,11 @@ jobs:
 
           if [ "$CONCLUSION" = "success" ]; then
             TITLE="💎 RUBY BUILD PASSED"
-            COLOR=15158332
+            COLOR=5763719
             STATUS="**Build completed successfully.** Your build is ready."
           else
             TITLE="⚠️ RUBY BUILD ${CONCLUSION^^}"
-            COLOR=15158332
+            COLOR=15548997
             STATUS="**Build did not complete successfully.** Open the run to inspect the failure."
           fi
 
