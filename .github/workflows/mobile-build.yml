@@ -1,0 +1,49 @@
+name: Build RUBY Mobile Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ruby-all-versions-required-updates]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build Android debug APK
+        run: gradle -p mobile/android :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RUBY-Mobile-Android-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned iOS Simulator app
+        run: |
+          xcodebuild -project mobile/ios/RubyMobile.xcodeproj -scheme RubyMobile -sdk iphonesimulator -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Release-iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent RubyMobile.app RUBY-Mobile-iOS-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RUBY-Mobile-iOS-Simulator
+          path: build/Build/Products/Release-iphonesimulator/RUBY-Mobile-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
