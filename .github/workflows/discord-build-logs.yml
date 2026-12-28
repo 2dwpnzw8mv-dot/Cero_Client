@@ -113,6 +113,6 @@ jobs:
             }' > payload.json
 
           curl --fail --silent --show-error \
-            -F "payload_json=@payload.json;type=application/json" \
+            -F "payload_json=$(cat payload.json)" \
             -F "files[0]=@discord-build-logs.txt;filename=RUBY-build-logs.txt" \
             "$DISCORD_WEBHOOK_URL"
