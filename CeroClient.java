@@ -102,8 +102,8 @@ public final class CeroClient implements ClientModInitializer {
                 freelookChangedPerspective = false;
             }
             if (freelookActive) {
-                freelookRenderYaw = MathHelper.lerpAngleDegrees(0.32F, freelookRenderYaw, freelookYaw);
-                freelookRenderPitch = MathHelper.lerp(0.32F, freelookRenderPitch, freelookPitch);
+                freelookRenderYaw = MathHelper.lerpAngleDegrees(0.22F, freelookRenderYaw, freelookYaw);
+                freelookRenderPitch = MathHelper.lerp(0.22F, freelookRenderPitch, freelookPitch);
             }
             boolean zoomHeld = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
             zoomMultiplier = MathHelper.lerp(0.28F, zoomMultiplier, zoomHeld ? zoomTargetMultiplier : 1.0F);
