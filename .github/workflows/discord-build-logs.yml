@@ -26,8 +26,8 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$REPOSITORY/actions/runs/$RUN_ID/logs" \
-            -o logs.zip
-          unzip -oq logs.zip -d logs || true
+            -o logs.zip || true
+          if [ -f logs.zip ]; then unzip -oq logs.zip -d logs || true; fi
           find logs -type f -name '*.txt' -print0 | sort -z | xargs -0 -r cat > combined.log
           if [ -s combined.log ]; then
             tail -c 1400 combined.log > excerpt.txt
@@ -45,6 +45,10 @@ jobs:
           ACTOR: ${{ github.event.workflow_run.actor.login }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "Set the DISCORD_WEBHOOK_URL repository secret to enable Discord notifications."
+            exit 0
+          fi
           EXCERPT="$(cat excerpt.txt)"
           jq -n \
             --arg workflow "$WORKFLOW" \
