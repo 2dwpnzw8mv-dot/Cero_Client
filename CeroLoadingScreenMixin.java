@@ -1,63 +1,64 @@
 package gg.cero.client.mixin;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applies the RUBY crimson/obsidian theme while leaving vanilla progress UI unobstructed. */
+/** Adds a lightweight RUBY identity layer without covering vanilla world progress. */
 @Mixin(LevelLoadingScreen.class)
 public abstract class CeroLoadingScreenMixin {
     @Inject(method = "render(Lnet/minecraft/client/gui/DrawContext;IIF)V", at = @At("TAIL"))
     private void ruby$loadingBrand(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
+        if (width < 100 || height < 70) return;
+
         long time = System.currentTimeMillis();
+        int pulse = (int) (Math.sin(time / 300.0) * 2.0);
+        var renderer = MinecraftClient.getInstance().textRenderer;
 
-        // Lightweight RUBY loading frame and animated stone-breaking motif.
-        context.fillGradient(0, 0, width, 5, 0xFFFF394F, 0xFF711421);
-        context.fill(0, 5, 3, Math.max(5, height - 3), 0xAA6D1019);
-        context.fill(Math.max(0, width - 3), 5, width, Math.max(5, height - 3), 0xAA6D1019);
-        context.fill(3, Math.max(0, height - 3), Math.max(3, width - 3), height, 0xFF260A11);
+        // Thin frame: the vanilla loading progress remains visible and unobstructed.
+        context.fill(0, 0, width, 3, 0xFFFF394F);
+        context.fill(0, height - 2, width, height, 0xFF52131F);
+        context.fill(0, 3, 2, height - 2, 0xFF52131F);
+        context.fill(width - 2, 3, width, height - 2, 0xFF52131F);
 
-        int pulse = (int)(Math.sin(time / 260.0) * 2.0);
         context.fill(12, 12, 42 + pulse, 14, 0xFFFF596A);
         context.fill(12, 12, 14, 30, 0xFFFF596A);
-        context.fill(Math.max(12, width - 42 - pulse), 12, width - 12, 14, 0xFFFF596A);
-        context.fill(width - 14, 12, width - 12, 30, 0xFFFF596A);
+        context.drawTextWithShadow(renderer, Text.literal("RUBY CLIENT"), 19, 19, 0xFFFF596A);
+        context.drawTextWithShadow(renderer, Text.literal("LOADING RUBY CLIENT"), 12,
+                height - 19, 0xFFFF8994);
 
-        var renderer = MinecraftClient.getInstance().textRenderer;
-        context.drawTextWithShadow(renderer, Text.literal("RUBY"), 19, 19, 0xFFFFFFFF);
-        context.drawTextWithShadow(renderer, Text.literal("CLIENT"), 52, 19, 0xFFFF596A);
-
-        // A tiny block-cracking animation is drawn with a fixed number of
-        // rectangles so it remains cheap even on lower-end machines.
-        int centerX = width / 2;
-        int centerY = height / 2;
-        int blockSize = Math.max(28, Math.min(42, Math.min(width, height) / 12));
-        int bx = centerX - blockSize / 2;
-        int by = centerY - blockSize / 2;
-        int frame = (int)((time / 115L) % 8L);
+        // Compact stone-breaking loop on the right edge, away from vanilla progress text.
+        int blockSize = Math.max(24, Math.min(34, height / 5));
+        int bx = width - blockSize - 17;
+        int by = Math.max(38, (height - blockSize) / 2);
+        int frame = (int) ((time / 130L) % 8L);
         context.fill(bx, by, bx + blockSize, by + blockSize, 0xFF55545A);
         context.fill(bx + 3, by + 3, bx + blockSize - 3, by + blockSize - 3, 0xFF77747A);
-        context.fill(bx + 5, by + 6, bx + 12, by + 11, 0xFF918C91);
-        context.fill(bx + blockSize - 13, by + 8, bx + blockSize - 6, by + 14, 0xFF5D5A60);
-        context.fill(bx + 7, by + blockSize - 12, bx + 15, by + blockSize - 7, 0xFF66636A);
-        if (frame >= 1) context.fill(bx + blockSize / 2 - 1, by + 4, bx + blockSize / 2 + 1, by + blockSize / 2, 0xFF29272D);
-        if (frame >= 2) context.fill(bx + blockSize / 2, by + blockSize / 2 - 1, bx + blockSize - 5, by + blockSize / 2 + 1, 0xFF29272D);
-        if (frame >= 3) context.fill(bx + blockSize / 2 - 8, by + blockSize / 2, bx + blockSize / 2 - 6, by + blockSize - 5, 0xFF29272D);
-        if (frame >= 4) context.fill(bx + 5, by + blockSize / 2 + 5, bx + blockSize / 2 - 6, by + blockSize / 2 + 7, 0xFF29272D);
-        if (frame >= 6) {
-            context.fill(bx - 5, by + 5, bx, by + 10, 0xFF9A969D);
-            context.fill(bx + blockSize, by + blockSize - 10, bx + blockSize + 5, by + blockSize - 5, 0xFF9A969D);
+        context.fill(bx + 5, by + 6, bx + 11, by + 10, 0xFF918C91);
+        context.fill(bx + blockSize - 12, by + 7, bx + blockSize - 6, by + 12, 0xFF5D5A60);
+        context.fill(bx + 7, by + blockSize - 11, bx + 13, by + blockSize - 6, 0xFF66636A);
+        if (frame >= 1) context.fill(bx + blockSize / 2 - 1, by + 3, bx + blockSize / 2 + 1,
+                by + blockSize / 2, 0xFF29272D);
+        if (frame >= 2) context.fill(bx + blockSize / 2, by + blockSize / 2 - 1,
+                bx + blockSize - 4, by + blockSize / 2 + 1, 0xFF29272D);
+        if (frame >= 3) context.fill(bx + blockSize / 2 - 7, by + blockSize / 2,
+                bx + blockSize / 2 - 5, by + blockSize - 4, 0xFF29272D);
+        if (frame >= 4) context.fill(bx + 4, by + blockSize / 2 + 5,
+                bx + blockSize / 2 - 5, by + blockSize / 2 + 7, 0xFF29272D);
+
+        // Small debris flickers around the block in later crack stages.
+        if (frame >= 5) {
+            int shardY = (int) ((time / 70L) % Math.max(8, blockSize / 2));
+            context.fill(bx - 4, by + 4 + shardY, bx, by + 7 + shardY, 0xFFAAA5AB);
+            context.fill(bx + blockSize + 1, by + blockSize - 8 - shardY,
+                    bx + blockSize + 5, by + blockSize - 5 - shardY, 0xFFAAA5AB);
         }
-        context.drawCenteredTextWithShadow(renderer, Text.literal("LOADING RUBY CLIENT"),
-                centerX, by + blockSize + 14, 0xFFFF596A);
-        context.drawCenteredTextWithShadow(renderer, Text.literal("LOADING WORLD"),
-                centerX, by + blockSize + 28, 0xFFBFA8AD);
     }
 }
