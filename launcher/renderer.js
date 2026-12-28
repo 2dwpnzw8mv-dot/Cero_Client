@@ -6,12 +6,15 @@ function toast(message) { const el=$("toast"); el.textContent=message; el.classL
 function showPage(name) {
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  $("page-title").textContent=({home:"Overview",mods:"Mod Manager",versions:"Versions",settings:"Settings"})[name];
+  $("page-title").textContent=({home:"Dashboard",mods:"Mod Manager",versions:"Game Versions",settings:"Settings"})[name];
   if(name==="mods") refreshMods();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("manage-mods").addEventListener("click",()=>showPage("mods"));
+$("quick-mods").addEventListener("click",()=>showPage("mods"));
+$("quick-folder").addEventListener("click",()=>window.ruby.openFolder());
 $("open-folder").addEventListener("click",async()=>{await window.ruby.openFolder();});
+$("launch-info").addEventListener("click",()=>toast("Game launching is planned for a future launcher update."));
 $("open-releases").addEventListener("click",()=>window.ruby.openLink(releasesUrl));
 $("repo-link").addEventListener("click",()=>window.ruby.openLink(repoUrl));
 $("official-launcher").addEventListener("click",()=>window.ruby.openLink("https://www.minecraft.net/download"));
