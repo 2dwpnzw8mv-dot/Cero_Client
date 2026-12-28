@@ -3,7 +3,7 @@ name: Build RUBY Launcher
 on:
   workflow_dispatch:
   push:
-    branches: [ruby-launcher]
+    branches: [ruby-launcher, ruby-launcher-0.2.1-performance]
     paths:
       - "launcher/**"
       - ".github/workflows/launcher-build.yml"
