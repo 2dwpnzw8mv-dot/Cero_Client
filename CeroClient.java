@@ -35,6 +35,7 @@ public final class CeroClient implements ClientModInitializer {
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
+    private static Integer simulationDistanceBeforeBoost;
     private static CloudRenderMode cloudsBeforeBoost;
     private static Boolean entityShadowsBeforeBoost;
 
@@ -126,6 +127,13 @@ public final class CeroClient implements ClientModInitializer {
         } else if (!CeroConfig.lowEndMode && viewDistanceBeforeBoost != null) {
             client.options.getViewDistance().setValue(viewDistanceBeforeBoost);
             viewDistanceBeforeBoost = null;
+        }
+        if (CeroConfig.lowEndMode && simulationDistanceBeforeBoost == null) {
+            simulationDistanceBeforeBoost = client.options.getSimulationDistance().getValue();
+            client.options.getSimulationDistance().setValue(Math.min(simulationDistanceBeforeBoost, 4));
+        } else if (!CeroConfig.lowEndMode && simulationDistanceBeforeBoost != null) {
+            client.options.getSimulationDistance().setValue(simulationDistanceBeforeBoost);
+            simulationDistanceBeforeBoost = null;
         }
         if ((CeroConfig.disableClouds || CeroConfig.lowEndMode) && cloudsBeforeBoost == null) {
             cloudsBeforeBoost = client.options.getCloudRenderMode().getValue();
