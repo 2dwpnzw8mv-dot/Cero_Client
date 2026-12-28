@@ -3,7 +3,7 @@ name: Discord Build Logs
 on:
   workflow_run:
     workflows:
-      - Build CERO Client
+      - Build RUBY Client
       - Build RUBY Launcher
     types: [completed]
 
@@ -93,7 +93,7 @@ jobs:
                 author: {
                   name: $repo,
                   url: $repo,
-                  icon_url: "https://raw.githubusercontent.com/SolarionDevs/Cero_Client/main/launcher/assets/icon.png"
+                  icon_url: "https://raw.githubusercontent.com/SolarionDevs/Ruby-Client/main/src/main/resources/assets/cero/icon.png"
                 },
                 title: $title,
                 url: $run,
