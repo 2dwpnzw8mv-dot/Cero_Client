@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <title>RUBY Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="window-glow"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div class="brand-copy"><strong>RUBY</strong><small>CLIENT LAUNCHER</small></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav>
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Dashboard</span><b>01</b></button>
+        <button class="nav-item" data-page="mods"><span class="nav-icon">▦</span><span>Mod Manager</span></button>
+        <button class="nav-item" data-page="versions"><span class="nav-icon">◉</span><span>Game Versions</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-promo">
+        <div class="promo-orbit"></div>
+        <span class="eyebrow">THE RED SIDE</span>
+        <strong>MAKE IT<br><em>YOUR OWN.</em></strong>
+        <span class="promo-line"></span>
+        <small>RUBY CLIENT / JAVA</small>
+      </div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span>LOCAL PROFILE</span><b>READY</b></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>RUBY CLIENT</span><i>/</i><strong id="page-title">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="icon-btn" id="open-folder" title="Open game folder">↗</button>
+          <div class="profile-chip"><div class="avatar">R</div><div><strong>Local Profile</strong><small>OFFLINE MODE</small></div><span class="profile-caret">⌄</span></div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="welcome-row"><div><span class="eyebrow">YOUR GAME. YOUR RULES.</span><h1>Welcome to <em>RUBY.</em></h1><p>Your Minecraft setup, all in one place.</p></div><div class="build-tag"><span class="status-dot"></span> CLIENT STATUS <b>READY</b></div></div>
+        <div class="hero">
+          <div class="hero-grid"></div><div class="hero-noise"></div>
+          <div class="hero-content">
+            <div class="hero-kicker"><span></span> RUBY CLIENT / JAVA EDITION</div>
+            <h2>ENTER THE<br><em>RED SIDE.</em></h2>
+            <p>A cleaner way to manage your client.<br>Everything ready for your next session.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" id="launch-info" disabled title="Game launching is not available in this launcher build">PLAY <span>↗</span></button>
+              <button class="outline-btn" id="manage-mods">MANAGE MODS</button>
+            </div>
+            <small class="launch-note">GAME LAUNCHING · COMING IN A FUTURE BUILD</small>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="art-ring ring-a"></div><div class="art-ring ring-b"></div><div class="art-diamond"></div><div class="art-r">R</div><div class="art-flare"></div><div class="art-shard shard-a"></div><div class="art-shard shard-b"></div></div>
+          <div class="hero-index">01 <i>—</i> THE RED SIDE STARTS HERE</div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">AT A GLANCE</span><h2>Your setup</h2></div><span class="muted" id="game-path-short">Default game directory</span></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>INSTALLED MODS</span><b>▦</b></div><strong id="mod-count">—</strong><small>Detected in your mods folder</small></article>
+          <article class="stat-card"><div class="stat-top"><span>MINECRAFT VERSION</span><b>◉</b></div><strong>1.21.11</strong><small>RUBY target profile</small></article>
+          <article class="stat-card"><div class="stat-top"><span>CLIENT CHANNEL</span><b>⌁</b></div><strong>STABLE</strong><small>Fabric · Java 21</small></article>
+        </div>
+
+        <div class="lower-grid">
+          <section class="news-panel"><div class="panel-heading"><div><span class="eyebrow">WHAT'S HAPPENING</span><h2>Latest updates</h2></div><button class="text-btn" id="open-releases">ALL RELEASES ↗</button></div>
+            <article class="news-item"><div class="news-mark">R</div><div><span class="news-date">RUBY CLIENT · LATEST</span><strong>RUBY 1.3.4</strong><p>Menu polish, client improvements and continued UI work.</p></div><span class="news-arrow">↗</span></article>
+            <article class="news-item"><div class="news-mark dim">✦</div><div><span class="news-date">YOUR SETUP</span><strong>Keep your mods organized</strong><p>Enable or disable local JAR mods without deleting them.</p></div><span class="news-arrow">↗</span></article>
+          </section>
+          <section class="quick-panel"><span class="eyebrow">QUICK ACCESS</span><h2>Jump back in.</h2><button class="quick-link" id="quick-mods"><span>▦</span><div><strong>Mod Manager</strong><small>Manage installed mods</small></div><b>→</b></button><button class="quick-link" id="quick-folder"><span>↗</span><div><strong>Game directory</strong><small>Open your Minecraft folder</small></div><b>→</b></button></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-mods">
+        <div class="page-intro"><span class="eyebrow">FABRIC / LOCAL FILES</span><h1>Mod <em>Manager.</em></h1><p>Manage the JAR files in your selected Minecraft mods folder.</p><button class="primary-btn" id="add-mods">＋ ADD MODS</button></div>
+        <div class="toolbar"><span id="mods-location">Loading mods folder…</span><button class="ghost-btn" id="refresh-mods">↻ REFRESH</button></div>
+        <div id="mods-list" class="mods-list"><div class="empty-state">Loading your mods…</div></div>
+        <p class="note">Changes are made in your selected Minecraft <code>mods</code> folder. Only use mods compatible with your Minecraft and Fabric versions.</p>
+      </section>
+
+      <section class="page" id="page-versions">
+        <div class="page-intro"><span class="eyebrow">GAME PROFILE</span><h1>Game <em>Versions.</em></h1><p>Keep track of the version used by this RUBY setup.</p></div>
+        <article class="version-card"><div class="version-emblem">R</div><div class="version-info"><span class="pill"><i></i> CURRENT PROFILE</span><h2>Minecraft Java 1.21.11</h2><p>Fabric Loader · Java 21 · RUBY Client</p></div><div class="version-tag">ACTIVE</div></article>
+        <div class="callout"><strong>Version installation</strong><p>This launcher build detects and manages local mods. It does not yet install Minecraft versions, handle Microsoft sign-in, or launch the game. Use the official Minecraft Launcher to install or change game versions.</p><button class="outline-btn" id="official-launcher">OFFICIAL LAUNCHER ↗</button></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><span class="eyebrow">PREFERENCES</span><h1>Launcher <em>Settings.</em></h1><p>Configure which Minecraft directory RUBY manages.</p></div>
+        <div class="setting-row"><div><strong>Minecraft game directory</strong><p id="full-game-path">Loading…</p></div><button class="outline-btn" id="choose-folder">CHANGE FOLDER</button></div>
+        <div class="setting-row"><div><strong>Appearance</strong><p>Dark graphite / crimson theme</p></div><span class="theme-chip"><i></i> CRIMSON</span></div>
+        <div class="setting-row"><div><strong>About RUBY Launcher</strong><p>Desktop companion · Version 0.2.0</p></div><button class="ghost-btn" id="repo-link">VIEW SOURCE ↗</button></div>
+      </section>
+      <footer><span>RUBY CLIENT <b>◆</b> DESKTOP COMPANION</span><span>BUILT FOR THE RED SIDE</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
