@@ -74,10 +74,8 @@ public final class CeroHud {
         if (client.player == null || client.options.hudHidden) return;
 
         if (CeroClient.zoomMultiplier > 1.01F) {
-            float value = CeroClient.zoomMultiplier;
-            String zoomLabel = Math.abs(value - Math.round(value)) < 0.05F
-                    ? Math.round(value) + "x"
-                    : String.format(java.util.Locale.ROOT, "%.1fx", value);
+            int value = Math.max(1, Math.min(4, Math.round(CeroClient.zoomMultiplier)));
+            String zoomLabel = value + "x";
             int centerX = client.getWindow().getScaledWidth() / 2;
             int centerY = client.getWindow().getScaledHeight() / 2;
             int labelWidth = client.textRenderer.getWidth(zoomLabel) + 12;
