@@ -125,6 +125,7 @@ public final class CeroHud {
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
+        renderCustomCrosshair(context);
 
         if (CeroClient.zoomMultiplier > 1.01F) {
             int value = Math.max(1, Math.min(4, Math.round(CeroClient.zoomMultiplier)));
