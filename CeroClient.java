@@ -127,17 +127,17 @@ public final class CeroClient implements ClientModInitializer {
             client.options.getViewDistance().setValue(viewDistanceBeforeBoost);
             viewDistanceBeforeBoost = null;
         }
-        if (CeroConfig.disableClouds && cloudsBeforeBoost == null) {
+        if ((CeroConfig.disableClouds || CeroConfig.lowEndMode) && cloudsBeforeBoost == null) {
             cloudsBeforeBoost = client.options.getCloudRenderMode().getValue();
             client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        } else if (!CeroConfig.disableClouds && cloudsBeforeBoost != null) {
+        } else if (!(CeroConfig.disableClouds || CeroConfig.lowEndMode) && cloudsBeforeBoost != null) {
             client.options.getCloudRenderMode().setValue(cloudsBeforeBoost);
             cloudsBeforeBoost = null;
         }
-        if (CeroConfig.disableEntityShadows && entityShadowsBeforeBoost == null) {
+        if ((CeroConfig.disableEntityShadows || CeroConfig.lowEndMode) && entityShadowsBeforeBoost == null) {
             entityShadowsBeforeBoost = client.options.getEntityShadows().getValue();
             client.options.getEntityShadows().setValue(false);
-        } else if (!CeroConfig.disableEntityShadows && entityShadowsBeforeBoost != null) {
+        } else if (!(CeroConfig.disableEntityShadows || CeroConfig.lowEndMode) && entityShadowsBeforeBoost != null) {
             client.options.getEntityShadows().setValue(entityShadowsBeforeBoost);
             entityShadowsBeforeBoost = null;
         }
