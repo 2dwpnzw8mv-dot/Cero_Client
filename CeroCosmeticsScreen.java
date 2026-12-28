@@ -69,6 +69,9 @@ public final class CeroCosmeticsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY COSMETICS")), x + 34, y + 20, 0xFFF7F3FF);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("MAKE YOUR CLIENT FEEL LIKE YOURS")), x + 34, y + 41, 0xFFAAA5BC);
         c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  /  BACK")), x + w - 112, y + 27, 0xFFFF9AA8);
+        // Decorative RUBY banner motif for the cosmetics panel.
+        rounded(c, x + w - 164, y + 53, 104, 4, a, 2);
+        rounded(c, x + w - 164, y + 61, 76, 3, 0xFF6B2635, 2);
         c.fill(x + 20, y + 73, x + w - 20, y + 74, 0xFF4A1B25);
 
         int left = x + 24, top = y + 92, gap = 12;
