@@ -1,6 +1,7 @@
 package gg.cero.client.mixin;
 
 import gg.cero.client.CeroUiFeedback;
+import gg.cero.client.CeroConfig;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.SplashOverlay;
@@ -77,7 +78,7 @@ public abstract class CeroLoadingScreenMixin {
         if (flashAlpha > 0) c.fill(0, 0, width, height, (flashAlpha << 24) | 0x00FF344B);
 
         if (broken > 0.05f) {
-            for (int i = 0; i < 18; i++) {
+            for (int i = 0; i < (CeroConfig.lowEndMode ? 8 : 18); i++) {
                 float delay = (i % 6) * 0.045f;
                 float p = clamp((broken - delay) / (1f - delay));
                 int y = Math.floorMod(i * 79 + (int)(now / (8 + i % 4)), Math.max(1, height));
@@ -91,7 +92,7 @@ public abstract class CeroLoadingScreenMixin {
         }
 
         // Floating embers drift upward at different speeds; deterministic positions avoid per-frame allocation.
-        for (int i = 0; i < 30; i++) {
+        for (int i = 0; i < (CeroConfig.lowEndMode ? 8 : 30); i++) {
             int x = Math.floorMod(i * 97 + (int)(now / (18 + i % 7)), Math.max(1, width));
             int y = Math.floorMod(i * 61 - (int)(now / (9 + i % 5)), Math.max(1, height));
             int size = 1 + i % 3;
@@ -101,7 +102,7 @@ public abstract class CeroLoadingScreenMixin {
         }
 
         // Fine scanlines and edge falloff give the scene a more cinematic, layered finish.
-        for (int y = 3; y < height; y += 7) {
+        for (int y = 3; y < height; y += (CeroConfig.lowEndMode ? 14 : 7)) {
             c.fill(0, y, width, y + 1, 0x10000000);
         }
         int vignette = Math.max(8, width / 18);
@@ -114,7 +115,7 @@ public abstract class CeroLoadingScreenMixin {
         c.fillGradient(0, height / 8, width, height * 3 / 4, 0x99E52A3B, 0x0017070D);
 
         // Layered storm clouds drift across the crimson sky.
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < (CeroConfig.lowEndMode ? 5 : 9); i++) {
             int y = height / 7 + i * Math.max(9, height / 13) + sy / 2;
             int drift = Math.floorMod((int)(now / (34 + i * 4) + i * 113L), Math.max(1, width + 260)) - 130;
             int cloudW = Math.max(90, width / 2 + (i % 3) * 42);
