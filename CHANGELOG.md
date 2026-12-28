@@ -1,5 +1,10 @@
 # RUBY Client changelog
 
+## 1.3.15
+- Fixed the pause-menu disconnect action so it no longer shifts every vanilla pause button to the left.
+- Kept the disconnect action centered at the bottom of the pause menu.
+- Launcher dashboard now reports the current client release rather than the outdated 1.3.2 news entry.
+
 ## 1.3.14
 - Replaced the standard menu click sound with Minecraft's amethyst block-break sound at a lower pitch.
 - Hover feedback uses a slightly higher, still low-pitched amethyst break; button clicks use a deeper pitch.
