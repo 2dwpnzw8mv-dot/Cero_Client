@@ -6,7 +6,8 @@ import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
-import org.spongepowered.asm.mixin.gen.Invoker;\nimport java.util.List;
+import org.spongepowered.asm.mixin.gen.Invoker;
+import java.util.List;
 
 @Mixin(Screen.class)
 public interface CeroScreenAccessor {
