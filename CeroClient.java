@@ -28,6 +28,7 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile float zoomMultiplier = 1.0f;
     public static volatile float zoomTargetMultiplier = 2.0f;
     private static boolean previousAttackState;
+    private static boolean aspectRatioInitialized;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
@@ -68,6 +69,10 @@ public final class CeroClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!aspectRatioInitialized && client.getWindow() != null && client.getWindow().getHandle() != 0L) {
+                CeroScreen.applyAspectRatioPreset();
+                aspectRatioInitialized = true;
+            }
             while (openMenuKey.wasPressed()) {
                 client.setScreen(new CeroScreen());
             }
