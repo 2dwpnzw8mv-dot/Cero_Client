@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [ruby-launcher]
+    tags: ["launcher-v*"]
     paths:
       - "launcher/**"
       - ".github/workflows/launcher-build.yml"
+
+permissions:
+  contents: write
 
 jobs:
   windows-installer:
@@ -25,10 +29,23 @@ jobs:
         run: npm install
       - name: Build Windows installer
         run: npm run dist
-      - name: Upload installer
+      - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: RUBY-Launcher-Windows-Installer
-          path: launcher/dist/*.exe
+          path: |
+            launcher/dist/*.exe
+            launcher/dist/latest.yml
           if-no-files-found: error
           retention-days: 14
+      - name: Publish update files to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/launcher-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: RUBY Launcher ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            launcher/dist/*.exe
+            launcher/dist/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

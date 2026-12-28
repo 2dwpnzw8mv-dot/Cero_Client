@@ -25,6 +25,7 @@ async function refreshMods(){try{const mods=await window.ruby.refreshMods();rend
 function renderMods(mods){
   $("mod-count").textContent=mods.filter(m=>m.enabled).length;
   $("mods-location").textContent="Folder: "+(window.currentGameDir||"Minecraft")+"/mods";
+  mods.sort((a,b)=>a.name.localeCompare(b.name));
   const list=$("mods-list");
   if(!mods.length){list.innerHTML='<div class="empty-state">No JAR mods found yet.<br>Choose <b>＋ ADD MODS</b> to add Fabric mods.</div>';return;}
   list.replaceChildren();
@@ -45,4 +46,20 @@ function updateSettings(s){
   $("full-game-path").textContent=s.gameDir;
   $("game-path-short").textContent=s.gameDir;
 }
-(async()=>{const s=await window.ruby.getSettings();updateSettings(s);await refreshMods();})();
+(async()=>{const s=await window.ruby.getSettings();updateSettings(s);})();
+
+const updateStatus = $("update-status");
+const checkUpdatesButton = $("check-updates");
+function showUpdateStatus(data) {
+  if (!updateStatus) return;
+  const labels = { checking: "Checking GitHub Releases…", available: data.detail, downloading: data.detail, downloaded: data.detail, current: data.detail, error: "Update check failed: " + data.detail, dev: data.detail };
+  updateStatus.textContent = labels[data.status] || data.detail || "Update status unavailable.";
+  if (data.status === "downloaded") { checkUpdatesButton.textContent = "RESTART & UPDATE"; checkUpdatesButton.dataset.install = "true"; }
+}
+window.ruby.onUpdateStatus(showUpdateStatus);
+checkUpdatesButton?.addEventListener("click", async () => {
+  if (checkUpdatesButton.dataset.install === "true") { await window.ruby.installUpdate(); return; }
+  checkUpdatesButton.disabled = true;
+  showUpdateStatus(await window.ruby.checkForUpdates());
+  setTimeout(() => { checkUpdatesButton.disabled = false; }, 2500);
+});

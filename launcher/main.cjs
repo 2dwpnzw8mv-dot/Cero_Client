@@ -1,67 +1,127 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs");
+const fsp = fs.promises;
 const path = require("node:path");
 
 let win;
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
 function readSettings() {
-  try { return JSON.parse(fs.readFileSync(settingsPath(), "utf8")); }
-  catch { return { gameDir: path.join(app.getPath("appData"), ".minecraft"), accent: "crimson" }; }
+  try {
+    const saved = JSON.parse(fs.readFileSync(settingsPath(), "utf8"));
+    return { gameDir: path.resolve(saved.gameDir || path.join(app.getPath("appData"), ".minecraft")), accent: "crimson" };
+  } catch {
+    return { gameDir: path.join(app.getPath("appData"), ".minecraft"), accent: "crimson" };
+  }
 }
-function writeSettings(value) {
-  fs.mkdirSync(path.dirname(settingsPath()), { recursive: true });
-  fs.writeFileSync(settingsPath(), JSON.stringify(value, null, 2));
+async function writeSettings(value) {
+  const file = settingsPath();
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const temp = file + ".tmp";
+  await fsp.writeFile(temp, JSON.stringify(value, null, 2), "utf8");
+  await fsp.rename(temp, file);
   return value;
 }
 function modsPath() { return path.join(readSettings().gameDir, "mods"); }
-function listMods() {
+async function listMods() {
   const dir = modsPath();
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir, { withFileTypes: true })
-    .filter(x => x.isFile() && (x.name.endsWith(".jar") || x.name.endsWith(".jar.disabled")))
-    .map(x => ({ name: x.name, enabled: x.name.endsWith(".jar"), path: path.join(dir, x.name) }));
+  let entries;
+  try { entries = await fsp.readdir(dir, { withFileTypes: true }); }
+  catch (error) { if (error.code === "ENOENT") return []; throw error; }
+  return entries
+    .filter(entry => entry.isFile() && (entry.name.endsWith(".jar") || entry.name.endsWith(".jar.disabled")))
+    .map(entry => ({ name: entry.name, enabled: entry.name.endsWith(".jar") }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 620,
     backgroundColor: "#09090d", title: "RUBY Launcher",
-    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false }
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: true
+    }
   });
+  win.once("ready-to-show", () => win.show());
   win.loadFile("index.html");
+  win.webContents.once("did-finish-load", () => {
+    if (app.isPackaged) autoUpdater.checkForUpdates().catch(error => sendUpdateStatus("error", error.message));
+  });
 }
 app.whenReady().then(createWindow);
+
+function sendUpdateStatus(status, detail = "") {
+  if (win && !win.isDestroyed()) win.webContents.send("updates:status", { status, detail });
+}
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.on("checking-for-update", () => sendUpdateStatus("checking"));
+autoUpdater.on("update-available", info => sendUpdateStatus("available", `Version ${info.version} found. Downloading in the background…`));
+autoUpdater.on("update-not-available", () => sendUpdateStatus("current", "You are running the latest version."));
+autoUpdater.on("download-progress", progress => sendUpdateStatus("downloading", `Downloading update: ${Math.round(progress.percent)}%`));
+autoUpdater.on("update-downloaded", info => sendUpdateStatus("downloaded", `Version ${info.version} is ready. Restart to install.`));
+autoUpdater.on("error", error => sendUpdateStatus("error", error.message));
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
 ipcMain.handle("settings:get", () => readSettings());
-ipcMain.handle("settings:set", (_e, patch) => writeSettings({ ...readSettings(), ...patch }));
+ipcMain.handle("settings:set", async (_e, patch) => {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new Error("Invalid settings.");
+  const current = readSettings();
+  const next = { ...current };
+  if (typeof patch.gameDir === "string" && patch.gameDir.trim()) next.gameDir = path.resolve(patch.gameDir);
+  return writeSettings(next);
+});
 ipcMain.handle("folder:choose", async () => {
   const result = await dialog.showOpenDialog(win, { properties: ["openDirectory", "createDirectory"] });
   if (result.canceled || !result.filePaths[0]) return null;
-  return writeSettings({ ...readSettings(), gameDir: result.filePaths[0] });
+  return writeSettings({ ...readSettings(), gameDir: path.resolve(result.filePaths[0]) });
 });
 ipcMain.handle("mods:list", () => listMods());
-ipcMain.handle("mods:refresh", () => { fs.mkdirSync(modsPath(), { recursive: true }); return listMods(); });
-ipcMain.handle("mods:toggle", (_e, name) => {
-  const safe = path.basename(name);
+ipcMain.handle("mods:refresh", async () => {
+  await fsp.mkdir(modsPath(), { recursive: true });
+  return listMods();
+});
+ipcMain.handle("mods:toggle", async (_e, name) => {
+  if (typeof name !== "string" || path.basename(name) !== name) throw new Error("Invalid mod filename.");
+  const safe = name;
   const source = path.join(modsPath(), safe);
-  if (!fs.existsSync(source)) throw new Error("Mod file no longer exists.");
-  const targetName = safe.endsWith(".jar.disabled") ? safe.slice(0, -9) : safe + ".disabled";
-  fs.renameSync(source, path.join(modsPath(), targetName));
+  const targetName = safe.endsWith(".jar.disabled") ? safe.slice(0, -9) : safe.endsWith(".jar") ? safe + ".disabled" : null;
+  if (!targetName) throw new Error("Only JAR mods can be toggled.");
+  const target = path.join(modsPath(), targetName);
+  try { await fsp.rename(source, target); }
+  catch (error) { if (error.code === "ENOENT") throw new Error("Mod file no longer exists."); throw error; }
   return listMods();
 });
 ipcMain.handle("mods:add", async () => {
   const result = await dialog.showOpenDialog(win, { properties: ["openFile", "multiSelections"], filters: [{ name: "Minecraft mods", extensions: ["jar"] }] });
   if (result.canceled) return listMods();
-  fs.mkdirSync(modsPath(), { recursive: true });
+  await fsp.mkdir(modsPath(), { recursive: true });
   for (const file of result.filePaths) {
-    const target = path.join(modsPath(), path.basename(file));
-    if (path.resolve(file) !== path.resolve(target)) fs.copyFileSync(file, target);
+    const base = path.basename(file);
+    if (!base.toLowerCase().endsWith(".jar")) continue;
+    let target = path.join(modsPath(), base);
+    if (path.resolve(file) === path.resolve(target)) continue;
+    const ext = path.extname(base);
+    const stem = base.slice(0, -ext.length);
+    let suffix = 1;
+    while (true) {
+      try {
+        await fsp.copyFile(file, target, fs.constants.COPYFILE_EXCL);
+        break;
+      } catch (error) {
+        if (error.code !== "EEXIST") throw error;
+        target = path.join(modsPath(), `${stem} (${suffix++})${ext}`);
+      }
+    }
   }
   return listMods();
 });
 ipcMain.handle("folder:open", async () => {
-  fs.mkdirSync(readSettings().gameDir, { recursive: true });
+  await fsp.mkdir(readSettings().gameDir, { recursive: true });
   return shell.openPath(readSettings().gameDir);
 });
 ipcMain.handle("link:open", (_e, url) => {
@@ -71,4 +131,13 @@ ipcMain.handle("link:open", (_e, url) => {
     "https://www.minecraft.net/download"
   ];
   if (allowed.includes(url)) return shell.openExternal(url);
+  return false;
 });
+
+
+ipcMain.handle("updates:check", async () => {
+  if (!app.isPackaged) return { status: "dev", detail: "Updates are available in the installed app." };
+  try { await autoUpdater.checkForUpdates(); return { status: "checking", detail: "Checking for launcher updates…" }; }
+  catch (error) { return { status: "error", detail: error.message }; }
+});
+ipcMain.handle("updates:install", () => { if (app.isPackaged) autoUpdater.quitAndInstall(false, true); });
