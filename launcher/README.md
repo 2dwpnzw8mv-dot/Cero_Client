@@ -1,32 +1,24 @@
 # RUBY Launcher
 
-A Windows desktop companion for RUBY Client, built with Electron.
+RUBY Launcher desktop companion for Minecraft Java Edition. This branch adds a live Minecraft version catalogue and a required launcher-update gate.
 
-## Current MVP
-- Dark crimson RUBY interface.
-- Reads the selected Minecraft game directory.
-- Lists local JAR mods.
-- Adds JAR files to the mods folder.
-- Enables/disables mods by renaming `.jar` to `.jar.disabled` (no deletion).
-- Opens the game folder, project repository, release page and official Minecraft download page.
-- Saves the selected game directory in the app's user-data folder.
+## Implemented in this branch
+- Windows Electron desktop shell and local JAR mod management.
+- Fetches Mojang's official version manifest and lists the full catalogue returned by Mojang, including releases, snapshots, old beta/alpha entries and other published version types.
+- Checks GitHub Releases for launcher updates at startup in packaged builds.
+- When a newer launcher release is detected, displays a blocking required-update screen; the user can continue after the update is downloaded and installed.
+- Keeps launcher updates separate from Minecraft version catalogue updates.
+- Corrected the GitHub update feed to `SolarionDevs/Ruby-Client`.
+- Bumped launcher package version to 0.3.5.
 
-## Requirements
+## Important current limitations
+The version catalogue is discovery only in this commit. It does **not** yet install every Minecraft version, resolve/download Java runtimes, install loaders, authenticate Microsoft accounts, or launch game instances. Those are required before claiming full end-to-end support for every Minecraft version. Runtime and mod-loader compatibility must be checked per selected version.
+
+The required-update gate is activated when the configured GitHub release feed reports a newer release. A network/update-check failure is currently reported in Settings rather than treated as proof that an update exists.
+
+## Requirements and build
 - Windows 10/11
-- Node.js 20 or newer
-
-## Run from source
-```powershell
-cd launcher
-npm install
-npm start
-```
-
-## Build a Windows installer
-```powershell
-npm run dist
-```
-The installer is written to `launcher/dist`.
-
-## Current limitations
-This is the first launcher MVP. It does not yet authenticate Microsoft accounts, install Minecraft versions, download Fabric loaders, or launch a game instance itself. Use the official Minecraft Launcher for sign-in and game installation. Only add mods from sources you trust and make sure they match your Minecraft/Fabric version.
+- Node.js 20+
+- `npm install`
+- `npm start` for development
+- `npm run dist` to build the Windows installer
