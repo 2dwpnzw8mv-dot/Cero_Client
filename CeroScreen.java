@@ -161,6 +161,7 @@ public final class CeroScreen extends Screen {
             valueControl(c, cx, y + 200 + lift, cw, "VERTICAL", CeroConfig.viewModelY, a);
             valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
             valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
+            valueControl(c, cx, y + 383 + lift, cw, "ANIMATION SPEED", CeroConfig.viewModelAnimationSpeed, a);
         } else if (selectedTab == 5) {
             rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1D0B10, 14);
             c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
@@ -390,6 +391,7 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = adjustValue(CeroConfig.viewModelY, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
             else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = adjustValue(CeroConfig.viewModelZ, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
             else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = adjustValue(CeroConfig.viewModelScale, mx, cx + cw - 82, 0.5f, 1.5f, 0.05f);
+            else if (my >= y + 383 && my < y + 435) CeroConfig.viewModelAnimationSpeed = adjustValue(CeroConfig.viewModelAnimationSpeed, mx, cx + cw - 82, 0.25f, 3.0f, 0.25f);
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         } else if (selectedTab == 6 && mx >= cx && mx <= cx + cw) {
