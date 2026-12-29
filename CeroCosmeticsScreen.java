@@ -89,12 +89,14 @@ public final class CeroCosmeticsScreen extends Screen {
         }
 
         int bottomY = y + h - 58;
-        rounded(c, left, bottomY, colW, 38, CeroConfig.menuDecorations ? 0xFF4A1721 : 0xFF1B1C28, 10);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("AMBIENT DECORATIONS")), left + 12, bottomY + 13, 0xFFF2EEF9);
-        rounded(c, left + colW - 42, bottomY + 10, 30, 16, CeroConfig.menuDecorations ? a : 0xFF444451, 8);
-        rounded(c, left + colW + gap, bottomY, colW, 38, CeroConfig.animations ? 0xFF4A1721 : 0xFF1B1C28, 10);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("UI ANIMATIONS")), left + colW + gap + 12, bottomY + 13, 0xFFF2EEF9);
-        rounded(c, left + 2, bottomY + 34, 22, 2, a, 1);
+        rounded(c, left, bottomY, colW, 38, CeroConfig.showWings ? 0xFF4A1721 : 0xFF1B1C28, 10);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("WINGS")), left + 12, bottomY + 6, 0xFFF2EEF9);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(CeroConfig.showWings ? "EQUIPPED" : "OFF")), left + 12, bottomY + 21, CeroConfig.showWings ? a : 0xFF9995A8);
+        rounded(c, left + colW - 42, bottomY + 10, 30, 16, CeroConfig.showWings ? a : 0xFF444451, 8);
+        String[] headNames = {"NONE", "CHRISTMAS HAT", "ELF HAT", "REINDEER EARS"};
+        rounded(c, left + colW + gap, bottomY, colW, 38, CeroConfig.headCosmetic == 0 ? 0xFF1B1C28 : 0xFF4A1721, 10);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal("HEADWEAR")), left + colW + gap + 12, bottomY + 6, 0xFFF2EEF9);
+        c.drawTextWithShadow(textRenderer, retro(Text.literal(headNames[CeroConfig.headCosmetic])), left + colW + gap + 12, bottomY + 21, a);
         super.render(c, mouseX, mouseY, delta);
     }
 
@@ -116,10 +118,10 @@ public final class CeroCosmeticsScreen extends Screen {
         }
         int bottomY = y + h - 58;
         if (mx >= left && mx <= left + colW && my >= bottomY && my <= bottomY + 38) {
-            CeroConfig.menuDecorations = !CeroConfig.menuDecorations; CeroConfig.save(); return true;
+            CeroConfig.showWings = !CeroConfig.showWings; CeroConfig.save(); return true;
         }
         if (mx >= left + colW + gap && mx <= left + 2 * colW + gap && my >= bottomY && my <= bottomY + 38) {
-            CeroConfig.animations = !CeroConfig.animations; CeroConfig.save(); return true;
+            CeroConfig.headCosmetic = (CeroConfig.headCosmetic + 1) % 4; CeroConfig.save(); return true;
         }
         return super.mouseClicked(click, doubleClick);
     }
