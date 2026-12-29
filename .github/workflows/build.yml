@@ -35,7 +35,11 @@ jobs:
           mv fabric.mod.json src/main/resources/
           mv cero.mixins.json src/main/resources/
       - name: Migrate intermediary source names to Yarn
-        run: gradle migrateMappings --mappings "${{ env.MINECRAFT_YARN_MAPPINGS }}" --input src/main/java --output src/main/java --overrideInputsIHaveABackup --no-daemon
+        run: |
+          gradle migrateMappings -PuseIntermediaryMappings --mappings "${{ env.MINECRAFT_YARN_MAPPINGS }}" --input src/main/java --output remappedSrc --no-daemon
+          rm -rf src/main/java
+          mkdir -p src/main/java
+          cp -R remappedSrc/. src/main/java/
         env:
           MINECRAFT_YARN_MAPPINGS: 1.21.11+build.4
       - name: Build RUBY Client
