@@ -15,6 +15,7 @@ public final class CeroHudEditorScreen extends Screen {
 
     private int dragging = -1;
     private int offsetX, offsetY;
+    private double dragMouseX, dragMouseY;
 
     public CeroHudEditorScreen() { super(retro(Text.literal("CERO HUD Editor"))); }
 
@@ -44,6 +45,8 @@ public final class CeroHudEditorScreen extends Screen {
                     || (i == 3 && !CeroConfig.showArmor)) continue;
             int color = dragging == i ? 0xAAFF394F : 0x66FF394F;
             c.fill(b[0] - 5, b[1] - 5, b[0] + b[2] + 5, b[1] + b[3] + 5, dragging == i ? 0x25FF394F : 0x12FF394F);
+            String widgetName = switch (i) { case 0 -> "STATS"; case 1 -> "COORDINATES"; case 2 -> "KEYSTROKES"; default -> "ARMOR"; };
+            c.drawTextWithShadow(textRenderer, retro(Text.literal(widgetName)), b[0] + 4, Math.max(4, b[1] - 15), 0xFFFFA0AA);
             c.fill(b[0] - 3, b[1] - 3, b[0] + b[2] + 3, b[1] + b[3] + 3, color);
             c.fill(b[0] - 2, b[1] - 2, b[0] + b[2] + 2, b[1], color);
             c.fill(b[0] - 2, b[1] + b[3], b[0] + b[2] + 2, b[1] + b[3] + 2, color);
@@ -61,7 +64,7 @@ public final class CeroHudEditorScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int[] b = CeroHud.bounds(mc, i);
             if (mx >= b[0] - 4 && mx <= b[0] + b[2] + 4 && my >= b[1] - 4 && my <= b[1] + b[3] + 4) {
-                dragging = i; offsetX = mx - b[0]; offsetY = my - b[1]; return true;
+                dragging = i; offsetX = mx - b[0]; offsetY = my - b[1]; dragMouseX = mx; dragMouseY = my; return true;
             }
         }
         return true;
@@ -70,8 +73,12 @@ public final class CeroHudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         if (dragging >= 0) {
-            int x = Math.max(0, Math.min(width - 20, (int)click.x() - offsetX));
-            int y = Math.max(0, Math.min(height - 15, (int)click.y() - offsetY));
+            // Screen receives the original Click object during a drag on current Minecraft versions.
+            // Accumulate the per-frame drag deltas instead of reusing its stale press coordinates.
+            dragMouseX += deltaX;
+            dragMouseY += deltaY;
+            int x = Math.max(0, Math.min(width - 20, (int)Math.round(dragMouseX) - offsetX));
+            int y = Math.max(0, Math.min(height - 15, (int)Math.round(dragMouseY) - offsetY));
             CeroHud.moveWidget(dragging, x, y);
             return true;
         }
