@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameMenuScreen.class)
 public abstract class CeroPauseMenuMixin {
-    @Inject(method = "render(Lnet/minecraft/client/gui/DrawContext;IIF)V", at = @At("HEAD"))
+    @Inject(method = "render(Lnet/minecraft/client/gui/DrawContext;IIF)V", at = @At("TAIL"))
     private void ruby$applyMainMenuTheme(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
