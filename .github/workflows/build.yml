@@ -3,7 +3,7 @@ name: Build RUBY Client
 on:
   workflow_dispatch:
   push:
-    branches: [main, ruby-launcher, ruby-all-versions-required-updates]
+    branches: [main, ruby-launcher, ruby-all-versions-required-updates, ruby-2.0.0-import]
 
 jobs:
   build:
@@ -23,6 +23,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
+
+      - name: Apply RUBY 2.0.0 patch
+        run: git apply --binary ruby-2.0.0.patch
 
       - name: Fix source folders
         run: |
