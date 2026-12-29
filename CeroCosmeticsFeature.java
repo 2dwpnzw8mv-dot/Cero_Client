@@ -20,7 +20,11 @@ import net.minecraft.util.math.RotationAxis;
 
 /** Client-side holiday cosmetics, drawn as flat-coloured boxes on your own player model. */
 public final class CeroCosmeticsFeature extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
-    private static final RenderLayer LAYER = RenderLayers.entityCutoutNoCull(Identifier.of("cero", "textures/white.png"));
+    /** Defer render-layer creation until the first actual render, after renderer startup. */
+    private static final class Layers {
+        private static final RenderLayer COSMETIC = RenderLayers.entityCutoutNoCull(
+                Identifier.of("cero", "textures/white.png"));
+    }
 
     private CeroCosmeticsFeature(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
         super(context);
@@ -63,7 +67,7 @@ public final class CeroCosmeticsFeature extends FeatureRenderer<PlayerEntityRend
                             float ax, float ay, float az, float bx, float by, float bz, int color) {
         float x0 = Math.min(ax, bx) / 16F, x1 = Math.max(ax, bx) / 16F;
         float y0 = ay / 16F, y1 = by / 16F, z0 = az / 16F, z1 = bz / 16F;
-        q.submitCustom(m, LAYER, (entry, v) -> {
+        q.submitCustom(m, Layers.COSMETIC, (entry, v) -> {
             quad(entry, v, light, color, 0, -1, 0, x0,y0,z0, x1,y0,z0, x1,y0,z1, x0,y0,z1);
             quad(entry, v, light, color, 0, 1, 0, x0,y1,z0, x0,y1,z1, x1,y1,z1, x1,y1,z0);
             quad(entry, v, light, color, 0, 0, -1, x0,y0,z0, x0,y1,z0, x1,y1,z0, x1,y0,z0);
