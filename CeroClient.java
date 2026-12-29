@@ -20,6 +20,7 @@ public final class CeroClient implements ClientModInitializer {
     public static KeyBinding openMenuKey;
     public static KeyBinding freelookKey;
     public static KeyBinding zoomKey;
+    public static KeyBinding emoteKey;
     public static volatile boolean freelookActive;
     public static volatile boolean zoomActive;
     private static Perspective freelookPreviousPerspective = Perspective.FIRST_PERSON;
@@ -79,6 +80,12 @@ public final class CeroClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_Z,
                 new KeyBinding.Category(Identifier.of("cero", "general"))
         ));
+        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cero.emote",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_B,
+                new KeyBinding.Category(Identifier.of("cero", "general"))
+        ));
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
@@ -103,6 +110,9 @@ public final class CeroClient implements ClientModInitializer {
             }
             while (openMenuKey.wasPressed()) {
                 client.setScreen(new CeroScreen());
+            }
+            while (emoteKey.wasPressed()) {
+                CeroEmotes.playNext();
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
