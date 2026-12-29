@@ -47,6 +47,9 @@ public final class CeroConfig {
     public static int hudCoordsX = -1, hudCoordsY = -1;
     public static int hudKeysX = -1, hudKeysY = -1;
     public static int hudArmorX = -1, hudArmorY = -1;
+    public static int hudInventoryX = -1, hudInventoryY = -1;
+    public static int hudPotionX = -1, hudPotionY = -1;
+    public static int hudVoiceX = -1, hudVoiceY = -1;
     public static boolean showVoiceIndicator = true;
     public static boolean customCrosshair = true;
     public static boolean crosshairTargetColor = true;
@@ -104,6 +107,12 @@ public final class CeroConfig {
             hudKeysY = integer(p, "hudKeysY", hudKeysY, -1, 10000);
             hudArmorX = integer(p, "hudArmorX", hudArmorX, -1, 10000);
             hudArmorY = integer(p, "hudArmorY", hudArmorY, -1, 10000);
+            hudInventoryX = integer(p, "hudInventoryX", hudInventoryX, -1, 10000);
+            hudInventoryY = integer(p, "hudInventoryY", hudInventoryY, -1, 10000);
+            hudPotionX = integer(p, "hudPotionX", hudPotionX, -1, 10000);
+            hudPotionY = integer(p, "hudPotionY", hudPotionY, -1, 10000);
+            hudVoiceX = integer(p, "hudVoiceX", hudVoiceX, -1, 10000);
+            hudVoiceY = integer(p, "hudVoiceY", hudVoiceY, -1, 10000);
             showVoiceIndicator = bool(p, "showVoiceIndicator", showVoiceIndicator);
             customCrosshair = bool(p, "customCrosshair", customCrosshair);
             crosshairTargetColor = bool(p, "crosshairTargetColor", crosshairTargetColor);
@@ -173,6 +182,9 @@ public final class CeroConfig {
         p.setProperty("hudCoordsX", Integer.toString(hudCoordsX)); p.setProperty("hudCoordsY", Integer.toString(hudCoordsY));
         p.setProperty("hudKeysX", Integer.toString(hudKeysX)); p.setProperty("hudKeysY", Integer.toString(hudKeysY));
         p.setProperty("hudArmorX", Integer.toString(hudArmorX)); p.setProperty("hudArmorY", Integer.toString(hudArmorY));
+        p.setProperty("hudInventoryX", Integer.toString(hudInventoryX)); p.setProperty("hudInventoryY", Integer.toString(hudInventoryY));
+        p.setProperty("hudPotionX", Integer.toString(hudPotionX)); p.setProperty("hudPotionY", Integer.toString(hudPotionY));
+        p.setProperty("hudVoiceX", Integer.toString(hudVoiceX)); p.setProperty("hudVoiceY", Integer.toString(hudVoiceY));
         p.setProperty("showVoiceIndicator", Boolean.toString(showVoiceIndicator));
         p.setProperty("customCrosshair", Boolean.toString(customCrosshair));
         p.setProperty("crosshairTargetColor", Boolean.toString(crosshairTargetColor));
