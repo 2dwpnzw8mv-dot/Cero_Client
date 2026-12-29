@@ -25,7 +25,9 @@ jobs:
           gradle-version: '9.2.0'
 
       - name: Apply RUBY 2.0.0 patch
-        run: git apply --binary ruby-2.0.0.patch
+        run: |
+          rm -f CeroLogo.java
+          git apply --binary ruby-2.0.0.patch
 
       - name: Fix source folders
         run: |
