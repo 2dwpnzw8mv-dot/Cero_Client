@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "gg.cero.client.mixin",
+  "refmap": "cero.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CeroSkyMixin",
@@ -9,7 +10,23 @@
     "CeroFreelookMouseMixin",
     "CeroFreelookCameraMixin",
     "CeroZoomMixin",
-    "CeroZoomScrollMixin"
+    "CeroZoomScrollMixin",
+    "CeroScreenAccessor",
+    "CeroPauseMenuMixin",
+    "CeroLoadingScreenMixin",
+    "CeroSplashOverlayMixin",
+    "CeroCrosshairMixin",
+    "CeroOverlayMixin",
+    "CeroSoundMixin",
+    "CeroParticleMixin",
+    "CeroFogMixin",
+    "CeroTabListMixin",
+    "CeroNameTagMixin",
+    "CeroThemeScreenMixin",
+    "CeroThemeButtonMixin",
+    "CeroThemeListMixin",
+    "CeroSwingMixin",
+    "CeroBadgeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

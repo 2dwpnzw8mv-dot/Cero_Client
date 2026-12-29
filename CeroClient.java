@@ -8,10 +8,12 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 public final class CeroClient implements ClientModInitializer {
@@ -20,19 +22,43 @@ public final class CeroClient implements ClientModInitializer {
     public static KeyBinding zoomKey;
     public static volatile boolean freelookActive;
     public static volatile boolean zoomActive;
+    private static Perspective freelookPreviousPerspective = Perspective.FIRST_PERSON;
+    private static boolean freelookChangedPerspective;
     public static volatile float freelookYaw;
     public static volatile float freelookPitch;
-    public static volatile float zoomMultiplier = 2.0f;
+    public static volatile float freelookRenderYaw;
+    public static volatile float freelookRenderPitch;
+    private static long freelookLastRenderNanos;
+
+    public static void updateFreelookRenderRotation() {
+        if (!freelookActive) return;
+        long now = System.nanoTime();
+        if (freelookLastRenderNanos == 0L) {
+            freelookLastRenderNanos = now;
+            return;
+        }
+        float deltaSeconds = Math.min(0.05f, Math.max(0.0f, (now - freelookLastRenderNanos) / 1_000_000_000.0f));
+        freelookLastRenderNanos = now;
+        float alpha = 1.0f - (float) Math.exp(-5.0f * deltaSeconds);
+        freelookRenderYaw = MathHelper.lerpAngleDegrees(alpha, freelookRenderYaw, freelookYaw);
+        freelookRenderPitch = MathHelper.lerp(alpha, freelookRenderPitch, freelookPitch);
+    }
+    public static volatile float zoomMultiplier = 1.0f;
+    public static volatile float zoomTargetMultiplier = 2.0f;
     private static boolean previousAttackState;
+    private static boolean aspectRatioInitialized;
     private static ParticlesMode particlesBeforeBoost;
     private static boolean particleBoostApplied;
     private static Integer viewDistanceBeforeBoost;
+    private static Integer simulationDistanceBeforeBoost;
     private static CloudRenderMode cloudsBeforeBoost;
     private static Boolean entityShadowsBeforeBoost;
 
     @Override
     public void onInitializeClient() {
         CeroConfig.load();
+        CeroCosmeticsFeature.register();
+        CeroBadges.register();
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cero.open_menu",
                 InputUtil.Type.KEYSYM,
@@ -63,21 +89,50 @@ public final class CeroClient implements ClientModInitializer {
             }
         });
 
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen menu && menu.shouldShowMenu()) {
+                client.execute(() -> { if (client.currentScreen == menu) client.setScreen(new CeroPauseScreen()); });
+            }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!aspectRatioInitialized && client.getWindow() != null && client.getWindow().getHandle() != 0L) {
+                CeroScreen.applyAspectRatioPreset();
+                aspectRatioInitialized = true;
+            }
             while (openMenuKey.wasPressed()) {
                 client.setScreen(new CeroScreen());
             }
             boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
-                // Camera yaw uses the opposite forward-axis convention from Entity yaw.
-                // The +180 offset keeps the initial freelook view facing forward.
-                freelookYaw = client.player.getYaw() + 180.0F;
+                // Freelook starts in the player's current forward direction.
+                // If the player is in first-person, force rear third-person for the
+                // entire freelook hold and restore first-person when it ends.
+                freelookPreviousPerspective = client.options.getPerspective();
+                freelookChangedPerspective = freelookPreviousPerspective == Perspective.FIRST_PERSON;
+                if (freelookChangedPerspective) {
+                    client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+                }
+                freelookYaw = client.player.getYaw();
                 freelookPitch = client.player.getPitch();
+                freelookRenderYaw = freelookYaw;
+                freelookRenderPitch = freelookPitch;
+                freelookLastRenderNanos = System.nanoTime();
                 freelookActive = true;
-            } else if (!freePressed) {
+            } else if (!freePressed && freelookActive) {
                 freelookActive = false;
+                freelookLastRenderNanos = 0L;
+                if (freelookChangedPerspective && client.options != null) {
+                    client.options.setPerspective(freelookPreviousPerspective);
+                }
+                freelookChangedPerspective = false;
             }
-            zoomActive = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
+            boolean zoomHeld = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
+            zoomMultiplier = MathHelper.lerp(0.28F, zoomMultiplier, zoomHeld ? zoomTargetMultiplier : 1.0F);
+            if (Math.abs(zoomMultiplier - (zoomHeld ? zoomTargetMultiplier : 1.0F)) < 0.01F) {
+                zoomMultiplier = zoomHeld ? zoomTargetMultiplier : 1.0F;
+            }
+            zoomActive = client.player != null && client.currentScreen == null && zoomMultiplier > 1.01F;
             updateClickCounter(client);
             updatePerformanceOptions(client);
         });
@@ -94,25 +149,32 @@ public final class CeroClient implements ClientModInitializer {
             client.options.getViewDistance().setValue(viewDistanceBeforeBoost);
             viewDistanceBeforeBoost = null;
         }
-        if (CeroConfig.disableClouds && cloudsBeforeBoost == null) {
+        if (CeroConfig.lowEndMode && simulationDistanceBeforeBoost == null) {
+            simulationDistanceBeforeBoost = client.options.getSimulationDistance().getValue();
+            client.options.getSimulationDistance().setValue(Math.min(simulationDistanceBeforeBoost, 4));
+        } else if (!CeroConfig.lowEndMode && simulationDistanceBeforeBoost != null) {
+            client.options.getSimulationDistance().setValue(simulationDistanceBeforeBoost);
+            simulationDistanceBeforeBoost = null;
+        }
+        if ((CeroConfig.disableClouds || CeroConfig.lowEndMode) && cloudsBeforeBoost == null) {
             cloudsBeforeBoost = client.options.getCloudRenderMode().getValue();
             client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        } else if (!CeroConfig.disableClouds && cloudsBeforeBoost != null) {
+        } else if (!(CeroConfig.disableClouds || CeroConfig.lowEndMode) && cloudsBeforeBoost != null) {
             client.options.getCloudRenderMode().setValue(cloudsBeforeBoost);
             cloudsBeforeBoost = null;
         }
-        if (CeroConfig.disableEntityShadows && entityShadowsBeforeBoost == null) {
+        if ((CeroConfig.disableEntityShadows || CeroConfig.lowEndMode) && entityShadowsBeforeBoost == null) {
             entityShadowsBeforeBoost = client.options.getEntityShadows().getValue();
             client.options.getEntityShadows().setValue(false);
-        } else if (!CeroConfig.disableEntityShadows && entityShadowsBeforeBoost != null) {
+        } else if (!(CeroConfig.disableEntityShadows || CeroConfig.lowEndMode) && entityShadowsBeforeBoost != null) {
             client.options.getEntityShadows().setValue(entityShadowsBeforeBoost);
             entityShadowsBeforeBoost = null;
         }
-        if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode) && !particleBoostApplied) {
+        if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode || CeroConfig.noParticles) && !particleBoostApplied) {
             particlesBeforeBoost = client.options.getParticles().getValue();
             client.options.getParticles().setValue(ParticlesMode.MINIMAL);
             particleBoostApplied = true;
-        } else if (!(CeroConfig.reduceParticles || CeroConfig.lowEndMode) && particleBoostApplied) {
+        } else if (!(CeroConfig.reduceParticles || CeroConfig.lowEndMode || CeroConfig.noParticles) && particleBoostApplied) {
             if (particlesBeforeBoost != null) {
                 client.options.getParticles().setValue(particlesBeforeBoost);
             }

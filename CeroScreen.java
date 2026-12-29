@@ -1,30 +1,51 @@
 package gg.cero.client;
 
-
-import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+
+/** Right Shift menu. Sized from the screen, with a clipped, scrollable list so nothing can overflow. */
 public final class CeroScreen extends Screen {
-    private static Text retro(Text text) {
-        return text;
-    }
+    private static final String[] TABS = {"HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM", "EXTRA"};
+    private static final int ROW = 51, CARD = 46, GAP = 5;
+    private String query = "";
+    private static int tab;
 
-    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS"};
-    private long openedAt;
-    private long closingAt;
-    private boolean closing;
-    private int selectedTab;
-    private float lastRenderScale = 1f;
+    /** step is true for -/+ rows. act receives -1 or +1. */
+    private record Entry(String title, Supplier<String> value, boolean step, IntConsumer act) {}
 
-    public CeroScreen() { super(retro(Text.literal("RUBY Client"))); }
+    private final List<Entry> rows = new ArrayList<>();
+    private int scroll;
+    private double dragged;
 
+    public CeroScreen() { super(Text.literal("RUBY Client")); }
+
+    private int panelW() { return Math.min(420, width - 12); }
+    private int panelH() { return Math.min(260, height - 12); }
+    private int left() { return (width - panelW()) / 2; }
+    private int top() { return (height - panelH()) / 2; }
+    private int listX() { return left() + 90; }
+    private int listY() { return top() + 32; }
+    private int listW() { return panelW() - 98; }
+    private int listH() { return panelH() - 40; }
+    private int tabH() { return Math.min(26, (panelH() - 30) / TABS.length); }
+    private int cols() { return Math.max(2, listW() / 96); }
+    private int cardW() { return (listW() - 6 - (cols() - 1) * GAP) / cols(); }
+    private int contentH() { return (rows.size() + cols() - 1) / cols() * ROW; }
+    private int maxScroll() { return Math.max(0, contentH() - listH()); }
     private int accent() {
         return switch (CeroConfig.accentTheme) {
             case 1 -> 0xFFFF7777;
@@ -34,283 +55,318 @@ public final class CeroScreen extends Screen {
         };
     }
 
-    private boolean compactLayout() { return width < 620 || height < 500; }
-    private int railWidth() { return compactLayout() ? 104 : 158; }
-    private int contentOffset() { return compactLayout() ? 122 : 184; }
-    private int panelX() { return Math.max(6, (width - Math.min(820, width - 12)) / 2); }
-    private int panelY() { return Math.max(8, (height - Math.min(500, height - 16)) / 2); }
-    private int panelW() { return Math.min(820, width - 12); }
-    private int panelH() { return Math.min(500, height - 12); }
+    @Override protected void init() { build(); }
 
-    @Override protected void init() { openedAt = System.currentTimeMillis(); closing = false; closingAt = 0L; }
+    private void toggle(String title, BooleanSupplier get, Consumer<Boolean> set) {
+        rows.add(new Entry(title, () -> get.getAsBoolean() ? "ON" : "OFF", false, d -> set.accept(!get.getAsBoolean())));
+    }
+    private void cycle(String title, Supplier<String> value, Runnable next) {
+        rows.add(new Entry(title, value, false, d -> next.run()));
+    }
+    private void stepper(String title, Supplier<String> value, IntConsumer act) {
+        rows.add(new Entry(title, value, true, act));
+    }
+    private static float nudge(float v, float by, float min, float max) {
+        return Math.max(min, Math.min(max, Math.round((v + by) * 100F) / 100F));
+    }
+    private static int clamp(int v, int min, int max) { return Math.max(min, Math.min(max, v)); }
+    private static String two(float v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
 
-    private void rounded(DrawContext c, int x, int y, int w, int h, int color, int r) {
-        if (w <= 0 || h <= 0) return;
-        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
-        c.fill(x + radius, y, x + w - radius, y + h, color);
-        c.fill(x, y + radius, x + w, y + h - radius, color);
-        for (int row = 0; row < radius; row++) {
-            int inset = (int)Math.ceil(radius - Math.sqrt(radius * radius - (radius - row - 0.5) * (radius - row - 0.5)));
-            c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
-            c.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
+    private void build() {
+        rows.clear();
+        if (query.isEmpty()) {
+            addTab(tab);
+        } else {
+            for (int i = 0; i < TABS.length; i++) addTab(i);
+            rows.removeIf(e -> !e.title().toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT)));
         }
+        scroll = Math.min(scroll, maxScroll());
+    }
+
+    private void addTab(int which) {
+        switch (which) {
+            case 0 -> {
+                cycle("EDIT HUD LAYOUT", () -> ">", () -> MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen()));
+                toggle("FPS counter", () -> CeroConfig.showFps, v -> CeroConfig.showFps = v);
+                toggle("Frame time", () -> CeroConfig.showFrameTime, v -> CeroConfig.showFrameTime = v);
+                toggle("Average FPS", () -> CeroConfig.showAverageFps, v -> CeroConfig.showAverageFps = v);
+                toggle("CPS counter", () -> CeroConfig.showCps, v -> CeroConfig.showCps = v);
+                toggle("Ping", () -> CeroConfig.showPing, v -> CeroConfig.showPing = v);
+                toggle("Keystrokes", () -> CeroConfig.showKeystrokes, v -> CeroConfig.showKeystrokes = v);
+                toggle("Space bar", () -> CeroConfig.showKeySpace, v -> CeroConfig.showKeySpace = v);
+                toggle("Mouse buttons", () -> CeroConfig.showKeyMouseButtons, v -> CeroConfig.showKeyMouseButtons = v);
+                toggle("Coordinates", () -> CeroConfig.showCoordinates, v -> CeroConfig.showCoordinates = v);
+                toggle("Armor status", () -> CeroConfig.showArmor, v -> CeroConfig.showArmor = v);
+            }
+            case 1 -> {
+                cycle("Cosmetics", () -> ">", () -> MinecraftClient.getInstance().setScreen(new CeroCosmeticsScreen(this)));
+                cycle("Accent color", () -> new String[]{"RUBY", "CRIMSON", "ROSE", "CHERRY"}[CeroConfig.accentTheme],
+                        () -> CeroConfig.accentTheme = (CeroConfig.accentTheme + 1) % 4);
+                cycle("Menu sky", () -> new String[]{"OBSIDIAN", "MIDNIGHT", "AURORA", "SUNSET"}[CeroConfig.menuSkyTheme],
+                        () -> CeroConfig.menuSkyTheme = (CeroConfig.menuSkyTheme + 1) % 4);
+                cycle("WORLD SKY", () -> new String[]{"NORMAL", "MIDNIGHT", "AURORA", "SUNSET", "CANDY", "RUBY", "PURPLE", "RAINBOW", "CUSTOM"}[CeroConfig.worldSky],
+                        () -> CeroConfig.worldSky = (CeroConfig.worldSky + 1) % 9);
+                stepper("Custom sky red", () -> "" + CeroConfig.skyRed, d -> CeroConfig.skyRed = clamp(CeroConfig.skyRed + d * 15, 0, 255));
+                stepper("Custom sky green", () -> "" + CeroConfig.skyGreen, d -> CeroConfig.skyGreen = clamp(CeroConfig.skyGreen + d * 15, 0, 255));
+                stepper("Custom sky blue", () -> "" + CeroConfig.skyBlue, d -> CeroConfig.skyBlue = clamp(CeroConfig.skyBlue + d * 15, 0, 255));
+                toggle("Menu particles", () -> CeroConfig.menuDecorations, v -> CeroConfig.menuDecorations = v);
+                toggle("Animations", () -> CeroConfig.animations, v -> CeroConfig.animations = v);
+                toggle("Compact HUD", () -> CeroConfig.compactHud, v -> CeroConfig.compactHud = v);
+                cycle("Aspect ratio", () -> new String[]{"OFF", "16:9", "16:10", "4:3", "21:9"}[CeroConfig.aspectRatioMode], () -> {
+                    CeroConfig.aspectRatioMode = (CeroConfig.aspectRatioMode + 1) % 5;
+                    applyAspectRatioPreset();
+                });
+            }
+            case 2 -> {
+                cycle("APPLY MAX FPS PRESET", () -> ">", CeroScreen::maxFps);
+                toggle("Low-end mode", () -> CeroConfig.lowEndMode, v -> CeroConfig.lowEndMode = v);
+                toggle("Minimal particles", () -> CeroConfig.reduceParticles, v -> CeroConfig.reduceParticles = v);
+                toggle("Clouds off", () -> CeroConfig.disableClouds, v -> CeroConfig.disableClouds = v);
+                toggle("Entity shadows off", () -> CeroConfig.disableEntityShadows, v -> CeroConfig.disableEntityShadows = v);
+                toggle("Voice status", () -> CeroConfig.showVoiceIndicator, v -> CeroConfig.showVoiceIndicator = v);
+                toggle("Fullbright", () -> CeroConfig.fullBright, v -> CeroConfig.fullBright = v);
+            }
+            case 3 -> {
+                toggle("Custom viewmodel", () -> CeroConfig.viewModelEnabled, v -> CeroConfig.viewModelEnabled = v);
+                stepper("Horizontal", () -> two(CeroConfig.viewModelX), d -> CeroConfig.viewModelX = nudge(CeroConfig.viewModelX, d * .05F, -1.5F, 1.5F));
+                stepper("Vertical", () -> two(CeroConfig.viewModelY), d -> CeroConfig.viewModelY = nudge(CeroConfig.viewModelY, d * .05F, -1.5F, 1.5F));
+                stepper("Depth", () -> two(CeroConfig.viewModelZ), d -> CeroConfig.viewModelZ = nudge(CeroConfig.viewModelZ, d * .05F, -1.5F, 1.5F));
+                stepper("Size", () -> two(CeroConfig.viewModelScale), d -> CeroConfig.viewModelScale = nudge(CeroConfig.viewModelScale, d * .05F, .5F, 1.5F));
+                stepper("Swing speed (slow/fast)", () -> two(CeroConfig.viewModelAnimationSpeed), d -> CeroConfig.viewModelAnimationSpeed = nudge(CeroConfig.viewModelAnimationSpeed, d * .25F, .25F, 3F));
+            }
+            case 4 -> {
+                Runnable controls = () -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    mc.setScreen(new OptionsScreen(this, mc.options));
+                };
+                cycle("Freelook (hold)", () -> CeroClient.freelookKey.getBoundKeyLocalizedText().getString(), controls);
+                cycle("Zoom (hold, scroll)", () -> CeroClient.zoomKey.getBoundKeyLocalizedText().getString(), controls);
+                cycle("Open this menu", () -> CeroClient.openMenuKey.getBoundKeyLocalizedText().getString(), controls);
+            }
+            case 5 -> {
+                toggle("Custom crosshair", () -> CeroConfig.customCrosshair, v -> CeroConfig.customCrosshair = v);
+                toggle("Red on player", () -> CeroConfig.crosshairTargetColor, v -> CeroConfig.crosshairTargetColor = v);
+                cycle("Style", () -> new String[]{"PLUS", "DOT", "OPEN PLUS"}[CeroConfig.crosshairStyle],
+                        () -> CeroConfig.crosshairStyle = (CeroConfig.crosshairStyle + 1) % 3);
+                cycle("Color", () -> new String[]{"RUBY", "WHITE", "GREEN", "CYAN", "GOLD"}[CeroConfig.crosshairColor],
+                        () -> CeroConfig.crosshairColor = (CeroConfig.crosshairColor + 1) % 5);
+                stepper("Size", () -> "" + CeroConfig.crosshairSize, d -> CeroConfig.crosshairSize = clamp(CeroConfig.crosshairSize + d, 2, 14));
+                stepper("Thickness", () -> "" + CeroConfig.crosshairThickness, d -> CeroConfig.crosshairThickness = clamp(CeroConfig.crosshairThickness + d, 1, 5));
+                stepper("Gap", () -> "" + CeroConfig.crosshairGap, d -> CeroConfig.crosshairGap = clamp(CeroConfig.crosshairGap + d, 0, 8));
+            }
+            default -> {
+                toggle("No particles", () -> CeroConfig.noParticles, v -> CeroConfig.noParticles = v);
+                toggle("No fog", () -> CeroConfig.noFog, v -> CeroConfig.noFog = v);
+                toggle("No lava overlay", () -> CeroConfig.noLavaOverlay, v -> CeroConfig.noLavaOverlay = v);
+                toggle("No water overlay", () -> CeroConfig.noWaterOverlay, v -> CeroConfig.noWaterOverlay = v);
+                toggle("No cave ambience", () -> CeroConfig.removeCaveAmbience, v -> CeroConfig.removeCaveAmbience = v);
+                toggle("Inventory HUD", () -> CeroConfig.showInventoryHud, v -> CeroConfig.showInventoryHud = v);
+                toggle("RUBY badges", () -> CeroConfig.badges, v -> CeroConfig.badges = v);
+                toggle("Potion HUD", () -> CeroConfig.showPotionHud, v -> CeroConfig.showPotionHud = v);
+            }
+        }
+    }
+
+    /** Lowers the vanilla settings that cost the most frames. Change them back in Options. */
+    private static void maxFps() {
+        var o = MinecraftClient.getInstance().options;
+        o.getViewDistance().setValue(6);
+        o.getSimulationDistance().setValue(5);
+        o.getEntityDistanceScaling().setValue(0.5);
+        o.getParticles().setValue(net.minecraft.particle.ParticlesMode.MINIMAL);
+        o.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
+        o.getEntityShadows().setValue(false);
+        o.getBiomeBlendRadius().setValue(0);
+        o.getEnableVsync().setValue(false);
+        o.write();
+    }
+
+    @Override public void renderBackground(DrawContext c, int mouseX, int mouseY, float delta) {}
+
+    private static void round(DrawContext c, int x, int y, int w, int h, int color) {
+        c.fill(x + 2, y, x + w - 2, y + h, color);
+        c.fill(x + 1, y + 1, x + 2, y + h - 1, color);
+        c.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, color);
+        c.fill(x, y + 2, x + 1, y + h - 2, color);
+        c.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
+    }
+
+    private void centered(DrawContext c, String text, int x, int y, int w, int color) {
+        String cut = textRenderer.getWidth(text) > w - 4 ? textRenderer.trimToWidth(text, w - 10) + ".." : text;
+        c.drawTextWithShadow(textRenderer, cut, x + (w - textRenderer.getWidth(cut)) / 2, y, color);
     }
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
-        int x = panelX(), y = panelY(), w = panelW(), h = panelH(), a = accent();
-        long now = System.currentTimeMillis();
-        float open = CeroConfig.animations && !CeroConfig.lowEndMode ? Math.min(1f, (now - openedAt) / 210f) : 1f;
-        float close = closing ? Math.min(1f, (now - closingAt) / 150f) : 0f;
-        float progress = closing ? 1f - close : open;
-        float eased = 1f - (float)Math.pow(1f - progress, 3);
-        if (closing && close >= 1f) { MinecraftClient.getInstance().setScreen(null); return; }
-        c.fill(0, 0, width, height, 0xC9000000);
-        c.getMatrices().pushMatrix();
-        float deviceScale = Math.min(1f, Math.max(0.58f, (height - 18f) / 500f));
-        float scale = deviceScale * (0.94f + 0.06f * eased);
-        lastRenderScale = scale;
-        c.getMatrices().translate(width / 2f, height / 2f);
-        c.getMatrices().scale(scale, scale);
-        c.getMatrices().translate(-width / 2f, -height / 2f);
-        int lift = (int)((1f - eased) * 8f);
-        // Layered crimson bloom, kept subtle so text and toggles stay crisp.
-        rounded(c, x - 9, y + lift - 9, w + 18, h + 18, (a & 0x00FFFFFF) | 0x10000000, 29);
-        rounded(c, x - 6, y + lift - 6, w + 12, h + 12, (a & 0x00FFFFFF) | 0x20000000, 26);
-        rounded(c, x - 3, y + lift - 3, w + 6, h + 6, (a & 0x00FFFFFF) | 0x50000000, 24);
-        rounded(c, x - 1, y + lift - 1, w + 2, h + 2, (a & 0x00FFFFFF) | 0xB0101118, 22);
-        rounded(c, x, y + lift, w, h, 0xFF111219, 21);
-        rounded(c, x + 1, y + lift + 1, railWidth(), h - 2, 0xFF210D13, 20);
-        c.fill(x + railWidth(), y + lift + 8, x + railWidth() + 1, y + h + lift - 8, 0xFF4A1B25);
-        rounded(c, x + 10, y + lift, w - 20, 2, a, 1);
-
-        // Brand rail
-        c.fill(x + 18, y + 19 + lift, x + 48, y + 49 + lift, 0xFF0D0E14);
-        c.fill(x + 23, y + 23 + lift, x + 43, y + 28 + lift, 0xFFFFFFFF);
-        c.fill(x + 20, y + 27 + lift, x + 26, y + 41 + lift, 0xFFFFFFFF);
-        c.fill(x + 23, y + 40 + lift, x + 43, y + 45 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY")), x + 58, y + 22 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("CLIENT")), x + 58, y + 36 + lift, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
-        c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF4A1B25);
-
-        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨"};
+        int x = left(), y = top(), w = panelW(), h = panelH(), a = accent();
+        c.fill(0, 0, width, height, 0x90000000);
+        round(c, x, y, w, h, 0xF2111217);
+        CeroLogo.draw(c, x + 9, y + 8, 1);
+        c.drawTextWithShadow(textRenderer, "RUBY", x + 31, y + 12, 0xFFFFFFFF);
+        c.fill(x + 84, y + 6, x + 85, y + h - 6, 0xFF25262E);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 98 + i * 36 + lift;
-            boolean active = selectedTab == i;
-            boolean hover = mouseX >= x + 10 && mouseX <= x + 147 && mouseY >= ty - 7 && mouseY <= ty + 29;
-            if (active || hover) {
-                c.fill(x + 8, ty - 9, x + 149, ty + 31, active ? 0x35FF394F : 0x18FF394F);
-                c.fill(x + 10, ty - 7, x + 147, ty + 29, active ? 0xFF3A121B : 0xFF351018);
-            }
-            if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
-            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS"}[i] : TABS[i];
-            c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
+            int ty = y + 28 + i * tabH();
+            boolean on = i == tab && query.isEmpty();
+            if (on) round(c, x + 6, ty + 1, 72, tabH() - 2, a);
+            c.drawTextWithShadow(textRenderer, TABS[i], x + 14, ty + (tabH() - 8) / 2, on ? 0xFFFFFFFF : 0xFF9A9CA8);
         }
-        c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF4A1B25);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("RIGHT SHIFT")), x + 18, y + h - 39 + lift, 0xFFB8B7C4);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("TOGGLE MENU")), x + 18, y + h - 25 + lift, 0xFF777887);
+        round(c, listX(), y + 8, listW() - 24, 18, 0xFF1C1D24);
+        c.drawTextWithShadow(textRenderer, query.isEmpty() ? "Search mods..." : query + "_", listX() + 7, y + 13,
+                query.isEmpty() ? 0xFF6E707C : 0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer, "x", x + w - 17, y + 13, 0xFFFFFFFF);
 
-        int cx = x + contentOffset(), cw = w - contentOffset() - 22;
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(TABS[selectedTab])), cx, y + 22 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("MODULES  /  CUSTOMIZE YOUR GAME")), cx, y + 39 + lift, 0xFFAAA9B8);
-        c.fill(cx, y + 61 + lift, x + w - 22, y + 62 + lift, 0xFF481722);
-
-        if (selectedTab == 0) {
-            rounded(c, cx, y + 79 + lift, cw, 98, 0xFF1D0B10, 16);
-            rounded(c, cx, y + 79 + lift, 3, 98, a, 2);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("WELCOME TO RUBY")), cx + 18, y + 98 + lift, a);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("A cleaner way to play Minecraft.")), cx + 18, y + 121 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("Your modules. Your style. Your control.")), cx + 18, y + 141 + lift, 0xFFB1B0BE);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("SELECT A CATEGORY ON THE LEFT TO GET STARTED")), cx + 2, y + 202 + lift, 0xFF9292A2);
-            homeCard(c, cx, y + 230 + lift, (cw - 12) / 2, 86, "HUD STUDIO", "Build a clean on-screen layout.", "01", a);
-            homeCard(c, cx + (cw - 12) / 2 + 12, y + 230 + lift, (cw - 12) / 2, 86, "VISUAL LAB", "Tune colors and atmosphere.", "02", a);
-            homeCard(c, cx, y + 328 + lift, (cw - 12) / 2, 86, "PERFORMANCE", "Keep visuals lightweight.", "03", a);
-            homeCard(c, cx + (cw - 12) / 2 + 12, y + 328 + lift, (cw - 12) / 2, 86, "QUICK ACCESS", "Right Shift opens this menu.", "04", a);
-        } else if (selectedTab == 1) {
-            module(c, cx, y + 80 + lift, (cw - 12) / 2, "FPS COUNTER", "Live frames per second", CeroConfig.showFps, a);
-            module(c, cx + (cw - 12) / 2 + 12, y + 80 + lift, (cw - 12) / 2, "FRAME TIME", "Frame pacing in milliseconds", CeroConfig.showFrameTime, a);
-            module(c, cx, y + 137 + lift, (cw - 12) / 2, "AVERAGE FPS", "Rolling performance average", CeroConfig.showAverageFps, a);
-            module(c, cx + (cw - 12) / 2 + 12, y + 137 + lift, (cw - 12) / 2, "CPS COUNTER", "Clicks per second", CeroConfig.showCps, a);
-            module(c, cx, y + 194 + lift, (cw - 12) / 2, "PING DISPLAY", "Connection latency", CeroConfig.showPing, a);
-            module(c, cx + (cw - 12) / 2 + 12, y + 194 + lift, (cw - 12) / 2, "KEYSTROKES", "Show movement keys", CeroConfig.showKeystrokes, a);
-            module(c, cx, y + 251 + lift, (cw - 12) / 2, "COORDINATES", "Player position", CeroConfig.showCoordinates, a);
-            module(c, cx + (cw - 12) / 2 + 12, y + 251 + lift, (cw - 12) / 2, "ARMOR STATUS", "Equipment durability", CeroConfig.showArmor, a);
-            module(c, cx, y + 308 + lift, (cw - 12) / 2, "SPACE BAR", "Show jump input", CeroConfig.showKeySpace, a);
-            module(c, cx + (cw - 12) / 2 + 12, y + 308 + lift, (cw - 12) / 2, "MOUSE BUTTONS", "Show LMB and RMB", CeroConfig.showKeyMouseButtons, a);
-            rounded(c, cx, y + 371 + lift, Math.min(220, cw), 28, 0xFF4B1721, 13);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("✥  EDIT HUD LAYOUT")), cx + 12, y + 381 + lift, a);
-        } else if (selectedTab == 2) {
-            setting(c, cx, y + 82 + lift, cw, "ACCENT PROFILE", themeName(CeroConfig.accentTheme), "CLICK TO CYCLE COLOR", a);
-            setting(c, cx, y + 143 + lift, cw, "WORLD / MENU SKY", skyName(CeroConfig.menuSkyTheme), "CLICK TO CYCLE PALETTE", a);
-            module(c, cx, y + 204 + lift, cw, "MENU PARTICLES", "Decorative stars and ambient details", CeroConfig.menuDecorations, a);
-            module(c, cx, y + 261 + lift, cw, "UI ANIMATIONS", "Smooth panel transitions", CeroConfig.animations, a);
-            module(c, cx, y + 318 + lift, cw, "COMPACT HUD", "Reduce widget spacing", CeroConfig.compactHud, a);
-        } else if (selectedTab == 3) {
-            module(c, cx, y + 80 + lift, cw, "ATOM / LOW-END MODE", "Caps view distance at 6 and minimizes particles", CeroConfig.lowEndMode, a);
-            module(c, cx, y + 132 + lift, cw, "MINIMAL PARTICLES", "Reduce particle rendering", CeroConfig.reduceParticles, a);
-            module(c, cx, y + 184 + lift, cw, "CLOUDS OFF", "Disable clouds while playing", CeroConfig.disableClouds, a);
-            module(c, cx, y + 236 + lift, cw, "ENTITY SHADOWS OFF", "Disable entity shadow rendering", CeroConfig.disableEntityShadows, a);
-            module(c, cx, y + 288 + lift, cw, "VOICE STATUS INDICATOR", "Show whether Simple Voice Chat is installed", CeroConfig.showVoiceIndicator, a);
-            module(c, cx, y + 340 + lift, cw, "FULLBRIGHT", "Maximum brightness; restores prior gamma when off", CeroConfig.fullBright, a);
-        } else if (selectedTab == 4) {
-            module(c, cx, y + 82 + lift, cw, "VIEWMODEL CUSTOMIZATION", "Apply first-person item position and scale", CeroConfig.viewModelEnabled, a);
-            valueControl(c, cx, y + 139 + lift, cw, "HORIZONTAL", CeroConfig.viewModelX, a);
-            valueControl(c, cx, y + 200 + lift, cw, "VERTICAL", CeroConfig.viewModelY, a);
-            valueControl(c, cx, y + 261 + lift, cw, "DEPTH", CeroConfig.viewModelZ, a);
-            valueControl(c, cx, y + 322 + lift, cw, "VIEWMODEL SIZE", CeroConfig.viewModelScale, a);
-        } else {
-            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF1D0B10, 14);
-            rounded(c, cx, y + 82 + lift, cw, 70, 0xFF211016, 14);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("FREELOOK")), cx + 15, y + 96 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("CAMERA LOOKS AROUND WITHOUT TURNING YOUR PLAYER")), cx + 15, y + 119 + lift, 0xFFB7A5AA);
-            c.drawTextWithShadow(textRenderer, retro(CeroClient.freelookKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 96 + lift, a);
-            rounded(c, cx, y + 162 + lift, cw, 70, 0xFF211016, 14);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("ZOOM")), cx + 15, y + 176 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("HOLD TO ZOOM  •  SCROLL TO CHANGE MAGNIFICATION")), cx + 15, y + 199 + lift, 0xFFB7A5AA);
-            c.drawTextWithShadow(textRenderer, retro(CeroClient.zoomKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 176 + lift, a);
-            rounded(c, cx, y + 242 + lift, cw, 70, 0xFF211016, 14);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("OPEN RUBY MENU")), cx + 15, y + 256 + lift, 0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer, retro(Text.literal("CHANGE ALL CLIENT KEYS IN MINECRAFT CONTROLS")), cx + 15, y + 279 + lift, 0xFFB7A5AA);
-            c.drawTextWithShadow(textRenderer, retro(CeroClient.openMenuKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 256 + lift, a);
-            rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
-            c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("EDIT KEYBINDS IN CONTROLS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
+        int lx = listX(), ly = listY(), cw = cardW();
+        c.enableScissor(lx, ly, lx + listW(), ly + listH());
+        for (int i = 0; i < rows.size(); i++) {
+            Entry e = rows.get(i);
+            int cx = lx + i % cols() * (cw + GAP), cy = ly + i / cols() * ROW - scroll;
+            boolean hover = mouseX >= cx && mouseX < cx + cw && mouseY >= cy && mouseY < cy + CARD
+                    && mouseY >= ly && mouseY < ly + listH();
+            String value = e.value().get();
+            boolean on = value.equals("ON");
+            round(c, cx, cy, cw, CARD, hover ? 0xFF2A2B35 : 0xFF1C1D24);
+            round(c, cx, cy + 27, cw, CARD - 27, on ? a : 0xFF282933);
+            centered(c, e.title(), cx, cy + 10, cw, 0xFFF1F1F5);
+            String label = e.step() ? "-  " + value + "  +" : on ? "ENABLED" : value.equals("OFF") ? "DISABLED" : value.equals(">") ? "OPEN" : value;
+            centered(c, label, cx, cy + 33, cw, value.equals("OFF") ? 0xFF8A8C98 : 0xFFFFFFFF);
         }
-
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
-        rounded(c, x + w - 30, y + 10 + lift, 20, 20, 0xFF321018, 10);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("×")), x + w - 20, y + 15 + lift, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal("ESC  CLOSE")), x + w - 91, y + h - 24 + lift, 0xFFAAA9B8);
+        c.disableScissor();
+        if (maxScroll() > 0) {
+            int bar = Math.max(12, listH() * listH() / contentH());
+            int by = ly + (listH() - bar) * scroll / maxScroll();
+            c.fill(lx + listW() - 3, by, lx + listW() - 1, by + bar, a);
+        }
         super.render(c, mouseX, mouseY, delta);
-        c.getMatrices().popMatrix();
     }
 
-    private void homeCard(DrawContext c, int x, int y, int w, int h, String title, String sub, String number, int a) {
-        rounded(c, x, y, w, h, 0xFF1B1218, 14);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(number)), x + w - 25, y + 12, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 20, 0xFFFFFFFF);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 13, y + 43, 0xFFAAA9B7);
-        c.fill(x + 13, y + h - 12, x + 43, y + h - 10, a);
+    private static boolean supportsDesktopWindowResizing() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String runtime = System.getProperty("java.runtime.name", "").toLowerCase(java.util.Locale.ROOT);
+        String vm = System.getProperty("java.vm.name", "").toLowerCase(java.util.Locale.ROOT);
+
+        // GLFW window resizing is desktop-only. Amethyst/iOS and Android use
+        // their own surface management and may not implement these GLFW calls.
+        if (os.contains("ios") || os.contains("iphone") || runtime.contains("android")
+                || vm.contains("dalvik") || vm.contains("art")) return false;
+        if (!(os.contains("windows") || os.contains("mac") || os.contains("linux"))) return false;
+
+        // Some mobile launchers report iOS as "Mac OS X" and ship a reduced
+        // GLFW shim. Check the actual runtime API before invoking desktop-only
+        // window management methods, otherwise the client crashes with
+        // NoSuchMethodError during its first tick.
+        try {
+            GLFW.class.getMethod("glfwSetWindowAspectRatio", long.class, int.class, int.class);
+            GLFW.class.getMethod("glfwSetWindowSize", long.class, int.class, int.class);
+            return true;
+        } catch (NoSuchMethodException | LinkageError unavailable) {
+            return false;
+        }
     }
 
-    private void module(DrawContext c, int x, int y, int w, String title, String sub, boolean enabled, int a) {
-        rounded(c, x, y, w, 49, 0xFF1B1218, 13);
-        rounded(c, x + 1, y + 1, w - 2, 47, 0xFF171116, 12);
-        c.fill(x + 10, y + 9, x + 12, y + 40, enabled ? a : 0xFF59303A);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 19, y + 9, 0xFFF7F1F3);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(sub)), x + 19, y + 27, 0xFFB7A7AC);
-        int sx = x + w - 43;
-        rounded(c, sx, y + 16, 30, 16, enabled ? 0xFF9C2B3A : 0xFF493039, 8);
-        rounded(c, enabled ? sx + 16 : sx + 2, y + 18, 12, 12, 0xFFF7EDEF, 6);
+    static void applyAspectRatioPreset() {
+        if (!supportsDesktopWindowResizing()) return;
+
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getWindow() == null) return;
+        long handle = mc.getWindow().getHandle();
+        if (handle == 0L) return;
+        if (CeroConfig.aspectRatioMode == 0) {
+            GLFW.glfwSetWindowAspectRatio(handle, GLFW.GLFW_DONT_CARE, GLFW.GLFW_DONT_CARE);
+            return;
+        }
+        int numerator = switch (CeroConfig.aspectRatioMode) {
+            case 1 -> 16;
+            case 2 -> 16;
+            case 3 -> 4;
+            case 4 -> 21;
+            default -> 0;
+        };
+        int denominator = switch (CeroConfig.aspectRatioMode) {
+            case 1 -> 9;
+            case 2 -> 10;
+            case 3 -> 3;
+            case 4 -> 9;
+            default -> 0;
+        };
+        if (numerator <= 0 || denominator <= 0) return;
+
+        int windowWidth = mc.getWindow().getWidth();
+        int windowHeight = mc.getWindow().getHeight();
+        if (windowWidth <= 0 || windowHeight <= 0) return;
+
+        // Set the constraint first, then resize using the current logical window
+        // width. Keep the user's width and calculate the matching height.
+        GLFW.glfwSetWindowAspectRatio(handle, numerator, denominator);
+        int targetHeight = Math.max(360, Math.round(windowWidth * (float) denominator / numerator));
+        GLFW.glfwSetWindowSize(handle, windowWidth, targetHeight);
     }
 
-    private void setting(DrawContext c, int x, int y, int w, String title, String value, String hint, int a) {
-        rounded(c, x, y, w, 52, 0xFF1B1218, 12);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(value)), x + 13, y + 27, a);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(hint)), x + w - 150, y + 29, 0xFF82818F);
-    }
+    // Act on release, so dragging to scroll (touch launchers) doesn't flip a setting.
+    @Override
+    public boolean mouseClicked(Click click, boolean doubleClick) { dragged = 0; return true; }
 
-    private void valueControl(DrawContext c, int x, int y, int w, String title, float value, int a) {
-        rounded(c, x, y, w, 52, 0xFF1D0B10, 12);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(title)), x + 13, y + 8, 0xFFB4B2C0);
-        c.drawTextWithShadow(textRenderer, retro(Text.literal(String.format(java.util.Locale.ROOT, "%.2f", value))), x + 13, y + 27, a);
-        int bx = x + w - 82;
-        rounded(c, bx, y + 10, 30, 30, 0xFF321018, 9);
-        rounded(c, bx + 38, y + 10, 30, 30, 0xFF5A202B, 9);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("-")), bx + 15, y + 19, 0xFFFFFFFF);
-        c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("+")), bx + 53, y + 19, 0xFFFFFFFF);
-    }
-
-    private String themeName(int id) {
-        return switch (id) { case 1 -> "CRIMSON"; case 2 -> "ROSE"; case 3 -> "CHERRY"; default -> "RUBY RED"; };
-    }
-    private String skyName(int id) {
-        return switch (id) { case 1 -> "MIDNIGHT"; case 2 -> "AURORA"; case 3 -> "SUNSET"; default -> "OBSIDIAN"; };
+    @Override
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        dragged += Math.abs(dy);
+        scroll = clamp(scroll - (int) Math.round(dy), 0, maxScroll());
+        return true;
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubleClick) {
-        CeroUiFeedback.playClick();
-        double mx = width / 2.0 + (click.x() - width / 2.0) / Math.max(0.01f, lastRenderScale);
-        double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
-        int x = panelX(), y = panelY(), w = panelW();
-        if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
-        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 315) {
-            selectedTab = Math.max(0, Math.min(5, (int) ((my - y - 91) / 36)));
+    public boolean mouseReleased(Click click) {
+        if (dragged > 4) return true;
+        double mx = click.x(), my = click.y();
+        int x = left(), y = top(), w = panelW();
+        if (mx >= x + w - 24 && mx < x + w && my >= y && my < y + 24) { close(); return true; }
+        if (mx >= x && mx < x + 84 && my >= y + 28 && my < y + 28 + TABS.length * tabH()) {
+            tab = (int) ((my - y - 28) / tabH());
+            query = "";
+            scroll = 0;
+            CeroUiFeedback.playClick();
+            build();
             return true;
         }
-        int cx = x + contentOffset(), cw = w - contentOffset() - 22;
-        if (selectedTab == 5 && mx >= cx && mx <= cx + Math.min(270, cw) && my >= y + 328 && my <= y + 362) {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            mc.setScreen(new OptionsScreen(this, mc.options));
-            return true;
-        }
-        if (selectedTab == 1 && mx >= cx && mx <= cx + cw && my >= y + 371 && my <= y + 403) {
-            MinecraftClient.getInstance().setScreen(new CeroHudEditorScreen());
-            return true;
-        }
-        if (selectedTab == 1 && mx >= cx && mx <= cx + cw) {
-            int row = (int) ((my - (y + 80)) / 57);
-            if (row >= 0 && row < 5) {
-                boolean right = mx >= cx + (cw / 2);
-                int index = row * 2 + (right ? 1 : 0);
-                switch (index) {
-                    case 0 -> CeroConfig.showFps = !CeroConfig.showFps;
-                    case 1 -> CeroConfig.showFrameTime = !CeroConfig.showFrameTime;
-                    case 2 -> CeroConfig.showAverageFps = !CeroConfig.showAverageFps;
-                    case 3 -> CeroConfig.showCps = !CeroConfig.showCps;
-                    case 4 -> CeroConfig.showPing = !CeroConfig.showPing;
-                    case 5 -> CeroConfig.showKeystrokes = !CeroConfig.showKeystrokes;
-                    case 6 -> CeroConfig.showCoordinates = !CeroConfig.showCoordinates;
-                    case 7 -> CeroConfig.showArmor = !CeroConfig.showArmor;
-                    case 8 -> CeroConfig.showKeySpace = !CeroConfig.showKeySpace;
-                    case 9 -> CeroConfig.showKeyMouseButtons = !CeroConfig.showKeyMouseButtons;
-                }
-                CeroConfig.save(); return true;
+        if (mx >= listX() && mx < listX() + listW() && my >= listY() && my < listY() + listH()) {
+            int column = (int) ((mx - listX()) / (cardW() + GAP));
+            int line = (int) ((my - listY() + scroll) / ROW);
+            int i = line * cols() + column;
+            boolean inside = (mx - listX()) % (cardW() + GAP) < cardW() && (my - listY() + scroll) % ROW < CARD;
+            if (inside && column < cols() && i < rows.size()) {
+                Entry e = rows.get(i);
+                int direction = 1;
+                if (e.step()) direction = (mx - listX()) % (cardW() + GAP) < cardW() / 2.0 ? -1 : 1;
+                CeroUiFeedback.playClick();
+                e.act().accept(direction);
+                CeroConfig.save();
             }
-        } else if (selectedTab == 2 && mx >= cx && mx <= cx + cw) {
-            if (my >= y + 82 && my < y + 134) CeroConfig.accentTheme = (CeroConfig.accentTheme + 1) % 4;
-            else if (my >= y + 143 && my < y + 195) CeroConfig.menuSkyTheme = (CeroConfig.menuSkyTheme + 1) % 4;
-            else if (my >= y + 204 && my < y + 253) CeroConfig.menuDecorations = !CeroConfig.menuDecorations;
-            else if (my >= y + 261 && my < y + 310) CeroConfig.animations = !CeroConfig.animations;
-            else if (my >= y + 318 && my < y + 367) CeroConfig.compactHud = !CeroConfig.compactHud;
-            else return super.mouseClicked(click, doubleClick);
-            CeroConfig.save(); return true;
-        } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {
-            if (my >= y + 80 && my < y + 128) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
-            else if (my >= y + 132 && my < y + 180) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
-            else if (my >= y + 184 && my < y + 232) CeroConfig.disableClouds = !CeroConfig.disableClouds;
-            else if (my >= y + 236 && my < y + 284) CeroConfig.disableEntityShadows = !CeroConfig.disableEntityShadows;
-            else if (my >= y + 288 && my < y + 336) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
-            else if (my >= y + 340 && my < y + 388) CeroConfig.fullBright = !CeroConfig.fullBright;
-            else return super.mouseClicked(click, doubleClick);
-            CeroConfig.save(); return true;
-        } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
-            if (my >= y + 82 && my < y + 131) CeroConfig.viewModelEnabled = !CeroConfig.viewModelEnabled;
-            else if (my >= y + 139 && my < y + 191) CeroConfig.viewModelX = adjustValue(CeroConfig.viewModelX, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
-            else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = adjustValue(CeroConfig.viewModelY, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
-            else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = adjustValue(CeroConfig.viewModelZ, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
-            else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = adjustValue(CeroConfig.viewModelScale, mx, cx + cw - 82, 0.5f, 1.5f, 0.05f);
-            else return super.mouseClicked(click, doubleClick);
-            CeroConfig.save(); return true;
         }
-        return super.mouseClicked(click, doubleClick);
+        return true;
     }
 
-    private float adjustValue(float value, double mouseX, int buttonX, float min, float max, float step) {
-        float next = mouseX < buttonX + 34 ? value - step : value + step;
-        return Math.max(min, Math.min(max, Math.round(next * 100f) / 100f));
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        scroll = clamp(scroll - (int) Math.round(vertical * ROW), 0, maxScroll());
+        return true;
+    }
+
+    @Override public boolean charTyped(CharInput input) {
+        if (query.length() < 20 && input.isValidChar()) {
+            query += input.asString();
+            scroll = 0;
+            build();
+        }
+        return true;
     }
 
     @Override public boolean keyPressed(KeyInput input) {
+        if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !query.isEmpty()) {
+            query = query.substring(0, query.length() - 1);
+            build();
+            return true;
+        }
         if (input.key() == GLFW.GLFW_KEY_ESCAPE || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
         return super.keyPressed(input);
     }
-    @Override public void close() {
-        if (!closing) { closing = true; closingAt = System.currentTimeMillis(); }
-        CeroConfig.save();
-    }
+    @Override public void close() { CeroConfig.save(); MinecraftClient.getInstance().setScreen(null); }
     @Override public boolean shouldPause() { return false; }
 }

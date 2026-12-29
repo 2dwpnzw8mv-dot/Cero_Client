@@ -3,12 +3,15 @@
   "id": "cero",
   "version": "${version}",
   "name": "RUBY Client",
-  "description": "A red-themed client-side Minecraft interface, HUD and quality-of-life client.",
+  "description": "RUBY Client 2.1.0: OneClient UI, cosmetics, badges, HUD and existing client features.",
   "authors": [
     "RUBY"
   ],
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": [
+      "gg.cero.server.CeroServer"
+    ],
     "client": [
       "gg.cero.client.CeroClient"
     ]

@@ -1,0 +1,14 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "cero:font/pressstart2p-regular.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 8,
+      "oversample": 2
+    }
+  ]
+}
