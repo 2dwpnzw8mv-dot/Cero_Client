@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /** Right Shift menu. Sized from the screen, with a clipped, scrollable list so nothing can overflow. */
 public final class CeroScreen extends Screen {
-    private static final String[] TABS = {"HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM", "EMOTES", "EXTRA"};
+    private static final String[] TABS = {"HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM", "EXTRA"};
     private static final int ROW = 51, CARD = 46, GAP = 5;
     private String query = "";
     private static int tab;
@@ -180,11 +180,6 @@ public final class CeroScreen extends Screen {
                 stepper("Size", () -> "" + CeroConfig.crosshairSize, d -> CeroConfig.crosshairSize = clamp(CeroConfig.crosshairSize + d, 2, 14));
                 stepper("Thickness", () -> "" + CeroConfig.crosshairThickness, d -> CeroConfig.crosshairThickness = clamp(CeroConfig.crosshairThickness + d, 1, 5));
                 stepper("Gap", () -> "" + CeroConfig.crosshairGap, d -> CeroConfig.crosshairGap = clamp(CeroConfig.crosshairGap + d, 0, 8));
-            }
-            case 6 -> {
-                toggle("Emote animations", () -> CeroConfig.emotesEnabled, v -> CeroConfig.emotesEnabled = v);
-                cycle("Play next emote", CeroEmotes::currentLabel, CeroEmotes::playNext);
-                cycle("Emote key", () -> CeroClient.emoteKey.getBoundKeyLocalizedText().getString(), () -> MinecraftClient.getInstance().setScreen(new OptionsScreen(this, MinecraftClient.getInstance().options)));
             }
             default -> {
                 toggle("No particles", () -> CeroConfig.noParticles, v -> CeroConfig.noParticles = v);
