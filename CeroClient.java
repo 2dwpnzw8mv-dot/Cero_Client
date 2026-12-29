@@ -59,6 +59,7 @@ public final class CeroClient implements ClientModInitializer {
         CeroConfig.load();
         CeroCosmeticsFeature.register();
         CeroBadges.register();
+        CeroPresence.initialize();
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cero.open_menu",
                 InputUtil.Type.KEYSYM,
