@@ -12,7 +12,7 @@ RUBY Client is developed by **SolarionDevs**. This repository contains the mod s
 | Minecraft | 1.21.11 |
 | Mod loader | Fabric |
 | Java | 21 |
-| Current project version | 2.2.1 |
+| Current project version | 2.2.2 |
 
 ## Requirements
 
