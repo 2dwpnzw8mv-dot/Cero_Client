@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p src/main/java/gg/cero/client/mixin
           mkdir -p src/main/resources
-          mv CeroSkyMixin.java CeroViewModelMixin.java CeroFullBrightMixin.java CeroCrosshairMixin.java CeroOverlayMixin.java CeroSoundMixin.java CeroParticleMixin.java src/main/java/gg/cero/client/mixin/
+          mv CeroSkyMixin.java CeroViewModelMixin.java CeroFullBrightMixin.java CeroCrosshairMixin.java CeroOverlayMixin.java CeroSoundMixin.java CeroParticleMixin.java CeroFogMixin.java src/main/java/gg/cero/client/mixin/
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
           mv cero.mixins.json src/main/resources/
