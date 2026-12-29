@@ -1,3 +1,7 @@
+## 2.1.0
+- Bumped the RUBY Client release version to 2.1.0.
+- Updated the Gradle project version so the built JAR and Fabric metadata use 2.1.0.
+
 ## 2.0.2
 - Added server-relayed RUBY presence detection for players using the same client.
 - Added a red RUBY diamond watermark beside confirmed users in the TAB list and above their in-world name tags.
