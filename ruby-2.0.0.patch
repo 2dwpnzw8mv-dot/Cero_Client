@@ -998,3 +998,185 @@ index 3782c0d..8eb4544 100644
              return true;
          }
 -        if (selectedTab == 1 && mx >= cx && mx <= cx + cw) {
+-            int row = (int) ((my - (y + 80)) / 57);
+-            if (row >= 0 && row < 5) {
+-                boolean right = mx >= cx + (cw / 2);
+-                int index = row * 2 + (right ? 1 : 0);
+-                switch (index) {
+-                    case 0 -> CeroConfig.showFps = !CeroConfig.showFps;
+-                    case 1 -> CeroConfig.showFrameTime = !CeroConfig.showFrameTime;
+-                    case 2 -> CeroConfig.showAverageFps = !CeroConfig.showAverageFps;
+-                    case 3 -> CeroConfig.showCps = !CeroConfig.showCps;
+-                    case 4 -> CeroConfig.showPing = !CeroConfig.showPing;
+-                    case 5 -> CeroConfig.showKeystrokes = !CeroConfig.showKeystrokes;
+-                    case 6 -> CeroConfig.showCoordinates = !CeroConfig.showCoordinates;
+-                    case 7 -> CeroConfig.showArmor = !CeroConfig.showArmor;
+-                    case 8 -> CeroConfig.showKeySpace = !CeroConfig.showKeySpace;
+-                    case 9 -> CeroConfig.showKeyMouseButtons = !CeroConfig.showKeyMouseButtons;
++        if (mx >= listX() && mx < listX() + listW() && my >= listY() && my < listY() + listH()) {
++            int i = (int) ((my - listY() + scroll) / ROW);
++            if (i < rows.size()) {
++                Entry e = rows.get(i);
++                int direction = 1;
++                if (e.step()) {
++                    int valueStart = listX() + listW() - 14 - textRenderer.getWidth("-  " + e.value().get() + "  +");
++                    if (mx < valueStart - 6) return true;
++                    direction = mx < (valueStart + listX() + listW() - 14) / 2.0 ? -1 : 1;
+                 }
+-                CeroConfig.save(); return true;
+-            }
+-        } else if (selectedTab == 2 && mx >= cx && mx <= cx + cw) {
+-            if (my >= y + 82 && my < y + 134) CeroConfig.accentTheme = (CeroConfig.accentTheme + 1) % 4;
+-            else if (my >= y + 143 && my < y + 195) CeroConfig.menuSkyTheme = (CeroConfig.menuSkyTheme + 1) % 4;
+-            else if (my >= y + 375 && my < y + 427) {
+-                CeroConfig.aspectRatioMode = (CeroConfig.aspectRatioMode + 1) % 5;
++                CeroUiFeedback.playClick();
++                e.act().accept(direction);
+                 CeroConfig.save();
+-                applyAspectRatioPreset();
+-                return true;
+             }
+-            else if (my >= y + 204 && my < y + 253) CeroConfig.menuDecorations = !CeroConfig.menuDecorations;
+-            else if (my >= y + 261 && my < y + 310) CeroConfig.animations = !CeroConfig.animations;
+-            else if (my >= y + 318 && my < y + 367) CeroConfig.compactHud = !CeroConfig.compactHud;
+-            else return super.mouseClicked(click, doubleClick);
+-            CeroConfig.save(); return true;
+-        } else if (selectedTab == 3 && mx >= cx && mx <= cx + cw) {
+-            if (my >= y + 80 && my < y + 128) CeroConfig.lowEndMode = !CeroConfig.lowEndMode;
+-            else if (my >= y + 132 && my < y + 180) CeroConfig.reduceParticles = !CeroConfig.reduceParticles;
+-            else if (my >= y + 184 && my < y + 232) CeroConfig.disableClouds = !CeroConfig.disableClouds;
+-            else if (my >= y + 236 && my < y + 284) CeroConfig.disableEntityShadows = !CeroConfig.disableEntityShadows;
+-            else if (my >= y + 288 && my < y + 336) CeroConfig.showVoiceIndicator = !CeroConfig.showVoiceIndicator;
+-            else if (my >= y + 340 && my < y + 388) CeroConfig.fullBright = !CeroConfig.fullBright;
+-            else return super.mouseClicked(click, doubleClick);
+-            CeroConfig.save(); return true;
+-        } else if (selectedTab == 4 && mx >= cx && mx <= cx + cw) {
+-            if (my >= y + 82 && my < y + 131) CeroConfig.viewModelEnabled = !CeroConfig.viewModelEnabled;
+-            else if (my >= y + 139 && my < y + 191) CeroConfig.viewModelX = adjustValue(CeroConfig.viewModelX, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+-            else if (my >= y + 200 && my < y + 252) CeroConfig.viewModelY = adjustValue(CeroConfig.viewModelY, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+-            else if (my >= y + 261 && my < y + 313) CeroConfig.viewModelZ = adjustValue(CeroConfig.viewModelZ, mx, cx + cw - 82, -1.5f, 1.5f, 0.05f);
+-            else if (my >= y + 322 && my < y + 374) CeroConfig.viewModelScale = adjustValue(CeroConfig.viewModelScale, mx, cx + cw - 82, 0.5f, 1.5f, 0.05f);
+-            else if (my >= y + 383 && my < y + 435) CeroConfig.viewModelAnimationSpeed = adjustValue(CeroConfig.viewModelAnimationSpeed, mx, cx + cw - 82, 0.25f, 3.0f, 0.25f);
+-            else return super.mouseClicked(click, doubleClick);
+-            CeroConfig.save(); return true;
+-        } else if (selectedTab == 6 && mx >= cx && mx <= cx + cw) {
+-            if (my >= y + 80 && my < y + 128) CeroConfig.customCrosshair = !CeroConfig.customCrosshair;
+-            else if (my >= y + 132 && my < y + 180) CeroConfig.crosshairTargetColor = !CeroConfig.crosshairTargetColor;
+-            else if (my >= y + 184 && my < y + 236) CeroConfig.crosshairStyle = (CeroConfig.crosshairStyle + 1) % 3;
+-            else if (my >= y + 241 && my < y + 293) CeroConfig.crosshairColor = (CeroConfig.crosshairColor + 1) % 5;
+-            else if (my >= y + 298 && my < y + 350) CeroConfig.crosshairSize = adjustInt(CeroConfig.crosshairSize, mx, cx + cw - 82, 2, 14);
+-            else if (my >= y + 355 && my < y + 407) CeroConfig.crosshairThickness = adjustInt(CeroConfig.crosshairThickness, mx, cx + cw - 82, 1, 5);
+-            else if (my >= y + 412 && my < y + 464) CeroConfig.crosshairGap = adjustInt(CeroConfig.crosshairGap, mx, cx + cw - 82, 0, 8);
+-            else return super.mouseClicked(click, doubleClick);
+-            CeroConfig.save(); return true;
+-        } else if (selectedTab == 7 && mx >= cx && mx <= cx + cw) {
+-            if (my >= y + 80 && my < y + 128) CeroConfig.noParticles = !CeroConfig.noParticles;
+-            else if (my >= y + 132 && my < y + 180) CeroConfig.noFog = !CeroConfig.noFog;
+-            else if (my >= y + 184 && my < y + 232) CeroConfig.noLavaOverlay = !CeroConfig.noLavaOverlay;
+-            else if (my >= y + 236 && my < y + 284) CeroConfig.noWaterOverlay = !CeroConfig.noWaterOverlay;
+-            else if (my >= y + 288 && my < y + 336) CeroConfig.removeCaveAmbience = !CeroConfig.removeCaveAmbience;
+-            else if (my >= y + 340 && my < y + 388) CeroConfig.showInventoryHud = !CeroConfig.showInventoryHud;
+-            else if (my >= y + 392 && my < y + 440) CeroConfig.showPotionHud = !CeroConfig.showPotionHud;
+-            else return super.mouseClicked(click, doubleClick);
+-            CeroConfig.save(); return true;
+         }
+-        return super.mouseClicked(click, doubleClick);
+-    }
+-
+-    private int adjustInt(int value, double mouseX, int buttonX, int min, int max) {
+-        return Math.max(min, Math.min(max, value + (mouseX < buttonX + 34 ? -1 : 1)));
++        return true;
+     }
+ 
+-    private float adjustValue(float value, double mouseX, int buttonX, float min, float max, float step) {
+-        float next = mouseX < buttonX + 34 ? value - step : value + step;
+-        return Math.max(min, Math.min(max, Math.round(next * 100f) / 100f));
++    @Override
++    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
++        scroll = clamp(scroll - (int) Math.round(vertical * ROW), 0, maxScroll());
++        return true;
+     }
+ 
+     @Override public boolean keyPressed(KeyInput input) {
+         if (input.key() == GLFW.GLFW_KEY_ESCAPE || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
+         return super.keyPressed(input);
+     }
+-    @Override public void close() {
+-        if (!closing) { closing = true; closingAt = System.currentTimeMillis(); }
+-        CeroConfig.save();
+-    }
++    @Override public void close() { CeroConfig.save(); MinecraftClient.getInstance().setScreen(null); }
+     @Override public boolean shouldPause() { return false; }
+ }
+diff --git a/CeroSplashOverlayMixin.java b/CeroSplashOverlayMixin.java
+index 6bb1c1d..d66c775 100644
+--- a/CeroSplashOverlayMixin.java
++++ b/CeroSplashOverlayMixin.java
+@@ -1,5 +1,6 @@
+ package gg.cero.client.mixin;
+ 
++import gg.cero.client.CeroLogo;
+ import net.minecraft.client.gui.DrawContext;
+ import net.minecraft.client.gui.screen.SplashOverlay;
+ import net.minecraft.client.MinecraftClient;
+@@ -32,6 +33,8 @@ public abstract class CeroSplashOverlayMixin {
+         context.fill(left, top, left + panelW, top + 2, accent);
+         context.fill(left, top + panelH - 2, left + panelW, top + panelH, 0xFF6E1C2A);
+ 
++        if (top >= 56) CeroLogo.draw(context, w / 2 - 24, top - 54, 3);
++
+         var renderer = MinecraftClient.getInstance().textRenderer;
+         context.drawCenteredTextWithShadow(renderer, Text.literal("RUBY CLIENT"), w / 2, top + 22, 0xFFFF6374);
+         context.drawCenteredTextWithShadow(renderer, Text.literal("INITIALIZING YOUR EXPERIENCE"), w / 2, top + 45, 0xFFE9E2E6);
+diff --git a/gradle.properties b/gradle.properties
+index bc97896..e6d9b4f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -6,6 +6,6 @@ yarn_mappings=1.21.11+build.4
+ loader_version=0.18.4
+ fabric_api_version=0.141.7+1.21.11
+ 
+-mod_version=1.3.18
++mod_version=2.0.0
+ maven_group=gg.cero
+ archives_base_name=ruby-client
+diff --git a/src/main/resources/assets/cero/icon.png b/src/main/resources/assets/cero/icon.png
+index a4ca10438ca9cda161a6bcc6da57c886733bd5ef..430019580aca80b2300332c0b0680e8b664d6d79 100644
+GIT binary patch
+literal 636
+zcmeAS@N?(olHy`uVBq!ia0vp^4Is?H1|$#LC7xzrU~=|!aSW-L^Y*U2SF@vl!$%Fr
+z4FbV8su{VnZ5#HcZ~VX^7N?-TVe@x}sOTpWVxFP`j`<seC8pi{x;K7yz5K6;8G-iV
+z+@6zEJSVvnhSV~etFONQDtpD3k9&3h%E^S+?RX{0Fo*E~f+(HuxY+Xl--jE&tMa`4
+z_H*UWiubmS>ZocY8SWVUX1i%wzq#&Y+@UM)ra!+JJS+bGn|TL>8O||0;6Wnv?l6Cu
+z_j&z3yT#rTx1K$+`uc14<<Q@pzdz^(RWtcBSTHvjBN02EzOg@l{@lZf8UBK{cE7Ng
+zhh{vOt5;j!kae{_{KD_=f>obcP)r0`FuRUl;OxVjwg=x7*B!xh;GXM$UVP^~bMEEU
+z`SO*w^Jn+(|MzBAfAxF^Q$(PESxf($*KSddm>+8vZ~sf?-tS*k=YI-fdf|(l!lb*x
+zXVz7n>#tx!3RtiirT3X#((ViQ*gbc*VMGZipifSHXPEd3hcokDNPZOn`k{XQXXSYe
+u1#ArI$VBk@4ecG@SSH?l{-*;ouH<ceTX#GtR-6q?RScf4elF{r5}E)OUjp6$
+
+literal 669
+zcmV;O0%HA%P)<h;3K|Lk000e1NJLTq002M$002M)0{{R3SVwH_0000OP)t-s3<(ta
+z`uZsrMU{}7Us`8;c!Pp|i3tW0Lga}g0006&Nkl<Zc-q~SF^&^K5JjJRM=BAlWM5#J
+z8(_2-ARr+_dyAC_DnWgQ4nQT6jk&=dfM7EuBqU2jBxXdip-os~u?f2EY0uc3!$hN*
+zKfiwcU)3{-JbnfK0RRzNVtev+KoBhG=@O3fyF11VKtllZ*81nB<t}B04WZo>28n>;
+z8D4-I5Qr#9tfffQEb=Wt!Vq<<0B!;Vk_TuN1?)hln?ghTf%f}7B3V^v0hSqY0}Vef
+zI&jI-CR0`bv&^x*CU9}pzA7z^t`-8qJxMT(=H>hluz*1K9#aS4&)0#Y3IPN$!4r%k
+zGa;brT1=ZBk<pNZBnf!lbpYEnz+?)X<$-Z<B6Nf5@BlPB*QyK@(j9<EilKm|#B_E!
+zS3o-eS7>$tlo%d9$=ncK0f_e{Y=5T?o}!xysh?_PTNGq2lPIJEksAQkF{k1QDL$0%
+z>h|i!hKpmTH|zDtkOP2m2N2{0gYKglhlOYw2rI^>0`N3edz~m>20&EU`IH+L%Ntfc
+z^qzX{0CGK>&1N5;?3vA__DR%ww&qaWEf!sh==l*Re@z|n$*c$Lvv{#6m;{qzp4JSD
+z6Gza{y0gpu>gJ9ML(<h6fX#Bb%<rGBv=%uEiAA2RzC^no?4@|kko3m^V7t1>!?W*V
+zRHJ0PFJbZB)wgHs$$9Sg{4=>k)1O#xj4##x`EY1ms)>%e8{f(((}>^bV75YiEcQFx
+z4|i>~@5aJSjsn=7;Z|+Oc+LmQ6^Q!iFKhB&{CWQZvtYi`m3L<e00000NkvXXu0mjf
+Dxz8!}
+
+diff --git a/src/main/resources/assets/cero/textures/white.png b/src/main/resources/assets/cero/textures/white.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e98c4d0ad7ebd840c8acfce91844a7c0d6c2d6bc
+GIT binary patch
+literal 71
+zcmeAS@N?(olHy`uVBq!ia0vp^Od!m`1|*BN@u~nRK2I0Nkcv6UKloXB4A>a@oA^K4
+TEDZ|;$}o7k`njxgN@xNAuB;Bp
+
+literal 0
+HcmV?d00001
