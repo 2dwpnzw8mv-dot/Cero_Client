@@ -1,4 +1,4 @@
-# RUBY Client 2.2.0
+# RUBY Client 2.2.1
 
 - Added animated player emotes: Wave, Cheer, Dance, and Heart.
 - Added the B keybind to play the next emote and an Emotes menu tab.
