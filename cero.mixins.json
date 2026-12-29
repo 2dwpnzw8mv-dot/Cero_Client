@@ -14,7 +14,9 @@
     "CeroScreenAccessor",
     "CeroPauseMenuMixin",
     "CeroLoadingScreenMixin",
-    "CeroCrosshairMixin"
+    "CeroCrosshairMixin",
+    "CeroOverlayMixin",
+    "CeroSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
