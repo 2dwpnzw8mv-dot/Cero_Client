@@ -13,7 +13,6 @@
     "CeroScreenAccessor",
     "CeroPauseMenuMixin",
     "CeroLoadingScreenMixin",
-    "CeroSplashOverlayMixin",
     "CeroCrosshairMixin",
     "CeroOverlayMixin",
     "CeroSoundMixin",
@@ -24,7 +23,6 @@
     "CeroThemeScreenMixin",
     "CeroThemeButtonMixin",
     "CeroThemeListMixin",
-    "CeroSwingMixin",
     "CeroBadgeMixin"
   ],
   "injectors": {
