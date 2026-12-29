@@ -28,6 +28,21 @@ public final class CeroClient implements ClientModInitializer {
     public static volatile float freelookPitch;
     public static volatile float freelookRenderYaw;
     public static volatile float freelookRenderPitch;
+    private static long freelookLastRenderNanos;
+
+    public static void updateFreelookRenderRotation() {
+        if (!freelookActive) return;
+        long now = System.nanoTime();
+        if (freelookLastRenderNanos == 0L) {
+            freelookLastRenderNanos = now;
+            return;
+        }
+        float deltaSeconds = Math.min(0.05f, Math.max(0.0f, (now - freelookLastRenderNanos) / 1_000_000_000.0f));
+        freelookLastRenderNanos = now;
+        float alpha = 1.0f - (float) Math.exp(-5.0f * deltaSeconds);
+        freelookRenderYaw = MathHelper.lerpAngleDegrees(alpha, freelookRenderYaw, freelookYaw);
+        freelookRenderPitch = MathHelper.lerp(alpha, freelookRenderPitch, freelookPitch);
+    }
     public static volatile float zoomMultiplier = 1.0f;
     public static volatile float zoomTargetMultiplier = 2.0f;
     private static boolean previousAttackState;
@@ -94,17 +109,15 @@ public final class CeroClient implements ClientModInitializer {
                 freelookPitch = client.player.getPitch();
                 freelookRenderYaw = freelookYaw;
                 freelookRenderPitch = freelookPitch;
+                freelookLastRenderNanos = System.nanoTime();
                 freelookActive = true;
             } else if (!freePressed && freelookActive) {
                 freelookActive = false;
+                freelookLastRenderNanos = 0L;
                 if (freelookChangedPerspective && client.options != null) {
                     client.options.setPerspective(freelookPreviousPerspective);
                 }
                 freelookChangedPerspective = false;
-            }
-            if (freelookActive) {
-                freelookRenderYaw = MathHelper.lerpAngleDegrees(0.22F, freelookRenderYaw, freelookYaw);
-                freelookRenderPitch = MathHelper.lerp(0.22F, freelookRenderPitch, freelookPitch);
             }
             boolean zoomHeld = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
             zoomMultiplier = MathHelper.lerp(0.28F, zoomMultiplier, zoomHeld ? zoomTargetMultiplier : 1.0F);
