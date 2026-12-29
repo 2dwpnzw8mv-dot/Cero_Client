@@ -16,7 +16,7 @@ public abstract class CeroZoomScrollMixin {
 
     @Inject(method = "onMouseScroll(JDD)V", at = @At("HEAD"), cancellable = true)
     private void cero$adjustZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
-        if (CeroClient.zoomKey != null && CeroClient.zoomKey.method_1434() && client.field_1755 == null && vertical != 0.0) {
+        if (CeroClient.zoomKey != null && CeroClient.zoomKey.isPressed() && client.field_1755 == null && vertical != 0.0) {
             int currentStep = Math.round(CeroClient.zoomTargetMultiplier);
             int nextStep = Math.max(1, Math.min(8, currentStep + (vertical > 0 ? 1 : -1)));
             CeroClient.zoomTargetMultiplier = nextStep;
