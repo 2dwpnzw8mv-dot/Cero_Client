@@ -2,8 +2,9 @@ package gg.cero.client.mixin;
 
 import gg.cero.client.CeroConfig;
 import gg.cero.client.CeroEmotes;
+import net.minecraft.class_10034;
 import net.minecraft.class_10055;
-import net.minecraft.class_591;
+import net.minecraft.class_572;
 import net.minecraft.class_630;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds animated poses to the player model while an emote is active. */
-@Mixin(class_591.class)
+/** Adds animated poses to player models while an emote is active. */
+@Mixin(class_572.class)
 public abstract class CeroEmoteMixin {
     @Shadow @Final public class_630 field_3398; // head
     @Shadow @Final public class_630 field_3391; // body
@@ -21,12 +22,13 @@ public abstract class CeroEmoteMixin {
     @Shadow @Final public class_630 field_27433; // left arm
 
     @Inject(method = "setAngles", at = @At("TAIL"))
-    private void cero$animateEmote(class_10055 state, CallbackInfo ci) {
-        if (!CeroConfig.emotesEnabled) return;
-        int emote = CeroEmotes.emoteForEntity(state.field_53528);
+    private void cero$animateEmote(class_10034 state, CallbackInfo ci) {
+        if (!CeroConfig.emotesEnabled || !(state instanceof class_10055 playerState)) return;
+        int entityId = playerState.field_53528;
+        int emote = CeroEmotes.emoteForEntity(entityId);
         if (emote < 0) return;
 
-        float progress = CeroEmotes.progressForEntity(state.field_53528);
+        float progress = CeroEmotes.progressForEntity(entityId);
         float phase = progress * (float) (Math.PI * 2.0);
         float fade = Math.min(1.0F, Math.min(progress * 8.0F, (1.0F - progress) * 8.0F));
         float wave = (float) Math.sin(phase * 4.0F);
