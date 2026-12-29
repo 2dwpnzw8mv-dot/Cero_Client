@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "cero:font/PressStart2P-Regular.ttf",
+      "file": "cero:font/pressstart2p-regular.ttf",
       "shift": [
         0,
         0
