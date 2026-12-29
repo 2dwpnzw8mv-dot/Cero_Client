@@ -21,6 +21,8 @@ public abstract class CeroViewModelMixin {
         if (!CeroConfig.viewModelEnabled) return;
         matrices.push();
         matrices.translate(CeroConfig.viewModelX, CeroConfig.viewModelY, CeroConfig.viewModelZ);
+        float animation = (float) Math.sin(System.nanoTime() / 1_000_000_000.0 * CeroConfig.viewModelAnimationSpeed * 2.0);
+        matrices.translate(0.0, animation * 0.003, 0.0);
         matrices.scale(CeroConfig.viewModelScale, CeroConfig.viewModelScale, CeroConfig.viewModelScale);
     }
 
