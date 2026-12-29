@@ -1108,26 +1108,6 @@ index 3782c0d..8eb4544 100644
 +    @Override public void close() { CeroConfig.save(); MinecraftClient.getInstance().setScreen(null); }
      @Override public boolean shouldPause() { return false; }
  }
-diff --git a/CeroSplashOverlayMixin.java b/CeroSplashOverlayMixin.java
-index 6bb1c1d..d66c775 100644
---- a/CeroSplashOverlayMixin.java
-+++ b/CeroSplashOverlayMixin.java
-@@ -1,5 +1,6 @@
- package gg.cero.client.mixin;
- 
-+import gg.cero.client.CeroLogo;
- import net.minecraft.client.gui.DrawContext;
- import net.minecraft.client.gui.screen.SplashOverlay;
- import net.minecraft.client.MinecraftClient;
-@@ -32,6 +33,8 @@ public abstract class CeroSplashOverlayMixin {
-         context.fill(left, top, left + panelW, top + 2, accent);
-         context.fill(left, top + panelH - 2, left + panelW, top + panelH, 0xFF6E1C2A);
- 
-+        if (top >= 56) CeroLogo.draw(context, w / 2 - 24, top - 54, 3);
-+
-         var renderer = MinecraftClient.getInstance().textRenderer;
-         context.drawCenteredTextWithShadow(renderer, Text.literal("RUBY CLIENT"), w / 2, top + 22, 0xFFFF6374);
-         context.drawCenteredTextWithShadow(renderer, Text.literal("INITIALIZING YOUR EXPERIENCE"), w / 2, top + 45, 0xFFE9E2E6);
 diff --git a/gradle.properties b/gradle.properties
 index bc97896..e6d9b4f 100644
 --- a/gradle.properties
@@ -1137,7 +1117,7 @@ index bc97896..e6d9b4f 100644
  fabric_api_version=0.141.7+1.21.11
  
 -mod_version=1.3.18
-+mod_version=2.0.0
++mod_version=2.0.1
  maven_group=gg.cero
  archives_base_name=ruby-client
 diff --git a/src/main/resources/assets/cero/icon.png b/src/main/resources/assets/cero/icon.png
