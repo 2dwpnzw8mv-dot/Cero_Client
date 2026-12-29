@@ -192,6 +192,8 @@ public final class CeroHud {
         if (CeroConfig.showKeystrokes) renderKeys(context, client);
         if (CeroConfig.showArmor) renderArmor(context, client);
         if (CeroConfig.showVoiceIndicator) renderVoiceIndicator(context, client);
+        if (CeroConfig.showInventoryHud) renderInventoryHud(context, client);
+        if (CeroConfig.showPotionHud) renderPotionHud(context, client);
     }
 
     public static int[] bounds(MinecraftClient mc, int widget) {
@@ -241,6 +243,35 @@ public final class CeroHud {
             }
         }
         return cachedPing;
+    }
+
+    private static void renderInventoryHud(DrawContext c, MinecraftClient mc) {
+        int slot = 20, gap = 3, total = 9 * slot + 8 * gap;
+        int x = (mc.getWindow().getScaledWidth() - total) / 2;
+        int y = mc.getWindow().getScaledHeight() - 48;
+        for (int i = 0; i < 9; i++) {
+            int sx = x + i * (slot + gap);
+            c.fill(sx, y, sx + slot, y + slot, 0xB8101018);
+            c.fill(sx, y, sx + slot, y + 1, i == mc.player.getInventory().getSelectedSlot() ? 0xFFFF5365 : EDGE);
+            var stack = mc.player.getInventory().getStack(i);
+            if (!stack.isEmpty()) c.drawItem(stack, sx + 2, y + 2);
+        }
+    }
+
+    private static void renderPotionHud(DrawContext c, MinecraftClient mc) {
+        int x = 8, y = 54, shown = 0;
+        for (var effect : mc.player.getStatusEffects()) {
+            if (shown >= 5) break;
+            String name = effect.getEffectType().value().getName().getString();
+            int ticks = effect.getDuration();
+            String duration = ticks == net.minecraft.entity.effect.StatusEffectInstance.INFINITE ? "∞"
+                    : String.format(java.util.Locale.ROOT, "%d:%02d", Math.max(0, ticks) / 1200, (Math.max(0, ticks) / 20) % 60);
+            String label = name + "  " + duration;
+            int w = mc.textRenderer.getWidth(label) + 14;
+            panel(c, x, y + shown * 21, w, 18);
+            c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(label)), x + 7, y + shown * 21 + 5, WHITE);
+            shown++;
+        }
     }
 
     private static void renderVoiceIndicator(DrawContext c, MinecraftClient mc) {
