@@ -16,7 +16,8 @@
     "CeroLoadingScreenMixin",
     "CeroCrosshairMixin",
     "CeroOverlayMixin",
-    "CeroSoundMixin"
+    "CeroSoundMixin",
+    "CeroParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
