@@ -21,8 +21,12 @@ jobs:
         with:
           gradle-version: '9.2.0'
       - name: Apply RUBY 2.0.0 patch
-        if: github.ref == 'refs/heads/ruby-2.0.0-import'
-        run: git apply --binary ruby-2.0.0.patch
+        run: |
+          if [ "$GITHUB_REF_NAME" = "ruby-2.0.0-import" ]; then
+            git apply --binary ruby-2.0.0.patch
+          else
+            echo "On main: preserving the already-integrated RUBY features; the legacy patch is not reapplied."
+          fi
       - name: Prepare source layout
         run: |
           mkdir -p src/main/java/gg/cero/client/mixin src/main/java/gg/cero/client src/main/resources
