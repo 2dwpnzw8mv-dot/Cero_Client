@@ -16,7 +16,7 @@ public final class CeroScreen extends Screen {
         return text;
     }
 
-    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS", "CROSSHAIR"};
+    private static final String[] TABS = {"OVERVIEW", "HUD", "VISUALS", "PERFORMANCE", "VIEWMODEL", "KEYBINDS", "CROSSHAIR", "EXTRAS"};
     private long openedAt;
     private long closingAt;
     private boolean closing;
@@ -94,7 +94,7 @@ public final class CeroScreen extends Screen {
         c.drawTextWithShadow(textRenderer, retro(Text.literal("FABRIC  •  1.21.11")), x + 18, y + 63 + lift, 0xFF9293A4);
         c.fill(x + 18, y + 82 + lift, x + 139, y + 83 + lift, 0xFF4A1B25);
 
-        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨", "✣"};
+        String[] glyphs = {"⌂", "▦", "◈", "⚙", "◇", "⌨", "✣", "✦"};
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 98 + i * 36 + lift;
             boolean active = selectedTab == i;
@@ -105,7 +105,7 @@ public final class CeroScreen extends Screen {
             }
             if (active) c.fill(x + 10, ty - 7, x + 13, ty + 29, a);
             c.drawTextWithShadow(textRenderer, retro(Text.literal(glyphs[i])), x + 23, ty + 4, active ? a : 0xFF858697);
-            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM"}[i] : TABS[i];
+            String tabLabel = compactLayout() ? new String[]{"HOME", "HUD", "VISUAL", "PERF", "VMODEL", "KEYS", "AIM", "EXTRA"}[i] : TABS[i];
             c.drawTextWithShadow(textRenderer, retro(Text.literal(tabLabel)), x + (compactLayout() ? 43 : 48), ty + 5, active ? 0xFFFFFFFF : 0xFFC2C1CE);
         }
         c.fill(x + 18, y + h - 53 + lift, x + 139, y + h - 52 + lift, 0xFF4A1B25);
@@ -176,7 +176,7 @@ public final class CeroScreen extends Screen {
             c.drawTextWithShadow(textRenderer, retro(CeroClient.openMenuKey.getBoundKeyLocalizedText()), cx + cw - 72, y + 256 + lift, a);
             rounded(c, cx, y + 328 + lift, Math.min(270, cw), 34, a, 15);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("EDIT KEYBINDS IN CONTROLS")), cx + Math.min(270, cw) / 2, y + 340 + lift, 0xFF111219);
-        } else {
+        } else if (selectedTab == 6) {
             module(c, cx, y + 80 + lift, cw, "CUSTOM CROSSHAIR", "Replace the vanilla crosshair", CeroConfig.customCrosshair, a);
             module(c, cx, y + 132 + lift, cw, "RED ON PLAYER", "Turn red while aiming at a player", CeroConfig.crosshairTargetColor, a);
             setting(c, cx, y + 184 + lift, cw, "CROSSHAIR STYLE", new String[]{"PLUS", "DOT", "OPEN PLUS"}[CeroConfig.crosshairStyle], "CLICK TO CHANGE", a);
@@ -184,6 +184,14 @@ public final class CeroScreen extends Screen {
             intControl(c, cx, y + 298 + lift, cw, "SIZE", CeroConfig.crosshairSize, a);
             intControl(c, cx, y + 355 + lift, cw, "THICKNESS", CeroConfig.crosshairThickness, a);
             intControl(c, cx, y + 412 + lift, cw, "GAP", CeroConfig.crosshairGap, a);
+        } else {
+            module(c, cx, y + 80 + lift, cw, "NO PARTICLES", "Reduce in-world particles to minimum", CeroConfig.noParticles, a);
+            module(c, cx, y + 132 + lift, cw, "NO FOG", "Disable distance fog", CeroConfig.noFog, a);
+            module(c, cx, y + 184 + lift, cw, "NO LAVA OVERLAY", "Hide the first-person lava overlay", CeroConfig.noLavaOverlay, a);
+            module(c, cx, y + 236 + lift, cw, "NO WATER OVERLAY", "Hide the underwater screen overlay", CeroConfig.noWaterOverlay, a);
+            module(c, cx, y + 288 + lift, cw, "REMOVE CAVE AMBIENCE", "Mute cave ambience sound events", CeroConfig.removeCaveAmbience, a);
+            module(c, cx, y + 340 + lift, cw, "INVENTORY HUD", "Show your hotbar items on screen", CeroConfig.showInventoryHud, a);
+            module(c, cx, y + 392 + lift, cw, "POTION HUD", "Show active effects and duration", CeroConfig.showPotionHud, a);
         }
 
         c.drawTextWithShadow(textRenderer, retro(Text.literal("RUBY CLIENT  •  MODULE SETTINGS")), cx, y + h - 24 + lift, 0xFF9998A8);
@@ -321,7 +329,7 @@ public final class CeroScreen extends Screen {
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
         if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 351) {
-            selectedTab = Math.max(0, Math.min(6, (int) ((my - y - 91) / 36)));
+            selectedTab = Math.max(0, Math.min(7, (int) ((my - y - 91) / 36)));
             return true;
         }
         int cx = x + contentOffset(), cw = w - contentOffset() - 22;
@@ -392,6 +400,16 @@ public final class CeroScreen extends Screen {
             else if (my >= y + 298 && my < y + 350) CeroConfig.crosshairSize = adjustInt(CeroConfig.crosshairSize, mx, cx + cw - 82, 2, 14);
             else if (my >= y + 355 && my < y + 407) CeroConfig.crosshairThickness = adjustInt(CeroConfig.crosshairThickness, mx, cx + cw - 82, 1, 5);
             else if (my >= y + 412 && my < y + 464) CeroConfig.crosshairGap = adjustInt(CeroConfig.crosshairGap, mx, cx + cw - 82, 0, 8);
+            else return super.mouseClicked(click, doubleClick);
+            CeroConfig.save(); return true;
+        } else if (selectedTab == 7 && mx >= cx && mx <= cx + cw) {
+            if (my >= y + 80 && my < y + 128) CeroConfig.noParticles = !CeroConfig.noParticles;
+            else if (my >= y + 132 && my < y + 180) CeroConfig.noFog = !CeroConfig.noFog;
+            else if (my >= y + 184 && my < y + 232) CeroConfig.noLavaOverlay = !CeroConfig.noLavaOverlay;
+            else if (my >= y + 236 && my < y + 284) CeroConfig.noWaterOverlay = !CeroConfig.noWaterOverlay;
+            else if (my >= y + 288 && my < y + 336) CeroConfig.removeCaveAmbience = !CeroConfig.removeCaveAmbience;
+            else if (my >= y + 340 && my < y + 388) CeroConfig.showInventoryHud = !CeroConfig.showInventoryHud;
+            else if (my >= y + 392 && my < y + 440) CeroConfig.showPotionHud = !CeroConfig.showPotionHud;
             else return super.mouseClicked(click, doubleClick);
             CeroConfig.save(); return true;
         }
