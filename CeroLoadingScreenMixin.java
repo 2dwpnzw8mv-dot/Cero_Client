@@ -3,14 +3,14 @@ package gg.cero.client.mixin;
 import net.minecraft.class_2561;
 import net.minecraft.class_310;
 import net.minecraft.class_332;
-import net.minecraft.class_3928;
+import net.minecraft.class_425;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Adds a lightweight RUBY identity layer without covering vanilla world progress. */
-@Mixin(class_3928.class)
+@Mixin(class_425.class)
 public abstract class CeroLoadingScreenMixin {
     @Inject(method = "render(Lnet/minecraft/client/gui/DrawContext;IIF)V", at = @At("TAIL"))
     private void ruby$loadingBrand(class_332 context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
