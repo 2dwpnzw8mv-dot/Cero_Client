@@ -124,6 +124,32 @@ public final class CeroScreen extends Screen {
                 toggle("Minimal particles", () -> CeroConfig.reduceParticles, v -> CeroConfig.reduceParticles = v);
                 toggle("Clouds off", () -> CeroConfig.disableClouds, v -> CeroConfig.disableClouds = v);
                 toggle("Entity shadows off", () -> CeroConfig.disableEntityShadows, v -> CeroConfig.disableEntityShadows = v);
+                stepper("View distance", () -> Integer.toString(MinecraftClient.getInstance().options.getViewDistance().getValue()), d -> {
+                    var o = MinecraftClient.getInstance().options;
+                    o.getViewDistance().setValue(clamp(o.getViewDistance().getValue() + d * 2, 2, 32));
+                    o.write();
+                });
+                stepper("Simulation distance", () -> Integer.toString(MinecraftClient.getInstance().options.getSimulationDistance().getValue()), d -> {
+                    var o = MinecraftClient.getInstance().options;
+                    o.getSimulationDistance().setValue(clamp(o.getSimulationDistance().getValue() + d * 2, 2, 32));
+                    o.write();
+                });
+                stepper("Entity render distance", () -> two(MinecraftClient.getInstance().options.getEntityDistanceScaling().getValue().floatValue()), d -> {
+                    var o = MinecraftClient.getInstance().options;
+                    double next = Math.max(0.5, Math.min(1.5, o.getEntityDistanceScaling().getValue() + d * 0.1));
+                    o.getEntityDistanceScaling().setValue(next);
+                    o.write();
+                });
+                stepper("Biome blend radius", () -> Integer.toString(MinecraftClient.getInstance().options.getBiomeBlendRadius().getValue()), d -> {
+                    var o = MinecraftClient.getInstance().options;
+                    o.getBiomeBlendRadius().setValue(clamp(o.getBiomeBlendRadius().getValue() + d, 0, 7));
+                    o.write();
+                });
+                toggle("VSync off", () -> !MinecraftClient.getInstance().options.getEnableVsync().getValue(), v -> {
+                    var o = MinecraftClient.getInstance().options;
+                    o.getEnableVsync().setValue(!v);
+                    o.write();
+                });
                 toggle("Voice status", () -> CeroConfig.showVoiceIndicator, v -> CeroConfig.showVoiceIndicator = v);
                 toggle("Fullbright", () -> CeroConfig.fullBright, v -> CeroConfig.fullBright = v);
             }
