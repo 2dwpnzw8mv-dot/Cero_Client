@@ -19,7 +19,9 @@
     "CeroOverlayMixin",
     "CeroSoundMixin",
     "CeroParticleMixin",
-    "CeroFogMixin"
+    "CeroFogMixin",
+    "CeroTabListMixin",
+    "CeroNameTagMixin"
   ],
   "injectors": {
     "defaultRequire": 1
