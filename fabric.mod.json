@@ -3,7 +3,7 @@
   "id": "cero",
   "version": "${version}",
   "name": "RUBY Client",
-  "description": "RUBY Client 2.2.4: fixes the emote model mixin target for Minecraft 1.21.11, alongside the branded loading overlay, OneClient UI, cosmetics, badges, HUD and FPS features.",
+  "description": "RUBY Client 2.2.5: fixes badge detection to use the shared RUBY presence cache, alongside the branded loading overlay, OneClient UI, cosmetics, HUD and FPS features.",
   "authors": ["RUBY"],
   "environment": "*",
   "entrypoints": {
