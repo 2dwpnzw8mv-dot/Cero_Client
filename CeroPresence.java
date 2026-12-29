@@ -39,7 +39,7 @@ public final class CeroPresence {
     }
 
     public static boolean isRuby(UUID playerId) {
-        if (playerId == null) return false;
+        if (!CeroConfig.badges || playerId == null) return false;
         class_310 client = class_310.method_1551();
         if (client.field_1724 != null && client.field_1724.method_5667().equals(playerId)) return false;
         return RUBY_PLAYERS.contains(playerId);
