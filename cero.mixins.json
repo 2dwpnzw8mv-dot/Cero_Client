@@ -17,7 +17,8 @@
     "CeroCrosshairMixin",
     "CeroOverlayMixin",
     "CeroSoundMixin",
-    "CeroParticleMixin"
+    "CeroParticleMixin",
+    "CeroFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1
