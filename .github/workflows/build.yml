@@ -24,7 +24,7 @@ jobs:
         with:
           gradle-version: '9.2.0'
 
-      - name: Apply RUBY 2.0.0 patch
+      - name: Apply RUBY 2.0.2 patch
         run: |
           rm -f CeroLogo.java
           git apply --binary ruby-2.0.0.patch
@@ -32,7 +32,11 @@ jobs:
       - name: Fix source folders
         run: |
           mkdir -p src/main/java/gg/cero/client/mixin
+          mkdir -p src/main/java/gg/cero/network src/main/java/gg/cero/server
           mkdir -p src/main/resources
+          mv CeroTabListMixin.java CeroNameTagMixin.java src/main/java/gg/cero/client/mixin/
+          mv CeroNetwork.java CeroPresencePayload.java src/main/java/gg/cero/network/
+          mv CeroServer.java src/main/java/gg/cero/server/
           mv CeroSplashOverlayMixin.java CeroSkyMixin.java CeroViewModelMixin.java CeroFullBrightMixin.java CeroCrosshairMixin.java CeroOverlayMixin.java CeroSoundMixin.java CeroParticleMixin.java CeroFogMixin.java src/main/java/gg/cero/client/mixin/
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
