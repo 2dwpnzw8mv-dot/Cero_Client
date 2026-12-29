@@ -202,7 +202,10 @@ public final class CeroHud {
             case 0 -> new int[]{CeroConfig.hudStatsX < 0 ? 8 : CeroConfig.hudStatsX, CeroConfig.hudStatsY < 0 ? 8 : CeroConfig.hudStatsY, CeroConfig.compactHud ? 104 : 132, 85};
             case 1 -> new int[]{CeroConfig.hudCoordsX < 0 ? 8 : CeroConfig.hudCoordsX, CeroConfig.hudCoordsY < 0 ? sh - 25 : CeroConfig.hudCoordsY, 150, 17};
             case 2 -> new int[]{CeroConfig.hudKeysX < 0 ? sw - 86 : CeroConfig.hudKeysX, CeroConfig.hudKeysY < 0 ? sh - 88 : CeroConfig.hudKeysY, 78, 82};
-            default -> new int[]{CeroConfig.hudArmorX < 0 ? sw - 80 : CeroConfig.hudArmorX, CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY, 80, 19};
+            case 3 -> new int[]{CeroConfig.hudArmorX < 0 ? sw - 88 : CeroConfig.hudArmorX, CeroConfig.hudArmorY < 0 ? 8 : CeroConfig.hudArmorY, 88, 19};
+            case 4 -> new int[]{CeroConfig.hudInventoryX < 0 ? (sw - (9 * 20 + 8 * 3)) / 2 : CeroConfig.hudInventoryX, CeroConfig.hudInventoryY < 0 ? sh - 48 : CeroConfig.hudInventoryY, 9 * 20 + 8 * 3, 20};
+            case 5 -> new int[]{CeroConfig.hudPotionX < 0 ? 8 : CeroConfig.hudPotionX, CeroConfig.hudPotionY < 0 ? 54 : CeroConfig.hudPotionY, 160, 5 * 21};
+            default -> new int[]{CeroConfig.hudVoiceX < 0 ? 8 : CeroConfig.hudVoiceX, CeroConfig.hudVoiceY < 0 ? sh - 48 : CeroConfig.hudVoiceY, 180, 19};
         };
     }
 
@@ -212,6 +215,9 @@ public final class CeroHud {
             case 1 -> { CeroConfig.hudCoordsX = x; CeroConfig.hudCoordsY = y; }
             case 2 -> { CeroConfig.hudKeysX = x; CeroConfig.hudKeysY = y; }
             case 3 -> { CeroConfig.hudArmorX = x; CeroConfig.hudArmorY = y; }
+            case 4 -> { CeroConfig.hudInventoryX = x; CeroConfig.hudInventoryY = y; }
+            case 5 -> { CeroConfig.hudPotionX = x; CeroConfig.hudPotionY = y; }
+            case 6 -> { CeroConfig.hudVoiceX = x; CeroConfig.hudVoiceY = y; }
         }
     }
 
@@ -247,8 +253,8 @@ public final class CeroHud {
 
     private static void renderInventoryHud(DrawContext c, MinecraftClient mc) {
         int slot = 20, gap = 3, total = 9 * slot + 8 * gap;
-        int x = (mc.getWindow().getScaledWidth() - total) / 2;
-        int y = mc.getWindow().getScaledHeight() - 48;
+        int x = CeroConfig.hudInventoryX < 0 ? (mc.getWindow().getScaledWidth() - total) / 2 : CeroConfig.hudInventoryX;
+        int y = CeroConfig.hudInventoryY < 0 ? mc.getWindow().getScaledHeight() - 48 : CeroConfig.hudInventoryY;
         for (int i = 0; i < 9; i++) {
             int sx = x + i * (slot + gap);
             c.fill(sx, y, sx + slot, y + slot, 0xB8101018);
@@ -259,7 +265,9 @@ public final class CeroHud {
     }
 
     private static void renderPotionHud(DrawContext c, MinecraftClient mc) {
-        int x = 8, y = 54, shown = 0;
+        int x = CeroConfig.hudPotionX < 0 ? 8 : CeroConfig.hudPotionX;
+        int y = CeroConfig.hudPotionY < 0 ? 54 : CeroConfig.hudPotionY;
+        int shown = 0;
         for (var effect : mc.player.getStatusEffects()) {
             if (shown >= 5) break;
             String name = effect.getEffectType().value().getName().getString();
@@ -279,8 +287,8 @@ public final class CeroHud {
         String label = installed ? "VOICE CHAT  •  MOD FOUND" : "VOICE CHAT  •  NOT INSTALLED";
         int color = installed ? 0xFF70D9A1 : 0xFFFFB65F;
         int w = mc.textRenderer.getWidth(label) + 14;
-        int x = 8;
-        int y = mc.getWindow().getScaledHeight() - 48;
+        int x = CeroConfig.hudVoiceX < 0 ? 8 : CeroConfig.hudVoiceX;
+        int y = CeroConfig.hudVoiceY < 0 ? mc.getWindow().getScaledHeight() - 48 : CeroConfig.hudVoiceY;
         panel(c, x, y, w, 19);
         c.fill(x + 7, y + 7, x + 12, y + 12, color);
         c.drawTextWithShadow(mc.textRenderer, retro(Text.literal(label)), x + 17, y + 6, WHITE);
