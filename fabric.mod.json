@@ -3,18 +3,12 @@
   "id": "cero",
   "version": "${version}",
   "name": "RUBY Client",
-  "description": "RUBY Client 2.2.2: restored branded loading overlay, OneClient UI, cosmetics, badges, HUD and existing client features.",
-  "authors": [
-    "RUBY"
-  ],
+  "description": "RUBY Client 2.2.3: safer startup initialization, branded loading overlay, OneClient UI, cosmetics, badges, HUD and FPS features.",
+  "authors": ["RUBY"],
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "gg.cero.server.CeroServer"
-    ],
-    "client": [
-      "gg.cero.client.CeroClient"
-    ]
+    "main": ["gg.cero.server.CeroServer"],
+    "client": ["gg.cero.client.CeroClient"]
   },
   "depends": {
     "fabricloader": ">=0.18.4",
@@ -22,8 +16,6 @@
     "java": ">=21",
     "fabric-api": "*"
   },
-  "mixins": [
-    "cero.mixins.json"
-  ],
+  "mixins": ["cero.mixins.json"],
   "icon": "assets/cero/icon.png"
 }
