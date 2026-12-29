@@ -1,6 +1,6 @@
 ## 1.3.18
 - Replaced the initial Minecraft resource-loading splash with a dedicated RUBY Client loading screen and animated progress indicator.
-- Improved the HUD editor guidance and drag targets so enabled HUD widgets are easier to select and reposition.
+- Added drag-to-position editing for stats, coordinates, keystrokes, armor, inventory, potion effects, and voice-status HUD widgets; positions persist between sessions.
 - Reworked the pause-screen presentation with a clear RUBY-branded header and framed layout while retaining Minecraft's built-in pause actions.
 
 ## 1.3.17
