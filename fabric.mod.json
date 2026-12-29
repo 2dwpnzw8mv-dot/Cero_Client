@@ -3,7 +3,7 @@
   "id": "cero",
   "version": "${version}",
   "name": "RUBY Client",
-  "description": "RUBY Client 2.2.1: OneClient UI, cosmetics, badges, HUD and existing client features.",
+  "description": "RUBY Client 2.2.2: restored branded loading overlay, OneClient UI, cosmetics, badges, HUD and existing client features.",
   "authors": [
     "RUBY"
   ],
