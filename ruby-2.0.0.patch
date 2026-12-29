@@ -7,6 +7,7 @@ index 642f00b..01bb5d9 100644
      public void onInitializeClient() {
          CeroConfig.load();
 +        CeroCosmeticsFeature.register();
++        CeroPresence.initialize();
          openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                  "key.cero.open_menu",
                  InputUtil.Type.KEYSYM,
@@ -1117,7 +1118,7 @@ index bc97896..e6d9b4f 100644
  fabric_api_version=0.141.7+1.21.11
  
 -mod_version=1.3.18
-+mod_version=2.0.1
++mod_version=2.0.2
  maven_group=gg.cero
  archives_base_name=ruby-client
 diff --git a/src/main/resources/assets/cero/icon.png b/src/main/resources/assets/cero/icon.png
@@ -1157,3 +1158,244 @@ GIT binary patch
 literal 71
 zcmeAS@N?(olHy`uVBq!ia0vp^Od!m`1|*BN@u~nRK2I0Nkcv6UKloXB4A>a@oA^K4
 TEDZ|;$}o7k`njxgN@xNAuB;Bp
+diff --git a/CeroPresencePayload.java b/CeroPresencePayload.java
+new file mode 100644
+--- /dev/null
++++ b/CeroPresencePayload.java
+@@ -0,0 +1,33 @@
++package gg.cero.network;
++
++import net.minecraft.network.RegistryByteBuf;
++import net.minecraft.network.codec.PacketCodec;
++import net.minecraft.network.packet.CustomPayload;
++import net.minecraft.util.Identifier;
++
++import java.util.UUID;
++
++/** Presence state relayed by a RUBY-enabled server to RUBY clients. */
++public record CeroPresencePayload(UUID playerId, boolean present) implements CustomPayload {
++    public static final Id<CeroPresencePayload> ID =
++            new Id<>(Identifier.of("cero", "presence"));
++
++    public static final PacketCodec<RegistryByteBuf, CeroPresencePayload> CODEC =
++            new PacketCodec<>() {
++                @Override
++                public CeroPresencePayload decode(RegistryByteBuf buf) {
++                    return new CeroPresencePayload(buf.readUuid(), buf.readBoolean());
++                }
++
++                @Override
++                public void encode(RegistryByteBuf buf, CeroPresencePayload value) {
++                    buf.writeUuid(value.playerId());
++                    buf.writeBoolean(value.present());
++                }
++            };
++
++    @Override
++    public Id<? extends CustomPayload> getId() {
++        return ID;
++    }
++}
+
+diff --git a/CeroNetwork.java b/CeroNetwork.java
+new file mode 100644
+--- /dev/null
++++ b/CeroNetwork.java
+@@ -0,0 +1,17 @@
++package gg.cero.network;
++
++import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
++
++/** Shared payload registration for the physical client and logical server. */
++public final class CeroNetwork {
++    private static boolean registered;
++
++    private CeroNetwork() {}
++
++    public static synchronized void registerPayloads() {
++        if (registered) return;
++        PayloadTypeRegistry.playC2S().register(CeroPresencePayload.ID, CeroPresencePayload.CODEC);
++        PayloadTypeRegistry.playS2C().register(CeroPresencePayload.ID, CeroPresencePayload.CODEC);
++        registered = true;
++    }
++}
+
+diff --git a/CeroPresence.java b/CeroPresence.java
+new file mode 100644
+--- /dev/null
++++ b/CeroPresence.java
+@@ -0,0 +1,48 @@
++package gg.cero.client;
++
++import gg.cero.network.CeroNetwork;
++import gg.cero.network.CeroPresencePayload;
++import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
++import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
++import net.minecraft.client.MinecraftClient;
++
++import java.util.Set;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++
++/** Client-side cache of players confirmed by a RUBY-enabled server. */
++public final class CeroPresence {
++    private static final Set<UUID> RUBY_PLAYERS = ConcurrentHashMap.newKeySet();
++    private static boolean initialized;
++
++    private CeroPresence() {}
++
++    public static synchronized void initialize() {
++        if (initialized) return;
++        CeroNetwork.registerPayloads();
++
++        ClientPlayNetworking.registerGlobalReceiver(CeroPresencePayload.ID, (payload, context) -> {
++            if (payload.present()) RUBY_PLAYERS.add(payload.playerId());
++            else RUBY_PLAYERS.remove(payload.playerId());
++        });
++
++        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
++            RUBY_PLAYERS.clear();
++            client.execute(() -> {
++                if (client.player != null && ClientPlayNetworking.canSend(CeroPresencePayload.ID)) {
++                    ClientPlayNetworking.send(new CeroPresencePayload(client.player.getUuid(), true));
++                }
++            });
++        });
++
++        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> RUBY_PLAYERS.clear());
++        initialized = true;
++    }
++
++    public static boolean isRuby(UUID playerId) {
++        if (playerId == null) return false;
++        MinecraftClient client = MinecraftClient.getInstance();
++        if (client.player != null && client.player.getUuid().equals(playerId)) return false;
++        return RUBY_PLAYERS.contains(playerId);
++    }
++}
+
+diff --git a/CeroServer.java b/CeroServer.java
+new file mode 100644
+--- /dev/null
++++ b/CeroServer.java
+@@ -0,0 +1,59 @@
++package gg.cero.server;
++
++import gg.cero.network.CeroNetwork;
++import gg.cero.network.CeroPresencePayload;
++import net.fabricmc.api.ModInitializer;
++import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
++import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
++import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.network.ServerPlayerEntity;
++
++import java.util.Set;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++
++/**
++ * Optional server-side relay. Install RUBY on the server to let RUBY clients
++ * identify one another without guessing based on client-side information.
++ */
++public final class CeroServer implements ModInitializer {
++    private static final Set<UUID> RUBY_PLAYERS = ConcurrentHashMap.newKeySet();
++
++    @Override
++    public void onInitialize() {
++        CeroNetwork.registerPayloads();
++
++        ServerPlayNetworking.registerGlobalReceiver(CeroPresencePayload.ID, (payload, context) -> {
++            UUID senderId = context.player().getUuid();
++            if (RUBY_PLAYERS.add(senderId)) {
++                broadcast(context.server(), new CeroPresencePayload(senderId, true));
++            }
++        });
++
++        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
++            ServerPlayerEntity joiningPlayer = handler.player;
++            if (!ServerPlayNetworking.canSend(joiningPlayer, CeroPresencePayload.ID)) return;
++            for (UUID rubyPlayer : RUBY_PLAYERS) {
++                ServerPlayNetworking.send(joiningPlayer, new CeroPresencePayload(rubyPlayer, true));
++            }
++        });
++
++        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
++            UUID leavingId = handler.player.getUuid();
++            if (RUBY_PLAYERS.remove(leavingId)) {
++                broadcast(server, new CeroPresencePayload(leavingId, false));
++            }
++        });
++
++        ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUBY_PLAYERS.clear());
++    }
++
++    private static void broadcast(MinecraftServer server, CeroPresencePayload payload) {
++        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
++            if (ServerPlayNetworking.canSend(player, CeroPresencePayload.ID)) {
++                ServerPlayNetworking.send(player, payload);
++            }
++        }
++    }
++}
+
+diff --git a/CeroTabListMixin.java b/CeroTabListMixin.java
+new file mode 100644
+--- /dev/null
++++ b/CeroTabListMixin.java
+@@ -0,0 +1,23 @@
++package gg.cero.client.mixin;
++
++import gg.cero.client.CeroPresence;
++import net.minecraft.client.gui.hud.PlayerListHud;
++import net.minecraft.client.network.PlayerListEntry;
++import net.minecraft.text.Text;
++import net.minecraft.util.Formatting;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++@Mixin(PlayerListHud.class)
++public abstract class CeroTabListMixin {
++    @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
++    private void ruby$markRUBYPlayers(PlayerListEntry entry, CallbackInfoReturnable<Text> cir) {
++        if (!CeroPresence.isRuby(entry.getProfile().getId())) return;
++        Text name = cir.getReturnValue();
++        if (name != null) {
++            cir.setReturnValue(Text.literal("◆ ").formatted(Formatting.RED, Formatting.BOLD).append(name));
++        }
++    }
++}
+
+diff --git a/CeroNameTagMixin.java b/CeroNameTagMixin.java
+new file mode 100644
+--- /dev/null
++++ b/CeroNameTagMixin.java
+@@ -0,0 +1,26 @@
++package gg.cero.client.mixin;
++
++import gg.cero.client.CeroPresence;
++import net.minecraft.client.render.entity.EntityRenderer;
++import net.minecraft.entity.Entity;
++import net.minecraft.entity.player.PlayerEntity;
++import net.minecraft.text.Text;
++import net.minecraft.util.Formatting;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++@Mixin(EntityRenderer.class)
++public abstract class CeroNameTagMixin {
++    @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
++    private void ruby$markRUBYNameTag(Entity entity, CallbackInfoReturnable<Text> cir) {
++        if (!(entity instanceof PlayerEntity player) || !CeroPresence.isRuby(player.getUuid())) return;
++        Text name = cir.getReturnValue();
++        if (name != null) {
++            cir.setReturnValue(name.copy().append(
++                    Text.literal(" ◆").formatted(Formatting.RED, Formatting.BOLD)
++            ));
++        }
++    }
++}
