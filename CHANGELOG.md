@@ -1,3 +1,8 @@
+## 1.3.16
+- Added an EXTRAS tab with persistent toggles for particles, fog, lava and water overlays, cave ambience, inventory HUD, and potion HUD.
+- Added a viewmodel animation-speed control.
+- Added inventory hotbar and active-effect HUD renderers.
+
 # RUBY Client changelog
 
 ## 1.3.15
