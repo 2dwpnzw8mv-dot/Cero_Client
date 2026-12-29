@@ -329,7 +329,7 @@ public final class CeroScreen extends Screen {
         double my = height / 2.0 + (click.y() - height / 2.0) / Math.max(0.01f, lastRenderScale);
         int x = panelX(), y = panelY(), w = panelW();
         if (mx >= x + w - 34 && mx <= x + w - 7 && my >= y + 7 && my <= y + 36) { close(); return true; }
-        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 351) {
+        if (mx >= x + 10 && mx <= x + railWidth() - 11 && my >= y + 91 && my <= y + 91 + TABS.length * 36) {
             selectedTab = Math.max(0, Math.min(7, (int) ((my - y - 91) / 36)));
             return true;
         }
