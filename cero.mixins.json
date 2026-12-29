@@ -4,7 +4,6 @@
   "refmap": "cero.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "CeroSkyMixin",
     "CeroViewModelMixin",
     "CeroFullBrightMixin",
     "CeroFreelookMouseMixin",
