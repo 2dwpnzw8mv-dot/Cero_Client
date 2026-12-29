@@ -17,7 +17,17 @@ import java.util.UUID;
 
 /** Finds which players on this server also run RUBY. */
 public final class CeroBadges {
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static volatile HttpClient http;
+
+    /** Create the HTTP client only when badge polling is actually configured and needed. */
+    private static HttpClient http() {
+        HttpClient current = http;
+        if (current != null) return current;
+        synchronized (CeroBadges.class) {
+            if (http == null) http = HttpClient.newHttpClient();
+            return http;
+        }
+    }
     private static volatile Set<UUID> users = Set.of();
     private static int ticks;
 
@@ -40,7 +50,7 @@ public final class CeroBadges {
                     .header("content-type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(Map.of("uuid", self.toString(), "see", see))))
                     .build();
-            HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenAccept(response -> {
+            http().sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenAccept(response -> {
                 if (response.statusCode() != 200) return;
                 Set<UUID> found = new HashSet<>();
                 JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonArray("users")
