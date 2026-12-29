@@ -1,7 +1,7 @@
-## 2.0.1\n- Fixed the initial RUBY splash overlay so Minecraft's original loading lifecycle can finish; the custom animation no longer cancels vanilla splash rendering.\n- Corrected the retro font resource path to use a valid lowercase Minecraft identifier.\n\n## 1.3.18
-- Replaced the initial Minecraft resource-loading splash with a dedicated RUBY Client loading screen and animated progress indicator.
-- Added drag-to-position editing for stats, coordinates, keystrokes, armor, inventory, potion effects, and voice-status HUD widgets; positions persist between sessions.
-- Reworked the pause-screen presentation with a clear RUBY-branded header and framed layout while retaining Minecraft's built-in pause actions.
+## 2.0.2
+- Added server-relayed RUBY presence detection for players using the same client.
+- Added a red RUBY diamond watermark beside confirmed users in the TAB list and above their in-world name tags.
+- Added an optional server-side relay entrypoint; indicators appear only when the server has RUBY installed and relays presence.
 
 ## 1.3.17
 - Fixed Free Look camera smoothing so interpolation runs on rendered frames instead of client ticks, removing visible stepped/jumping movement.
