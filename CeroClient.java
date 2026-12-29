@@ -149,11 +149,11 @@ public final class CeroClient implements ClientModInitializer {
             client.options.getEntityShadows().setValue(entityShadowsBeforeBoost);
             entityShadowsBeforeBoost = null;
         }
-        if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode) && !particleBoostApplied) {
+        if ((CeroConfig.reduceParticles || CeroConfig.lowEndMode || CeroConfig.noParticles) && !particleBoostApplied) {
             particlesBeforeBoost = client.options.getParticles().getValue();
             client.options.getParticles().setValue(ParticlesMode.MINIMAL);
             particleBoostApplied = true;
-        } else if (!(CeroConfig.reduceParticles || CeroConfig.lowEndMode) && particleBoostApplied) {
+        } else if (!(CeroConfig.reduceParticles || CeroConfig.lowEndMode || CeroConfig.noParticles) && particleBoostApplied) {
             if (particlesBeforeBoost != null) {
                 client.options.getParticles().setValue(particlesBeforeBoost);
             }
