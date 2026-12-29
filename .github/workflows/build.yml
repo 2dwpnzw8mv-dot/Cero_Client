@@ -3,7 +3,7 @@ name: Build RUBY Client
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ruby-2.0.0-import]
 
 jobs:
   build:
@@ -20,6 +20,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
+      - name: Apply RUBY 2.0.0 patch
+        if: github.ref == 'refs/heads/ruby-2.0.0-import'
+        run: git apply --binary ruby-2.0.0.patch
       - name: Prepare source layout
         run: |
           mkdir -p src/main/java/gg/cero/client/mixin src/main/java/gg/cero/client src/main/resources
