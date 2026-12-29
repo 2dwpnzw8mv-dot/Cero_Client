@@ -1,4 +1,4 @@
-## 1.3.18
+## 2.0.1\n- Fixed the initial RUBY splash overlay so Minecraft's original loading lifecycle can finish; the custom animation no longer cancels vanilla splash rendering.\n- Corrected the retro font resource path to use a valid lowercase Minecraft identifier.\n\n## 1.3.18
 - Replaced the initial Minecraft resource-loading splash with a dedicated RUBY Client loading screen and animated progress indicator.
 - Added drag-to-position editing for stats, coordinates, keystrokes, armor, inventory, potion effects, and voice-status HUD widgets; positions persist between sessions.
 - Reworked the pause-screen presentation with a clear RUBY-branded header and framed layout while retaining Minecraft's built-in pause actions.
