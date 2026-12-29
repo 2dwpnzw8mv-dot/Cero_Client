@@ -17,7 +17,7 @@ public final class CeroHudEditorScreen extends Screen {
     private int offsetX, offsetY;
     private double dragMouseX, dragMouseY;
 
-    public CeroHudEditorScreen() { super(retro(Text.literal("CERO HUD Editor"))); }
+    public CeroHudEditorScreen() { super(retro(Text.literal("RUBY HUD Editor"))); }
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
@@ -27,7 +27,7 @@ public final class CeroHudEditorScreen extends Screen {
         MinecraftClient mc = MinecraftClient.getInstance();
         boolean anyWidget = CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps
                 || CeroConfig.showCps || CeroConfig.showPing || CeroConfig.showCoordinates
-                || CeroConfig.showKeystrokes || CeroConfig.showArmor;
+                || CeroConfig.showKeystrokes || CeroConfig.showArmor || CeroConfig.showInventoryHud || CeroConfig.showPotionHud || CeroConfig.showVoiceIndicator;
         if (!anyWidget) {
             int cardW = Math.min(330, width - 32);
             int cardX = (width - cardW) / 2;
@@ -38,14 +38,15 @@ public final class CeroHudEditorScreen extends Screen {
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Enable widgets in CERO  >  HUD")), width / 2, cardY + 39, 0xFFB7A7FF);
             c.drawCenteredTextWithShadow(textRenderer, retro(Text.literal("Then return here to drag and arrange them.")), width / 2, cardY + 57, 0xFF9AA2B3);
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 7; i++) {
             int[] b = CeroHud.bounds(mc, i);
             if ((i == 0 && !(CeroConfig.showFps || CeroConfig.showFrameTime || CeroConfig.showAverageFps || CeroConfig.showCps || CeroConfig.showPing))
                     || (i == 1 && !CeroConfig.showCoordinates) || (i == 2 && !CeroConfig.showKeystrokes)
-                    || (i == 3 && !CeroConfig.showArmor)) continue;
+                    || (i == 3 && !CeroConfig.showArmor) || (i == 4 && !CeroConfig.showInventoryHud)
+                    || (i == 5 && !CeroConfig.showPotionHud) || (i == 6 && !CeroConfig.showVoiceIndicator)) continue;
             int color = dragging == i ? 0xAAFF394F : 0x66FF394F;
             c.fill(b[0] - 5, b[1] - 5, b[0] + b[2] + 5, b[1] + b[3] + 5, dragging == i ? 0x25FF394F : 0x12FF394F);
-            String widgetName = switch (i) { case 0 -> "STATS"; case 1 -> "COORDINATES"; case 2 -> "KEYSTROKES"; default -> "ARMOR"; };
+            String widgetName = switch (i) { case 0 -> "STATS"; case 1 -> "COORDINATES"; case 2 -> "KEYSTROKES"; case 3 -> "ARMOR"; case 4 -> "INVENTORY"; case 5 -> "POTIONS"; default -> "VOICE"; };
             c.drawTextWithShadow(textRenderer, retro(Text.literal(widgetName)), b[0] + 4, Math.max(4, b[1] - 15), 0xFFFFA0AA);
             c.fill(b[0] - 3, b[1] - 3, b[0] + b[2] + 3, b[1] + b[3] + 3, color);
             c.fill(b[0] - 2, b[1] - 2, b[0] + b[2] + 2, b[1], color);
@@ -61,7 +62,7 @@ public final class CeroHudEditorScreen extends Screen {
         CeroUiFeedback.playClick();
         int mx = (int)click.x(), my = (int)click.y();
         MinecraftClient mc = MinecraftClient.getInstance();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 7; i++) {
             int[] b = CeroHud.bounds(mc, i);
             if (mx >= b[0] - 4 && mx <= b[0] + b[2] + 4 && my >= b[1] - 4 && my <= b[1] + b[3] + 4) {
                 dragging = i; offsetX = mx - b[0]; offsetY = my - b[1]; dragMouseX = mx; dragMouseY = my; return true;
