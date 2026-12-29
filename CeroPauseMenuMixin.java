@@ -30,6 +30,24 @@ public abstract class CeroPauseMenuMixin {
         context.fill(Math.max(0, width - 3), 0, width, height, 0x88701824);
         context.fill(5, height - 3, Math.max(5, width - 3), height, 0xCC6D1019);
         context.fill(5, 3, Math.min(width - 3, 165), 4, 0xBFFF5965);
+
+        // Restyle the real vanilla buttons in-place. Their original click callbacks and
+        // accessibility narration remain intact; only their visual surface is replaced.
+        var renderer = MinecraftClient.getInstance().textRenderer;
+        for (var element : ((GameMenuScreen) (Object) this).children()) {
+            if (!(element instanceof ButtonWidget button)) continue;
+            int bx = button.getX();
+            int by = button.getY();
+            int bw = button.getWidth();
+            int bh = button.getHeight();
+            boolean hovered = mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh;
+            int edge = hovered ? 0xFFFF7180 : 0xFF8C2637;
+            int face = hovered ? 0xFF49202A : 0xFF21151D;
+            context.fill(bx - 3, by - 2, bx + bw + 3, by + bh + 2, edge);
+            context.fill(bx - 2, by - 1, bx + bw + 2, by + bh + 1, face);
+            context.fill(bx - 2, by - 1, bx + bw + 2, by, 0xFFFF5668);
+            context.drawCenteredTextWithShadow(renderer, button.getMessage(), bx + bw / 2, by + (bh - 8) / 2, hovered ? 0xFFFFFFFF : 0xFFF3E8EB);
+        }
     }
 
     @Inject(method = "initWidgets()V", at = @At("TAIL"))
