@@ -24,8 +24,7 @@
     "CeroThemeButtonMixin",
     "CeroThemeListMixin",
     "CeroBadgeMixin",
-    "CeroSwingMixin",
-    "CeroEmoteMixin"
+    "CeroSwingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
