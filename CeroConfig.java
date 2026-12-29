@@ -26,7 +26,6 @@ public final class CeroConfig {
     public static boolean badges = true;
     public static String badgeServer = "";
     public static boolean animations = true;
-    public static boolean emotesEnabled = true;
     public static boolean compactHud = false;
     public static int accentTheme = 0;
     public static int menuSkyTheme = 0;
@@ -87,7 +86,6 @@ public final class CeroConfig {
             badges = bool(p, "badges", badges);
             badgeServer = p.getProperty("badgeServer", badgeServer).trim();
             animations = bool(p, "animations", animations);
-            emotesEnabled = bool(p, "emotesEnabled", emotesEnabled);
             compactHud = bool(p, "compactHud", compactHud);
             accentTheme = integer(p, "accentTheme", accentTheme, 0, 3);
             menuSkyTheme = integer(p, "menuSkyTheme", menuSkyTheme, 0, 3);
@@ -179,7 +177,6 @@ public final class CeroConfig {
         p.setProperty("badges", Boolean.toString(badges));
         p.setProperty("badgeServer", badgeServer);
         p.setProperty("animations", Boolean.toString(animations));
-        p.setProperty("emotesEnabled", Boolean.toString(emotesEnabled));
         p.setProperty("compactHud", Boolean.toString(compactHud));
         p.setProperty("accentTheme", Integer.toString(accentTheme));
         p.setProperty("menuSkyTheme", Integer.toString(menuSkyTheme));
