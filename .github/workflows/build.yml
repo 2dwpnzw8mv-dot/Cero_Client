@@ -34,6 +34,14 @@ jobs:
           mv Cero*.java src/main/java/gg/cero/client/
           mv fabric.mod.json src/main/resources/
           mv cero.mixins.json src/main/resources/
+          # Pack the root-level assets into the jar.
+          A=src/main/resources/assets/cero
+          mkdir -p $A/textures $A/font
+          cp white.png $A/textures/white.png
+          cp icon.png $A/icon.png
+          rm -f $A/font/PressStart2P-Regular.ttf $A/font/OFL.txt
+          cp pressstart2p-regular.ttf $A/font/pressstart2p-regular.ttf
+          sed 's#cero:font/#cero:#' retro.json > $A/font/retro.json
       - name: Migrate intermediary source names to Yarn
         run: |
           gradle migrateMappings -PuseIntermediaryMappings --mappings "${{ env.MINECRAFT_YARN_MAPPINGS }}" --input src/main/java --output remappedSrc --no-daemon
