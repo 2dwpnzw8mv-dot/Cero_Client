@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CeroTabListMixin {
     @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
     private void ruby$markRUBYPlayers(PlayerListEntry entry, CallbackInfoReturnable<Text> cir) {
-        if (!CeroPresence.isRuby(entry.getProfile().getId())) return;
+        if (!CeroPresence.isRuby(entry.getProfile().id())) return;
         Text name = cir.getReturnValue();
         if (name != null) {
             cir.setReturnValue(Text.literal("◆ ").formatted(Formatting.RED, Formatting.BOLD).append(name));
