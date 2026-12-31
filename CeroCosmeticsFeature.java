@@ -26,6 +26,8 @@ public final class CeroCosmeticsFeature extends FeatureRenderer<PlayerEntityRend
                 Identifier.of("cero", "textures/white.png"));
     }
 
+    private static boolean logged;
+
     private CeroCosmeticsFeature(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
         super(context);
     }
@@ -43,24 +45,46 @@ public final class CeroCosmeticsFeature extends FeatureRenderer<PlayerEntityRend
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
                        PlayerEntityRenderState state, float limbAngle, float limbDistance) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || state.id != client.player.getId() || state.invisible) return;
+        if (client.player == null || client.world == null || state.invisible) return;
+        int[] look = null;
+        if (state.id != client.player.getId()) {
+            var other = client.world.getEntityById(state.id);
+            look = other == null ? null : CeroBadges.look(other.getUuid());
+            if (look == null || CeroConfig.cullCosmetics && other.squaredDistanceTo(client.player) > 1024.0) return;
+        }
+        if (!logged) {
+            logged = true;
+            System.out.println("[RUBY] cosmetics drawing on the player model");
+        }
+        int ownColor = CeroConfig.cosmeticColor;
+        int headId = look == null ? CeroConfig.headCosmetic : Math.floorMod(look[0], CeroCosmetics.HEAD.length);
+        int faceId = look == null ? CeroConfig.faceCosmetic : Math.floorMod(look[1], CeroCosmetics.FACE.length);
+        int backId = look == null ? CeroConfig.backCosmetic : Math.floorMod(look[2], CeroCosmetics.BACK.length);
+        int extraId = look == null ? CeroConfig.extraCosmetic : Math.floorMod(look[3], CeroCosmetics.EXTRA.length);
+        if (look != null) CeroConfig.cosmeticColor = Math.floorMod(look[4], CeroCosmetics.COLOR_NAMES.length);
 
-        float anim = CeroConfig.animations ? MathHelper.sin(state.age * 0.12F) : 0.0F;
-        int head = CeroConfig.headCosmetic;
+        CeroCosmetics.time = state.age;
+        CeroCosmetics.speed = CeroConfig.animations ? Math.min(1.0F, state.limbSwingAmplitude) : 0.0F;
+        // Wings and tail move faster while you run.
+        float anim = CeroConfig.animations ? MathHelper.sin(state.age * (0.12F + CeroCosmetics.speed * 0.2F)) : 0.0F;
+        int head = headId;
         // Grow headwear so it sits outside a helmet instead of inside it.
         float outside = state.equippedHeadStack.isEmpty() ? 1.0F : 1.22F;
         matrices.push();
-        getContextModel().head.applyTransform(matrices);
+        getContextModel().getRootPart().applyTransform(matrices);
+            getContextModel().head.applyTransform(matrices);
         matrices.scale(outside, outside, outside);
         CeroCosmetics.head(head, matrices, queue, light);
-        CeroCosmetics.face(CeroConfig.faceCosmetic, matrices, queue, light);
+        CeroCosmetics.face(faceId, matrices, queue, light);
         matrices.pop();
         matrices.push();
-        getContextModel().body.applyTransform(matrices);
+        getContextModel().getRootPart().applyTransform(matrices);
+            getContextModel().body.applyTransform(matrices);
         if (!state.equippedChestStack.isEmpty()) matrices.translate(0.0F, 0.0F, 1.2F / 16F);
-        if (!state.equippedChestStack.isOf(Items.ELYTRA)) CeroCosmetics.back(CeroConfig.backCosmetic, matrices, queue, light, anim);
-        CeroCosmetics.extra(CeroConfig.extraCosmetic, matrices, queue, light, anim);
+        if (!state.equippedChestStack.isOf(Items.ELYTRA)) CeroCosmetics.back(backId, matrices, queue, light, anim);
+        CeroCosmetics.extra(extraId, matrices, queue, light, anim);
         matrices.pop();
+        CeroConfig.cosmeticColor = ownColor;
     }
 
     static void box(MatrixStack m, OrderedRenderCommandQueue q, int light,

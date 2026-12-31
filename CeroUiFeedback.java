@@ -3,29 +3,31 @@ package gg.cero.client;
 import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Method;
-import net.minecraft.class_1109;
-import net.minecraft.class_310;
-import net.minecraft.class_3417;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
 
 public final class CeroUiFeedback {
     private CeroUiFeedback() {}
 
+    /** One high ding for the menu-open chime. */
+    public static void ding() { playSound(2.0F); }
+
     public static void playClick() {
-        playSound(0.38F);
+        playSound(1.6F);
         playRumble();
     }
 
     /** Plays once when a menu item becomes selected/hovered, not every frame. */
     public static void playHover() {
-        playSound(0.58F);
-        playRumble();
+        
     }
 
     private static void playSound(float pitch) {
-        class_310 client = class_310.method_1551();
+        MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) return;
-        client.method_1483().method_4873(
-                class_1109.method_4758(class_3417.field_26979, pitch)
+        client.getSoundManager().play(
+                PositionedSoundInstance.ui(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, pitch)
         );
     }
 

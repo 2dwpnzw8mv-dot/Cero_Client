@@ -5,6 +5,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,26 +39,89 @@ public abstract class CeroTileScreen extends Screen {
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
-        c.fillGradient(0, 0, width, height, client.world == null ? 0xFF2B0A16 : 0xB02B0A16, client.world == null ? 0xFF09080E : 0xE009080E);
-        if (side() > 0) {
-            c.fill(0, 0, side(), height, 0xE0100B10);
-            c.fill(side() - 2, 0, side(), height, 0xFFFF3B52);
-            CeroLogo.draw(c, 29, 18, 2);
-            c.drawCenteredTextWithShadow(textRenderer, "RUBY", side() / 2, 58, 0xFFFF6374);
-            c.drawCenteredTextWithShadow(textRenderer, "CLIENT", side() / 2, 70, 0xFFFFFFFF);
+        float t = CeroVisuals.animSeconds();
+        int accent = CeroConfig.accentColor() & 0xFFFFFF;
+        int accentDark = CeroVisuals.scale(accent, 0.28F);
+        int accentDeep = CeroVisuals.scale(accent, 0.12F);
+        float pulse = 0.5F + 0.5F * MathHelper.sin(t * 1.2F);
+
+        boolean inWorld = client.world != null;
+        int top = CeroVisuals.withAlpha(255, inWorld ? accentDeep : CeroVisuals.scale(accent, 0.17F));
+        int bottom = inWorld ? 0xD00E0708 : 0xF00E0708;
+        c.fillGradient(0, 0, width, height, top, bottom);
+
+        // Drifting ambient motes for the animated dashboard.
+        if (CeroConfig.uiAnimations) {
+            for (int i = 0; i < 22; i++) {
+                float seed = i * 0.6180339F;
+                float speed = 0.04F + (i % 5) * 0.012F;
+                float px = ((seed * width + t * 14F * ((i % 3) - 1)) % width + width) % width;
+                float py = ((seed * height * 1.7F - t * 26F * speed * 12F) % height + height) % height;
+                int alpha = (int) (26 + 34 * (0.5F + 0.5F * MathHelper.sin(t * 1.7F + i * 1.3F)));
+                int size = (i % 4 == 0) ? 2 : 1;
+                c.fill((int) px, (int) py, (int) px + size, (int) py + size, (alpha << 24) | accent);
+            }
         }
-        c.drawTextWithShadow(textRenderer, heading(), rect(0)[0], 18, 0xFFFFFFFF);
+
+        if (side() > 0) {
+            c.fillGradient(0, 0, side(), height, 0xF0130A0A, 0xF00D0607);
+            c.fill(side() - 2, 0, side(), height, (255 << 24) | accent);
+            c.fill(side() - 4, 0, side() - 2, height, ((int) (30 + 40 * pulse) << 24) | accent);
+            CeroLogo.draw(c, 29, 18, 2);
+            c.drawCenteredTextWithShadow(textRenderer, "RUBY", side() / 2, 58, accent);
+            c.drawCenteredTextWithShadow(textRenderer, "CLIENT", side() / 2, 70, 0xFFFFFFFF);
+            c.fill(16, 86, side() - 16, 87, 0x33FFFFFF);
+            c.drawCenteredTextWithShadow(textRenderer, "v3.0.0", side() / 2, 94, 0xFF9A898A);
+            int dotY = height - 32;
+            c.fill(side() / 2 - 3, dotY, side() / 2 + 3, dotY + 6, CeroVisuals.withAlpha(160 + (int) (80 * pulse), accent));
+            c.drawCenteredTextWithShadow(textRenderer, "VISUALS", side() / 2, dotY + 12, 0xFF7A6A6B);
+        }
+
+        int headingColor = CeroVisuals.mix(0xFFFFFF, accent, 0.15F + 0.25F * pulse);
+        c.drawTextWithShadow(textRenderer, heading(), rect(0)[0], 16, 0xFF000000 | headingColor);
+        c.fill(rect(0)[0], 28, rect(0)[0] + 42, 30, (255 << 24) | accent);
+
         for (int i = 0; i < tiles.size(); i++) {
-            Tile t = tiles.get(i);
+            Tile tile = tiles.get(i);
             int[] r = rect(i);
             boolean hover = inside(r, mouseX, mouseY);
             int x = r[0], y = r[1] - (hover ? 1 : 0), w = r[2], h = r[3];
-            c.fill(x, y, x + w, y + h, hover ? 0xFF2E1F2A : 0xE61A141B);
-            if (i == 0) c.fillGradient(x, y, x + w, y + h, 0xFFD3132F, 0xFF5A0A1C);
-            c.fill(x, y + h - 2, x + (hover ? w : 24), y + h, t.color());
+
+            if (hover) {
+                c.fill(x - 1, y - 1, x + w + 1, y + h + 1, (55 << 24) | accent);
+                int glow = (int) (22 + 26 * pulse);
+                c.fill(x - 3, y - 2, x + w + 3, y - 1, (glow << 24) | accent);
+                c.fill(x - 3, y + h + 1, x + w + 3, y + h + 2, (glow << 24) | accent);
+            }
+
+            if (i == 0) {
+                c.fillGradient(x, y, x + w, y + h, CeroVisuals.withAlpha(255, accent), CeroVisuals.withAlpha(255, accentDark));
+                // Slow sheen sweeping across the hero tile.
+                if (CeroConfig.uiAnimations) {
+                    float sweep = (t * 0.35F) % 1.0F;
+                    int sx = x + (int) (sweep * (w + 60)) - 60;
+                    if (sx + 60 > x && sx < x + w) {
+                        int x0 = Math.max(x, sx), x1 = Math.min(x + w, sx + 60);
+                        if (x1 > x0) c.fillGradient(x0, y, x1, y + h, 0x00FFFFFF, 0x28FFFFFF);
+                    }
+                }
+            } else {
+                int fillTop = hover ? CeroVisuals.withAlpha(240, CeroVisuals.mix(0x1E1213, accent, 0.22F)) : 0xE61B1313;
+                int fillBottom = hover ? CeroVisuals.withAlpha(236, CeroVisuals.mix(0x140C0C, accent, 0.10F)) : 0xD8120A0A;
+                c.fillGradient(x, y, x + w, y + h, fillTop, fillBottom);
+                CeroTheme.round(c, x, y, w, h, hover ? (0x90 << 24) | accent : 0x33FFFFFF);
+            }
+
+            int barColor = hover ? 0xFFFFFFFF : (CeroVisuals.mix(tile.color() & 0xFFFFFF, accent, 0.4F) | 0xFF000000);
+            c.fill(x, y + h - 2, x + (hover ? w : 24), y + h, barColor);
+            if (hover && i != 0) c.fill(x, y + h - 3, x + w, y + h - 2, (0x55 << 24) | accent);
+
             boolean two = h >= 28;
-            c.drawTextWithShadow(textRenderer, t.title(), x + 10, y + (two ? h / 2 - 10 : (h - 8) / 2), 0xFFFFFFFF);
-            if (two) c.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(t.sub(), w - 16), x + 10, y + h / 2 + 2, i == 0 ? 0xFFFFD0D6 : 0xFFA99CA8);
+            c.drawTextWithShadow(textRenderer, tile.title(), x + 10, y + (two ? h / 2 - 10 : (h - 8) / 2), 0xFFFFFFFF);
+            if (two) {
+                int subColor = i == 0 ? 0xFFFFDFE1 : (hover ? 0xFFFFFFFF : 0xFFA99A9B);
+                c.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(tile.sub(), w - 16), x + 10, y + h / 2 + 2, subColor);
+            }
         }
     }
 

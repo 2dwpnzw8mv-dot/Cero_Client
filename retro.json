@@ -1,8 +1,8 @@
-{
+﻿{
   "providers": [
     {
       "type": "ttf",
-      "file": "cero:font/pressstart2p-regular.ttf",
+      "file": "cero:pressstart2p-regular.ttf",
       "shift": [
         0,
         0

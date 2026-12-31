@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 public final class CeroCosmeticsScreen extends Screen {
     private static final String[] SLOTS = {"HEAD", "FACE", "BACK", "EXTRA", "COLOR"};
-    private static final int[] TAG = {0xFFFF5668, 0xFFFFC83D, 0xFF4FC3F7, 0xFF9CCC65, 0xFFB388FF};
+    private static final int[] TAG = {0xFFFF5668, 0xFFFFC83D, 0xFF4FC3F7, 0xFF9CCC65, 0xFFFF767E};
     private final Screen parent;
 
     public CeroCosmeticsScreen(Screen parent) {
@@ -57,13 +57,13 @@ public final class CeroCosmeticsScreen extends Screen {
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         int x = left(), y = top(), w = panelW(), h = panelH(), lw = listW();
-        c.fill(0, 0, width, height, 0xB0140814);
-        c.fill(x, y, x + w, y + h, 0xF41B1420);
+        c.fill(0, 0, width, height, 0xB0140607);
+        c.fill(x, y, x + w, y + h, 0xF4201213);
         c.fill(x, y, x + w, y + 2, 0xFFFF3B52);
         c.drawTextWithShadow(textRenderer, "COSMETICS  (tap < or >)", x + 12, y + 12, 0xFFFFFFFF);
         for (int i = 0; i < SLOTS.length; i++) {
             int yy = y + 28 + i * rowH(), mid = yy + (rowH() - 3) / 2 - 4;
-            c.fill(x + 12, yy, x + lw, yy + rowH() - 3, 0xFF2A2030);
+            c.fill(x + 12, yy, x + lw, yy + rowH() - 3, 0xFF301E1F);
             c.fill(x + 12, yy, x + 15, yy + rowH() - 3, TAG[i]);
             c.drawTextWithShadow(textRenderer, "<", x + 62, mid, TAG[i]);
             c.drawTextWithShadow(textRenderer, ">", x + lw - 12, mid, TAG[i]);
@@ -71,12 +71,12 @@ public final class CeroCosmeticsScreen extends Screen {
             c.drawTextWithShadow(textRenderer, SLOTS[i], x + 20, mid, TAG[i]);
         }
         int px = x + lw + 10, pr = x + w - 12;
-        c.fillGradient(px, y + 28, pr, y + h - 10, 0xFF3A2452, 0xFF1C2A48);
+        c.fillGradient(px, y + 28, pr, y + h - 10, 0xFF521D20, 0xFF1C2A48);
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player != null) {
             InventoryScreen.drawEntity(c, px, y + 28, pr, y + h - 10, Math.max(30, (h - 60) / 3), 0.0625F, mouseX, mouseY, mc.player);
         } else {
-            c.drawCenteredTextWithShadow(textRenderer, "Join a world to preview", (px + pr) / 2, y + h / 2, 0xFFD8CCE0);
+            c.drawCenteredTextWithShadow(textRenderer, "Join a world to preview", (px + pr) / 2, y + h / 2, 0xFFE0C9CA);
         }
     }
 

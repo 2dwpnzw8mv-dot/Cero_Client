@@ -2,5 +2,7 @@
   "key.categories.cero.general": "RUBY Client",
   "key.cero.open_menu": "Open RUBY ClickGUI",
   "key.cero.freelook": "Freelook",
-  "key.cero.zoom": "Zoom"
+  "key.cero.zoom": "Zoom",
+  "key.cero.emote": "Play Emote",
+  "key.cero.emote_wheel": "Emote Wheel"
 }

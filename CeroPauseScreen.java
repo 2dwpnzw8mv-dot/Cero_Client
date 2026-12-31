@@ -26,7 +26,7 @@ public final class CeroPauseScreen extends CeroTileScreen {
         if (mc.isIntegratedServerRunning()) {
             tiles.add(new Tile("OPEN TO LAN", "Play with friends", 0xFFFF8A65, () -> mc.setScreen(new OpenToLanScreen(this))));
         }
-        tiles.add(new Tile(mc.isInSingleplayer() ? "SAVE AND QUIT" : "DISCONNECT", "Leave this world", 0xFFB388FF,
+        tiles.add(new Tile(mc.isInSingleplayer() ? "SAVE AND QUIT" : "DISCONNECT", "Leave this world", 0xFFFF767E,
                 () -> mc.disconnect(Text.literal("Disconnected"))));
     }
 

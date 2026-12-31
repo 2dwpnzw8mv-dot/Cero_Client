@@ -3,7 +3,7 @@ package gg.cero.client;
 import gg.cero.network.CeroNetwork;
 import gg.cero.network.CeroPresencePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.class_310;
+import net.minecraft.client.MinecraftClient;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import java.util.Set;
 import java.util.UUID;
@@ -28,8 +28,8 @@ public final class CeroPresence {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             RUBY_PLAYERS.clear();
             client.execute(() -> {
-                if (client.field_1724 != null && ClientPlayNetworking.canSend(CeroPresencePayload.ID)) {
-                    ClientPlayNetworking.send(new CeroPresencePayload(client.field_1724.method_5667(), true));
+                if (client.player != null && ClientPlayNetworking.canSend(CeroPresencePayload.ID)) {
+                    ClientPlayNetworking.send(new CeroPresencePayload(client.player.getUuid(), true));
                 }
             });
         });
@@ -40,8 +40,8 @@ public final class CeroPresence {
 
     public static boolean isRuby(UUID playerId) {
         if (!CeroConfig.badges || playerId == null) return false;
-        class_310 client = class_310.method_1551();
-        if (client.field_1724 != null && client.field_1724.method_5667().equals(playerId)) return false;
-        return RUBY_PLAYERS.contains(playerId);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.player.getUuid().equals(playerId)) return false;
+        return RUBY_PLAYERS.contains(playerId) || CeroBadges.has(playerId);
     }
 }

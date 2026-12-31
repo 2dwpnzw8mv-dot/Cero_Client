@@ -6,7 +6,6 @@
   "client": [
     "CeroViewModelMixin",
     "CeroFullBrightMixin",
-    "CeroFreelookMouseMixin",
     "CeroFreelookCameraMixin",
     "CeroZoomMixin",
     "CeroZoomScrollMixin",
@@ -23,8 +22,19 @@
     "CeroThemeScreenMixin",
     "CeroThemeButtonMixin",
     "CeroThemeListMixin",
-    "CeroBadgeMixin",
-    "CeroSwingMixin"
+    "CeroSwingMixin",
+    "CeroEmoteMixin",
+    "CeroSkyMixin",
+    "CeroWeatherMixin",
+    "CeroWeatherRenderMixin",
+    "CeroRenderLayerAccessor",
+    "CeroSwingViewMixin",
+    "CeroTabAnimMixin",
+    "CeroLookMixin",
+    "CeroCullMixin",
+    "CeroSkinMixin",
+    "CeroHurtCamMixin",
+    "CeroLowFireMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -20,6 +20,8 @@ public final class CeroClient implements ClientModInitializer {
     public static KeyBinding openMenuKey;
     public static KeyBinding freelookKey;
     public static KeyBinding zoomKey;
+    public static KeyBinding emoteKey;
+    public static KeyBinding emoteWheelKey;
     public static volatile boolean freelookActive;
     public static volatile boolean zoomActive;
     private static Perspective freelookPreviousPerspective = Perspective.FIRST_PERSON;
@@ -37,14 +39,13 @@ public final class CeroClient implements ClientModInitializer {
             freelookLastRenderNanos = now;
             return;
         }
-        float deltaSeconds = Math.min(0.05f, Math.max(0.0f, (now - freelookLastRenderNanos) / 1_000_000_000.0f));
-        freelookLastRenderNanos = now;
-        float alpha = 1.0f - (float) Math.exp(-5.0f * deltaSeconds);
-        freelookRenderYaw = MathHelper.lerpAngleDegrees(alpha, freelookRenderYaw, freelookYaw);
-        freelookRenderPitch = MathHelper.lerp(alpha, freelookRenderPitch, freelookPitch);
+        freelookRenderYaw = freelookYaw;
+        freelookRenderPitch = freelookPitch;
     }
     public static volatile float zoomMultiplier = 1.0f;
-    public static volatile float zoomTargetMultiplier = 2.0f;
+    public static volatile boolean zoomOn;
+    public static boolean freeLatch, zoomLatch;
+    public static volatile float zoomTargetMultiplier = 4.0f;
     private static boolean previousAttackState;
     private static boolean aspectRatioInitialized;
     private static ParticlesMode particlesBeforeBoost;
@@ -57,9 +58,12 @@ public final class CeroClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CeroConfig.load();
+        CeroRedUpgrade.apply();
         CeroCosmeticsFeature.register();
         CeroBadges.register();
         CeroPresence.initialize();
+        CeroSlashVisuals.register();
+        CeroSkyVisuals.register();
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cero.open_menu",
                 InputUtil.Type.KEYSYM,
@@ -77,6 +81,18 @@ public final class CeroClient implements ClientModInitializer {
                 "key.cero.zoom",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_Z,
+                new KeyBinding.Category(Identifier.of("cero", "general"))
+        ));
+        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cero.emote",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_B,
+                new KeyBinding.Category(Identifier.of("cero", "general"))
+        ));
+        emoteWheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cero.emote_wheel",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_X,
                 new KeyBinding.Category(Identifier.of("cero", "general"))
         ));
 
@@ -104,13 +120,25 @@ public final class CeroClient implements ClientModInitializer {
             while (openMenuKey.wasPressed()) {
                 client.setScreen(new CeroScreen());
             }
-            boolean freePressed = freelookKey.isPressed() && client.player != null && client.currentScreen == null;
+            while (emoteKey.wasPressed()) {
+                CeroEmotes.playNext();
+            }
+            while (emoteWheelKey.wasPressed()) {
+                if (CeroConfig.emoteWheel && client.player != null && client.currentScreen == null) {
+                    client.setScreen(new CeroEmoteWheelScreen());
+                } else {
+                    CeroEmotes.playSelected();
+                }
+            }
+            while (freelookKey.wasPressed()) freeLatch = !freeLatch;
+            boolean freePressed = (CeroConfig.freelookToggle ? freeLatch : freelookKey.isPressed())
+                    && client.player != null && client.currentScreen == null;
             if (freePressed && !freelookActive) {
                 // Freelook starts in the player's current forward direction.
                 // If the player is in first-person, force rear third-person for the
                 // entire freelook hold and restore first-person when it ends.
                 freelookPreviousPerspective = client.options.getPerspective();
-                freelookChangedPerspective = freelookPreviousPerspective == Perspective.FIRST_PERSON;
+                freelookChangedPerspective = freelookPreviousPerspective != Perspective.THIRD_PERSON_BACK;
                 if (freelookChangedPerspective) {
                     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
                 }
@@ -128,17 +156,26 @@ public final class CeroClient implements ClientModInitializer {
                 }
                 freelookChangedPerspective = false;
             }
-            boolean zoomHeld = zoomKey.isPressed() && client.player != null && client.currentScreen == null;
-            zoomMultiplier = MathHelper.lerp(0.28F, zoomMultiplier, zoomHeld ? zoomTargetMultiplier : 1.0F);
-            if (Math.abs(zoomMultiplier - (zoomHeld ? zoomTargetMultiplier : 1.0F)) < 0.01F) {
-                zoomMultiplier = zoomHeld ? zoomTargetMultiplier : 1.0F;
-            }
-            zoomActive = client.player != null && client.currentScreen == null && zoomMultiplier > 1.01F;
+            while (zoomKey.wasPressed()) zoomLatch = !zoomLatch;
+            if (client.player == null) zoomLatch = freeLatch = false;
+            boolean zoomHeld = (CeroConfig.zoomToggle ? zoomLatch : zoomKey.isPressed())
+                    && client.player != null && client.currentScreen == null;
+            zoomOn = zoomHeld;
+            zoomActive = client.player != null && client.currentScreen == null && (zoomHeld || zoomMultiplier > 1.01F);
+            if (!zoomHeld) zoomTargetMultiplier = CeroConfig.zoomLevel;
             updateClickCounter(client);
             updatePerformanceOptions(client);
+            CeroSlashVisuals.tick(client);
+            CeroEmotes.tick(client);
+            CeroTrails.tick(client);
+            CeroQol.tick(client);
+            CeroPvpHud.tick(client);
         });
 
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> CeroHud.render(drawContext));
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            CeroHud.render(drawContext);
+            CeroPvpHud.render(drawContext);
+        });
     }
 
     private static void updatePerformanceOptions(MinecraftClient client) {
@@ -193,6 +230,7 @@ public final class CeroClient implements ClientModInitializer {
         boolean pressed = client.options.attackKey.isPressed();
         if (pressed && !previousAttackState) {
             CeroHud.registerClick();
+            CeroSlashVisuals.onSwing(client);
         }
         previousAttackState = pressed;
     }
